@@ -29,28 +29,28 @@ implements Entity, UserConfigurable {
 	/** default serial id. */
 	private static final long serialVersionUID = 1L;
 
-	private boolean predefined;
+	private final boolean predefined;
 	
-	private boolean isCorporation;
+	private final boolean isCorporation;
 
-	private double genderRatio;
+	private final double genderRatio;
 	
-	private String fullName;
+	private final String fullName;
 
-	private String acronym;
+	private final String acronym;
 	
-	private MissionAgenda missionAgenda;
+	private final MissionAgenda missionAgenda;
 	
-	private Organization organization;
+	private final Organization organization;
 
-	private List<String> countries;
+	private final List<String> countries;
 	
-	private List<Nation> nations = new ArrayList<>();
+	private final List<Nation> nations = new ArrayList<>();
 
 	//  Name generators are not serialized and loaded on demand to reduce memory footprint
 	private transient NameGenerator settlementNames;
 	private transient NameGenerator vehicleNames;
-	private CreditManager creditManager;
+	private final CreditManager creditManager;
 
 	/**
 	 * Constructor.
@@ -90,21 +90,7 @@ implements Entity, UserConfigurable {
 	}
 
 	public synchronized CreditManager getCreditManager() {
-		if (creditManager == null) {
-			creditManager = new CreditManager(this);
-		}
 		return creditManager;
-	}
-
-	public void setCreditManager(CreditManager cm) {
-		creditManager = cm;
-	}
-
-	private void readObject(ObjectInputStream input) throws IOException, ClassNotFoundException {
-		input.defaultReadObject();
-		if (creditManager != null) {
-			creditManager.restoreOwner(this);
-		}
 	}
 
 	public Organization getOrganization() {

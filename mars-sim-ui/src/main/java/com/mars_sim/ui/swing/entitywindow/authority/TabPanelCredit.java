@@ -20,13 +20,13 @@ import com.mars_sim.ui.swing.components.AbstractEnhancedTableModel;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.EntityModel;
+import com.mars_sim.ui.swing.utils.StatefulComponent;
 import com.mars_sim.ui.swing.utils.SwingHelper;
 
 @SuppressWarnings("serial")
 class TabPanelCredit extends EntityTableTabPanel<Authority> {
 
 	private static final String CREDIT_ICON = "credit";
-	private CreditTableModel creditTableModel;
 
 	public TabPanelCredit(Authority authority, UIContext context) {
 		super(
@@ -38,12 +38,11 @@ class TabPanelCredit extends EntityTableTabPanel<Authority> {
 
 	@Override
 	protected TableModel createModel() {
-		creditTableModel = new CreditTableModel(getEntity());
-		return creditTableModel;
+		return new CreditTableModel(getEntity());
 	}
 
 	private static class CreditTableModel extends AbstractEnhancedTableModel
-						implements CreditListener, EntityModel {
+						implements CreditListener, EntityModel, StatefulComponent {
 
 		private static final ColumnSpec AUTHORITY_COL = new ColumnSpec(Msg.getString("authority.singular"), String.class);
 		private static final ColumnSpec CREDIT_COL = new ColumnSpec(Msg.getString("TabPanelCredit.column.credit"), Double.class, ColumnSpec.STYLE_DIGIT2);
@@ -64,7 +63,6 @@ class TabPanelCredit extends EntityTableTabPanel<Authority> {
 			authorities.clear();
 			authorities.addAll(thisAuthority.getCreditManager().getCreditMap().keySet());
 			authorities.removeIf(thisAuthority::equals);
-			authorities.sort((first, second) -> first.getName().compareTo(second.getName()));
 		}
 
 		@Override
@@ -90,7 +88,8 @@ class TabPanelCredit extends EntityTableTabPanel<Authority> {
 			});
 		}
 
-		public void destroy() {
+		@Override
+		public void release() {
 			thisAuthority.getCreditManager().removeListener(this);
 		}
 
@@ -98,14 +97,5 @@ class TabPanelCredit extends EntityTableTabPanel<Authority> {
 		public Authority getAssociatedEntity(int row) {
 			return authorities.get(row);
 		}
-	}
-
-	@Override
-	public void destroy() {
-		if (creditTableModel != null) {
-			creditTableModel.destroy();
-		}
-
-		super.destroy();
 	}
 }

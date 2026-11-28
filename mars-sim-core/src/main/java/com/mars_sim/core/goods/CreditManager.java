@@ -7,8 +7,6 @@
 package com.mars_sim.core.goods;
 
 import java.io.Serializable;
-import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,7 +25,7 @@ public class CreditManager implements Serializable {
 	
 	private static SimLogger logger = SimLogger.getLogger(CreditManager.class.getName());
 
-	private Authority owner;
+	private final Authority owner;
 	
 	/** Credit listeners. */
 	private transient List<CreditListener> listeners;
@@ -44,16 +42,6 @@ public class CreditManager implements Serializable {
 			throw new IllegalArgumentException("Authority is null");
 		}
 		owner = authority;
-	}
-
-	/**
-	 * Restores the owner when loading a manager saved before it held an Authority.
-	 * @param authority the owning authority
-	 */
-	public void restoreOwner(Authority authority) {
-		if (owner == null) {
-			owner = authority;
-		}
 	}
 
 	/**
@@ -76,11 +64,8 @@ public class CreditManager implements Serializable {
 				+ "  Credit: " + Math.round(amount * 10.0)/10.0);
 
 		// Update listeners.
-		synchronized (getListeners()) {
-			Iterator<CreditListener> i = getListeners().iterator();
-			while (i.hasNext())
-				i.next().creditUpdate(new CreditEvent(owner, otherAuthority, amount));
-		}
+		var event = new CreditEvent(owner, otherAuthority, amount);
+		getListeners().forEach(i -> i.creditUpdate(event));
 	}
 
 	/**
@@ -112,7 +97,7 @@ public class CreditManager implements Serializable {
 	 */
 	private List<CreditListener> getListeners() {
 		if (listeners == null)
-			listeners = Collections.synchronizedList(new CopyOnWriteArrayList<CreditListener>());
+			listeners = new CopyOnWriteArrayList<CreditListener>();
 		return listeners;
 	}
 
