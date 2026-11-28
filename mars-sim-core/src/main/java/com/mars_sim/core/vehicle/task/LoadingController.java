@@ -142,7 +142,11 @@ public class LoadingController implements Serializable {
 	private final EquipmentOwner vehicleStores;
 	private final Settlement settlement;
 	private final Vehicle vehicle;
-	private boolean failed = false;
+
+	private final int totalItems;
+
+	private int failedResourceId = -1;
+
 
 	/**
 	 * Loads a vehicle with a manifest from a Settlement.
@@ -165,6 +169,8 @@ public class LoadingController implements Serializable {
 		toLoad.addAll(removeVehicleEquipment(manifest.getEquipment(false), false));
 		toLoad.addAll(removeVehicleItems(manifest.getItems(true), true));
 		toLoad.addAll(removeVehicleItems(manifest.getItems(false), false));
+
+		this.totalItems = toLoad.size();
 	}
 
 	private List<Equipment> getEquipmentSet(EquipmentOwner source, EquipmentType eType) {
@@ -254,7 +260,7 @@ public class LoadingController implements Serializable {
 
 		// Work through the loading process
 		LoadItem lastQuantity = null;
-		while(!toLoad.isEmpty()) {
+		while(!toLoad.isEmpty() && (failedResourceId < 0)) {
 			var nextQuantity = toLoad.get(0);
 
 			// Check it's Ok to carry on. Must have an amount to load and
@@ -262,7 +268,7 @@ public class LoadingController implements Serializable {
 			if (amountLoading <= 0D || nextQuantity.equals(lastQuantity)) {
 				break;
 			}
-			amountLoading = loadQuantity(worker, amountLoading, nextQuantity);
+			amountLoading = loadQuantity(amountLoading, nextQuantity);
 		}
 
 		// Put rover back into settlement.
@@ -294,12 +300,11 @@ public class LoadingController implements Serializable {
 
 	/**
 	 * Load a quantity of the specified item into the vehicle.
-	 * @param loader the worker performing the loading.
 	 * @param amountLoading the amount (kg) the worker can load in this time period.
 	 * @param nextQuantity the next quantity of the item to load.
 	 * @return the remaining amount (kg) the worker can load in this time period.
 	 */
-	private double loadQuantity(Worker loader, double amountLoading, LoadItem nextQuantity) {
+	private double loadQuantity(double amountLoading, LoadItem nextQuantity) {
 
 		// Determine the type of the next quantity and call the appropriate loading method
 		switch (ResourceType.getType(nextQuantity.getResourceID())) {
@@ -321,7 +326,7 @@ public class LoadingController implements Serializable {
 	 * @param quantity the load item being processed.
 	 */
 	private void recordLoad(double amountLoaded, boolean loadFailed, LoadItem quantity) {
-		boolean loadComplete = loadFailed;
+		boolean loadComplete = false;
 		if (quantity.addLoaded(amountLoaded)) {
 			loadComplete = true;
 			logger.fine(vehicle, "Completed full loading " + ResourceType.getName(quantity.getResourceID()));
@@ -330,10 +335,11 @@ public class LoadingController implements Serializable {
 			var resourceName = ResourceType.getName(quantity.getResourceID());
 			if (quantity.isMandatory()) {
 				logger.severe(vehicle, "Failed to fully load mandatory " + resourceName);
-				failed = true;
+				failedResourceId = quantity.getResourceID();
 			}
 			else {
 				logger.warning(vehicle, "Failed to fully load optional " + resourceName);
+				loadComplete = true;
 			}
 			quantity.setFailed(true);
 		}
@@ -457,7 +463,6 @@ public class LoadingController implements Serializable {
 	 */
 	private double loadEquipment(double amountLoading, LoadItem quantity) {
 
-		boolean loadFailed = false;
 		int eqmLoaded = 0;
 		int eqmNeeded = (int)quantity.getRemaining();
 		if (eqmNeeded > 0) {
@@ -468,33 +473,33 @@ public class LoadingController implements Serializable {
 			List<Equipment> list = getEquipmentSet(stores, eType).stream()
 								.filter(eq -> eq.isEmpty(true))
 								.toList();
+			// Load as much as possible
+			for (Equipment eq : list) {
+				// Put this equipment into a vehicle
+				boolean done = eq.transfer(vehicle);
 
-			if (list.size() < eqmNeeded) {
-				loadFailed = true;
-			}
-			else {
-				for (Equipment eq : list) {
-					// Put this equipment into a vehicle
-					boolean done = eq.transfer(vehicle);
+				if (!done) {
+					logger.warning(vehicle, "Cannot store Equipment " + eq.getName());
+					break;
+				}
+				else {
+					amountLoading -= eq.getMass();
+					eqmLoaded++;
 
-					if (!done) {
-						logger.warning(vehicle, "Cannot store Equipment " + eq.getName());
-						loadFailed = true;
+					// Check can still keep going
+					if ((eqmLoaded == eqmNeeded) || (amountLoading <= 0D)) {
 						break;
-					}
-					else {
-						amountLoading -= eq.getMass();
-						eqmLoaded++;
-
-						// Check can still keep going
-						if ((eqmLoaded == eqmNeeded) || (amountLoading <= 0D)) {
-							break;
-						}
 					}
 				}
 			}
 		}
 
+		// If worker had capacity left then mark load as failed otherwise they would have exhausted
+		// their capacity
+		var loadFailed = false;
+		if ((eqmLoaded != eqmNeeded) && amountLoading > 0D) {
+			loadFailed = true;
+		}
 		recordLoad(eqmLoaded, loadFailed, quantity);
 
 		// Return remaining amount that can be loaded by person this time period.
@@ -526,7 +531,7 @@ public class LoadingController implements Serializable {
 	 */
 	public boolean isCompleted() {
 		// Manifest is empty so complete
-		return !failed && (toLoad.isEmpty() || vehicleFull);
+		return failedResourceId < 0 && (toLoad.isEmpty() || vehicleFull);
 	}
 
 	/**
@@ -544,12 +549,12 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Has the load failed on the mandatory items?
+	 * Get the resource id of the first failed mandatory resource
 	 * 
-	 * @return
+	 * @return Return -1 if no failure has occurred
 	 */
-	public boolean isFailure() {
-		return failed;
+	public int getFailedResource() {
+		return failedResourceId;
 	}
 
 	/**
@@ -568,5 +573,13 @@ public class LoadingController implements Serializable {
 	 */
     public Vehicle getVehicle() {
 		return vehicle;
+    }
+
+	/**
+	 * Get the percent progress of the loading. The percentage is based on the number of items loaded.
+	 * @return Number between 0 and 100
+	 */
+    public int getProgress() {
+        return (100 * loaded.size()) / totalItems;
     }
 }

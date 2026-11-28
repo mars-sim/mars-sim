@@ -104,7 +104,7 @@ public class LoadControllerTest extends MarsSimUnitTest {
 		var manifest = new SuppliesManifest();
 		manifest.setMinEquipment(EquipmentType.BARREL.getResourceID(), 10, true);
 		manifest.setMinEquipment(EquipmentType.SPECIMEN_BOX.getResourceID(), 5, true);
-		manifest.setMinEquipment(EquipmentType.EVA_SUIT.getResourceID(), 2, true);
+		manifest.setMinEquipment(EquipmentType.EVA_SUIT.getResourceID(), 4, true);
 
 		// Load the manifest
 		var controller = testLoading(100, manifest);
@@ -123,6 +123,25 @@ public class LoadControllerTest extends MarsSimUnitTest {
 
 		// Load the manifest
 		testLoading(100, manifest);
+	}
+
+	/*
+	 * Test method for 'com.mars_sim.simulation.person.ai.task.LoadVehicle.LoadingPhase(double)'
+	 */
+	@Test
+	void testLoadFailedEquipment() {
+		var requiredResourcesMap = new SuppliesManifest();
+		requiredResourcesMap.setMinEquipment(EquipmentType.BAG.getResourceID(), 50, true);
+
+		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+
+		// Do the last load and it should fail
+		controller.load(person, 1D);
+
+		// Vehicle is not loaded and failed
+		assertEquals(0, controller.getProgress(), "Controller progress");
+		assertFalse(controller.isCompleted(), "Vehicle loaded");
+		assertEquals(EquipmentType.BAG.getResourceID(), controller.getFailedResource(), "Vehicle load did not failed");
 	}
 
 	/*
@@ -146,7 +165,7 @@ public class LoadControllerTest extends MarsSimUnitTest {
 
 		// Check the failed item presence
 		var failed = controller.getLoaded().stream()
-				.filter(item -> item.isFailed())
+				.filter(LoadItem::isFailed)
 				.findFirst()
 				.orElse(null);
 		assertNotNull(failed, "Failed item should be present");
@@ -230,7 +249,6 @@ public class LoadControllerTest extends MarsSimUnitTest {
 
 	}
 
-
 	/*
 	 * Test method for 'com.mars_sim.simulation.person.ai.task.LoadVehicle.LoadingPhase(double)'
 	 */
@@ -247,7 +265,7 @@ public class LoadControllerTest extends MarsSimUnitTest {
 
 		// Vehicle is not loaded and failed
 		assertFalse(controller.isCompleted(), "Vehicle loaded");
-		assertTrue(controller.isFailure(), "Vehicle load did not failed");
+		assertEquals(ResourceUtil.FOOD_ID, controller.getFailedResource(), "Vehicle load did not failed");
 	}
 
 	/*
@@ -300,6 +318,7 @@ public class LoadControllerTest extends MarsSimUnitTest {
 		// Load the manifest
 		var controller = testLoading(200, manifest);
 		checkLoadedItems(controller.getLoaded(), manifest);
+		assertEquals(100, controller.getProgress(), "Controller progress");
 	}
 
 	/*
@@ -422,7 +441,7 @@ public class LoadControllerTest extends MarsSimUnitTest {
 		}
 		assertTrue((loadingCount > 1), "Multiple loadings");
 		assertTrue(loaded, "Load operation stopped on load complete");
-		assertFalse(controller.isFailure(), "Loading controller successful");
+		assertEquals(-1, controller.getFailedResource(), "Loading controller successful");
 		assertTrue(controller.isCompleted(), "Loading controller complete");
 		assertFalse(vehicle.haveStatusType(StatusType.LOADING), "Vehicle clear of LOADING");
 
