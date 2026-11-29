@@ -463,42 +463,36 @@ public class EatDrink extends Task {
 	private double lookingforFoodPhase(double time) {
 		double remainingTime = 0;
 
-		// Determine preferred kitchen to get meal.
-		if (kitchen == null) {
-			kitchen = getKitchenWithMeal(person);
-
+		if (person.isInSettlement()) {
+			// Determine preferred kitchen to get meal.
 			if (kitchen == null) {
-				// No kitchen so eat preserved food
-				setPhase(EAT_PRESERVED_FOOD);
-				return time * .75;
+				kitchen = getKitchenWithMeal(person);
+	
+				if (kitchen == null) {
+					// No kitchen so eat preserved food
+					setPhase(EAT_PRESERVED_FOOD);
+					return time * .75;
+				}
 			}
-		}
-
-		// Walk to kitchen.
-		boolean canWalk = walkToActivitySpotInBuilding(kitchen.getBuilding(), FunctionType.DINING, true);
-
-		// Pick up a meal at kitchen if one is available.
-		cookedMeal = kitchen.chooseAMeal(person);
-		if (cookedMeal != null) {
-			setPhase(EAT_MEAL);
+	
+			// Walk to kitchen.
+			boolean canWalk = walkToActivitySpotInBuilding(kitchen.getBuilding(), FunctionType.DINING, true);
+	
+			// Pick up a meal at kitchen if one is available.
+			cookedMeal = kitchen.chooseAMeal(person);
+			if (cookedMeal != null) {
+				setPhase(EAT_MEAL);
+			}
+			
+			if (canWalk)
+				return remainingTime * .75;
 		}
 		else {
-			choosePreservedFood();
+			setPhase(EAT_PRESERVED_FOOD);
 			return time * .75;
 		}
 		
-		if (canWalk)
-			return remainingTime * .75;
-
 		return remainingTime;
-	}
-
-	/**
-	 * Chooses either preserved food or dessert randomly.
-	 */
-	private void choosePreservedFood() {	
-		// usually eat preserved food
-		setPhase(EAT_PRESERVED_FOOD);
 	}
 
 	/**

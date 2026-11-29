@@ -23,7 +23,7 @@ public class Drone extends Flyer {
 	private static final SimLogger logger = SimLogger.getLogger(Drone.class.getName());
 
 	/** The fuel range modifier. */
-	public static final double FUEL_RANGE_FACTOR = 0.95;
+	public static final double FUEL_RANGE_FACTOR = 0.90;
 	
 	public static final double DRONE_PENALTY_FACTOR = .6;
 	
