@@ -54,7 +54,7 @@ public class Rover extends GroundVehicle implements Crewable,
 
 	private static final int NUM_OCCUPANTS = 2;
 	/** The fuel range modifier. */
-	private static final double FUEL_RANGE_FACTOR = 0.95;
+	private static final double FUEL_RANGE_FACTOR = 0.9;
 	/** The reference small amount of resource. */
 	private static final double SMALL_AMOUNT = 0.1;
 	/** The amount of work time to perform maintenance (millisols) */
@@ -717,7 +717,7 @@ public class Rover extends GroundVehicle implements Crewable,
 	public void plugInAirPressure(double time) {
 		// Future: need to draw the the hose connecting between the vehicle and the settlement to supply resources
 		if (isPluggedIn() && (airPressure > NORMAL_AIR_PRESSURE * 1.15 || airPressure < NORMAL_AIR_PRESSURE * 0.85)) {
-			// Internal heat pump of a rover maintains the air pressure
+			// Internal heat exchanger of a rover maintains the air pressure
 			// Future: need to model the power usage
 
 			double p = 0;
@@ -964,8 +964,8 @@ public class Rover extends GroundVehicle implements Crewable,
 	}
 
 	@Override
-	public void updateCrewLocation(LocalPosition position, double facing) {
-		super.updateCrewLocation(position, facing);
+	public void updatePositionNCrew(LocalPosition position, double facing) {
+		super.updatePositionNCrew(position, facing);
 
 		// Update towed vehicle locations.
 		updatedTowedVehicleSettlementLocation();
@@ -983,14 +983,14 @@ public class Rover extends GroundVehicle implements Crewable,
 				double distance = (getLength() + towedVehicle.getLength()) / 2D;
 				LocalPosition towingPosition = new LocalPosition(0D, - distance);
 				LocalPosition towedLoc = LocalAreaUtil.convert2SettlementPos(towingPosition, this);
-				towedVehicle.updateCrewLocation(towedLoc, getFacing());
+				towedVehicle.updatePositionNCrew(towedLoc, getFacing());
 			} else if (towedVehicle instanceof LightUtilityVehicle) {
 				// Towed light utility vehicles should be attached to back of the rover
 				// sideways and facing to the right.
 				double distance = (getLength() + towedVehicle.getWidth()) / 2D;
 				LocalPosition towingPosition = new LocalPosition(0D, - distance);
 				LocalPosition towedLoc = LocalAreaUtil.convert2SettlementPos(towingPosition, this);
-				towedVehicle.updateCrewLocation(towedLoc, getFacing() + 90D);
+				towedVehicle.updatePositionNCrew(towedLoc, getFacing() + 90D);
 			}
 		}
 	}

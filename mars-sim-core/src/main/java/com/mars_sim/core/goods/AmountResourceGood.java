@@ -84,8 +84,8 @@ class AmountResourceGood extends Good {
 	private static final double LIFE_SUPPORT_COST = 0.5;
 	
 	// Water related flattening factors
-	private static final double ICE_FLATTENING_FACTOR = 1.25;
-	private static final double WATER_FLATTENING_FACTOR = 0.6;
+	private static final double ICE_FLATTENING_FACTOR = 0.5;
+	private static final double WATER_FLATTENING_FACTOR = 0.3;
 	
 	// Gases flattening factors
 	private static final double METHANOL_FLATTENING_FACTOR = 1.1;
@@ -139,6 +139,7 @@ class AmountResourceGood extends Good {
 	
 	private static final int UTILITY_FLATTENING_FACTOR = 4;
 
+	private static final int METALLIC_FLATTENING_FACTOR = 2;
 	private static final int INSECT_FLATTENING_FACTOR = 5;
 	private static final int ORGANISM_FLATTENING_FACTOR = 2;
 	private static final double SOYBASED_FLATTENING_FACTOR = 0.5;
@@ -147,7 +148,7 @@ class AmountResourceGood extends Good {
 	private static final double DERIVED_FLATTENING_FACTOR = 1.25;
 	private static final double TISSUE_FLATTENING_FACTOR = 0.95;
 
-	private static final int PLASTIC_RELATED_FLATTENING_FACTOR = 3;
+	private static final int PLASTIC_RELATED_FLATTENING_FACTOR = 5;
 	private static final double ETHYLENE_GLYCOL_FLATTENING_FACTOR = 1.5;
 	
 	private static final double LEAVES_VALUE_MODIFIER = 1.5;
@@ -156,9 +157,9 @@ class AmountResourceGood extends Good {
 	private static final double REGOLITH_VALUE_MODIFIER = 0.02;
 	
 	// Demand Modifiers
-    private static final double ICE_VALUE_MODIFIER = 0.7;
-	private static final double WATER_VALUE_MODIFIER = 0.1;
-	private static final double BRINE_WATER_VALUE_MODIFIER  = 0.75;
+    private static final double ICE_VALUE_MODIFIER = 1.0;
+	private static final double WATER_VALUE_MODIFIER = 0.5;
+	private static final double BRINE_WATER_VALUE_MODIFIER  = 1.5;
 	
 	private static final double SOIL_VALUE_MODIFIER = 0.05;
 	private static final double SAND_VALUE_MODIFIER = 2.5;
@@ -177,10 +178,10 @@ class AmountResourceGood extends Good {
 	
 	private static final double FOOD_VALUE_MODIFIER = 1.2;
 	
-	private static final double OXYGEN_VALUE_MODIFIER = 0.75;
+	private static final double OXYGEN_VALUE_MODIFIER = 0.5;
 	private static final double METHANE_VALUE_MODIFIER = 1.45;
 	private static final double HYDROGEN_VALUE_MODIFIER = 1.25;
-	private static final double METHANOL_VALUE_MODIFIER = 1.55;
+	private static final double METHANOL_VALUE_MODIFIER = 1.75;
 	
 	// Chemicals
 	private static final int CLEANING_AGENT_MODIFIER = 1;
@@ -195,6 +196,10 @@ class AmountResourceGood extends Good {
 	private static final int POLYESTER_RESIN_MODIFIER = 3;
 	private static final int ACETYLENE_MODIFIER = 3;
 	private static final int FIBER_MODIFIER = 2;
+	private static final int TEREPHTHALIC_ACID_MODIFIER = 15;
+	
+	private static final int QUARTZ_MODIFIER = 5;
+	
 	private static final int LIME_MODIFIER = 6;
 	
 	// gases
@@ -224,9 +229,10 @@ class AmountResourceGood extends Good {
 	private static final double REGOLITH_BASE_DEMAND = 40;
 	
 	// Base factors
-	private static final double BASE_MINERAL_ORE = 5;
-	private static final double BASE_CHEMICAL_DEMAND = 5;
-	private static final double BASE_METAL_DEMAND = 5;
+	private static final int BASE_MINERAL_ORE = 5;
+	private static final int BASE_CHEMICAL_DEMAND = 5;
+	private static final int BASE_METAL_DEMAND = 5;
+	private static final int BASE_FABRICATION_DEMAND = 5;
 
 	// Multipliers
 	private static final double MANUFACTURING_DEMAND_MULTIPLIER = 0.5;
@@ -300,20 +306,19 @@ class AmountResourceGood extends Good {
 			
 			if (name.equalsIgnoreCase(DIMETHYL_TER)
 				|| name.equalsIgnoreCase(SILICONE_E)
-				|| name.equalsIgnoreCase(THERMOPLASTIC_EL)	
+				|| name.equalsIgnoreCase(THERMOPLASTIC_EL)
+				
 					) {
 				mod *= PLASTIC_RELATED_FLATTENING_FACTOR;
-			}
-			else if (id == ResourceUtil.ETHYLENE_GLYCOL_ID) {
-				mod *= ETHYLENE_GLYCOL_FLATTENING_FACTOR;
 			}
 			
 			mod *= switch(id) {
 				case ResourceUtil.ETHYLENE_ID ->  ETHYLENE_FLATTENING_FACTOR;
+				case ResourceUtil.ETHYLENE_GLYCOL_ID ->  ETHYLENE_GLYCOL_FLATTENING_FACTOR;
 				case ResourceUtil.ROCK_SALT_ID -> ROCK_SALT_FLATTENING_FACTOR;
 				case ResourceUtil.POLYESTER_FIBER_ID -> POLYESTER_FIBER_FLATTENING_FACTOR;
 				case ResourceUtil.POLYURETHANE_ID -> POLYURETHANE_FLATTENING_FACTOR;
-				case ResourceUtil.TEREPHTHALIC_ACID_ID -> PLASTIC_RELATED_FLATTENING_FACTOR;
+				case ResourceUtil.TEREPHTHALIC_ACID_ID -> PLASTIC_RELATED_FLATTENING_FACTOR / 2;
 				default -> 1D;
 			};
 	
@@ -323,26 +328,26 @@ class AmountResourceGood extends Good {
 			mod = COMPOUND_FLATTENING_FACTOR;
 	
 			mod *= switch(id) {
-				case ResourceUtil.ACETYLENE_ID -> ACETYLENE_FLATTENING_FACTOR;
-				case ResourceUtil.SAND_ID -> SAND_FLATTENING_FACTOR;
 				case ResourceUtil.ICE_ID -> ICE_FLATTENING_FACTOR;
 				case ResourceUtil.CO_ID -> CO_FLATTENING_FACTOR;
 				case ResourceUtil.CO2_ID -> CO2_FLATTENING_FACTOR;
 				case ResourceUtil.METHANE_ID -> METHANE_FLATTENING_FACTOR;
 				case ResourceUtil.METHANOL_ID -> METHANOL_FLATTENING_FACTOR;
+				case ResourceUtil.NA2CO3_ID -> NA2CO3_FLATTENING_FACTOR;
 				case ResourceUtil.WATER_ID -> WATER_FLATTENING_FACTOR;
 				default -> 1D;
 			};
-			
-			// Special case for NA2CO3
-			if (id == ResourceUtil.NA2CO3_ID) 
-				mod *= NA2CO3_FLATTENING_FACTOR;
 			
 			break;
 	
 		case CONSTRUCTION:
 			mod = CONSTRUCTION_FLATTENING_FACTOR;
 			
+			mod *= switch(id) {
+				case ResourceUtil.ACETYLENE_ID -> ACETYLENE_FLATTENING_FACTOR;
+				default -> 1D;
+			};
+		
 			break;
 			
 		case CROP:
@@ -363,17 +368,13 @@ class AmountResourceGood extends Good {
 		case ELEMENT:
 			mod = ELEMENT_FLATTENING_FACTOR;
 			
-			if (id == ResourceUtil.HYDROGEN_ID)
-				mod *= HYDROGEN_FLATTENING_FACTOR;
-			
-			else if (id == ResourceUtil.OXYGEN_ID)
-				mod *= OXYGEN_FLATTENING_FACTOR;
-					
-			else if (id == ResourceUtil.IRON_POWDER_ID)
-				mod *= IRON_POWDER_FLATTENING_FACTOR;
-			
-			else if (id == ResourceUtil.SILICON_ID)
-				mod *= SILICON_FLATTENING_FACTOR;
+			mod *= switch(id) {
+				case ResourceUtil.HYDROGEN_ID -> HYDROGEN_FLATTENING_FACTOR;
+				case ResourceUtil.IRON_POWDER_ID -> IRON_POWDER_FLATTENING_FACTOR;
+				case ResourceUtil.OXYGEN_ID -> OXYGEN_FLATTENING_FACTOR;
+				case ResourceUtil.SILICON_ID -> SILICON_FLATTENING_FACTOR;
+				default -> 1D;
+			};
 					
 			break;
 			
@@ -387,6 +388,11 @@ class AmountResourceGood extends Good {
 			
 			break;
 
+		case METALLIC:
+			mod = METALLIC_FLATTENING_FACTOR;
+			
+			break;
+			
 		case MINERAL:
 			mod = MINERAL_FLATTENING_FACTOR;
 			
@@ -407,11 +413,14 @@ class AmountResourceGood extends Good {
 			
 			break;
 
-		case REGOLITH:
+		case RAW:
 			mod = REGOLITH_FLATTENING_FACTOR;
 			
+			if (id == ResourceUtil.SAND_ID)
+				mod *= SAND_FLATTENING_FACTOR;
+			
 			break;
-				
+			
 		case ROCK:
 			mod = ROCK_FLATTENING_FACTOR;
 			
@@ -777,9 +786,9 @@ class AmountResourceGood extends Good {
 			// The constant resource processing need of this resource
 			+ this.constantResourceProcessInputNeed
 			// The constant life support need of this resource
-			+ this.constantLifeSupportNeed * settlement.getLogPopFactor()
+			+ this.constantLifeSupportNeed * settlement.getLog10PopFactor()
 			// The constant meal ingredient need of this resource
-			+ this.constantMealIngredientNeed * settlement.getLogPopFactor()
+			+ this.constantMealIngredientNeed * settlement.getLog10PopFactor()
 			// The constant farming need of this resource
 			+ this.constantFarmingNeed
 			// Tune ice demand.
@@ -803,8 +812,10 @@ class AmountResourceGood extends Good {
 			// Get the metal demand.
 			+ getMetalDemand(owner, settlement)
 			// Get the chemical demand.
-			+ getChemicalDemand(owner, settlement);
-				
+			+ getChemicalDemand(owner, settlement)
+			// Get the fabrication demand.
+			+ getFabricationDemand(owner, settlement);
+					
 		double projectedCache = owner.getProjectedDemandScore(this);
 		
 		if (newProjDemand == Double.NaN) {
@@ -831,6 +842,12 @@ class AmountResourceGood extends Good {
 		// Add trade value. Cache is always false if this method is called
 		double tradeDemand = owner.determineTradeDemand(this);
 
+		if (tradeDemand > projected) {
+			// Limit the trade demand to the max of projected since the neighbors need
+			// should not overwhelming upset the balance 
+			tradeDemand = projected;
+		}
+		
 		owner.setTradeDemandScore(this, tradeDemand);
 		
 		double totalDemand = previousDemand;
@@ -1545,6 +1562,28 @@ class AmountResourceGood extends Good {
 				return base * STYRENE_MODIFIER;
 			case ResourceUtil.LIME_ID:
 				return base * LIME_MODIFIER;
+			case ResourceUtil.TEREPHTHALIC_ACID_ID:
+				return base * TEREPHTHALIC_ACID_MODIFIER;
+		}
+		
+		return 0;
+	}
+	
+	
+	
+	/**
+	 * Gets the fabrication demand.
+	 * 
+	 * @param owner
+	 * @param settlement
+	 * @return demand
+	 */
+	private double getFabricationDemand(GoodsManager owner, Settlement settlement) {
+		double base = BASE_FABRICATION_DEMAND;
+		int resourceID = getID();
+		switch(resourceID) {
+			case ResourceUtil.QUARTZ_ID:
+				return base * QUARTZ_MODIFIER;
 		}
 		
 		return 0;
@@ -1602,8 +1641,9 @@ class AmountResourceGood extends Good {
 		if (resourceID == ResourceUtil.ICE_ID) {
 			double ice = 1 + owner.getDemandScoreWithID(resourceID);
 			double water = 1 + owner.getDemandScoreWithID(ResourceUtil.WATER_ID);
+			double brineWater = 1 + owner.getDemandScoreWithID(ResourceUtil.BRINE_WATER_ID);
 			// Use the water's VP and existing iceSupply to compute the ice demand
-			return  (.25 * water + .75 * ice)
+			return  (.7 * water + .1 * brineWater + .2 * ice)
 					* ICE_VALUE_MODIFIER;
 		}
 		else if (resourceID == ResourceUtil.BRINE_WATER_ID) {
@@ -1611,7 +1651,7 @@ class AmountResourceGood extends Good {
 			double water = 1 + owner.getDemandScoreWithID(ResourceUtil.WATER_ID);
 			double brineWater = 1 + owner.getDemandScoreWithID(ResourceUtil.BRINE_WATER_ID);
 			// Use the water's VP and existing iceSupply to compute the ice demand
-			return  (.3 * water + .3 * ice + .4 * brineWater)
+			return  (.7 * water + .1 * ice + .42 * brineWater)
 					* BRINE_WATER_VALUE_MODIFIER;
 		}
 
@@ -1679,11 +1719,11 @@ class AmountResourceGood extends Good {
 	private double getVehicleFuelDemand(GoodsManager owner, Settlement settlement) {
 		double demand = 0D;
 		double transFactor = owner.getCommerceFactor(CommerceType.TRANSPORT) * VEHICLE_FUEL_FACTOR;
-		double popFactor = settlement.getLogPopFactor();
+		double popFactor = settlement.getLog10PopFactor();
 
 		switch(getID()) {
 			case ResourceUtil.METHANOL_ID: {
-				for(Vehicle v: settlement.getAllAssociatedVehicles()) {
+				for (Vehicle v: settlement.getAllAssociatedVehicles()) {
 					double fuelDemand = v.getEquipmentInventory().getSpecificCapacity(getID());
 					demand += fuelDemand;
 				}
@@ -1691,7 +1731,7 @@ class AmountResourceGood extends Good {
 			} break;
 		
 			case ResourceUtil.METHANE_ID: {
-				for(Vehicle v: settlement.getAllAssociatedVehicles()) {
+				for (Vehicle v: settlement.getAllAssociatedVehicles()) {
 					double fuelDemand = v.getEquipmentInventory().getSpecificCapacity(getID());
 					demand += fuelDemand;
 				}
@@ -1699,6 +1739,10 @@ class AmountResourceGood extends Good {
 			} break;
 
 			case ResourceUtil.HYDROGEN_ID: {
+				for (Vehicle v: settlement.getAllAssociatedVehicles()) {
+					double fuelDemand = v.getEquipmentInventory().getSpecificCapacity(getID());
+					demand += fuelDemand;
+				}
 				demand =  transFactor * HYDROGEN_VALUE_MODIFIER * popFactor;
 			} break;
 		}

@@ -26,19 +26,24 @@ public abstract class Propulsion implements Serializable {
 	/** Conversion factor : 1 m/s = 3.6 km/h (or kph) */
 	protected static final double KPH_CONV = 3.6;
 	 
-	/** The ratio of the amount of oxidizer to methane fuel. */
-	public static final double RATIO_OXIDIZER_METHANE = 1;
+	/** The ratio of the amount of oxidizer to hydrogen fuel. */
+	public static final double MASS_RATIO_OXIDIZER_TO_HYDROGEN = 7.94;
 	/** The ratio of the amount of oxidizer to methanol fuel. */
-	public static final double RATIO_OXIDIZER_METHANOL = 1.5;
-	 
+	public static final double MASS_RATIO_OXIDIZER_TO_METHANOL = 1.498;
+	/** The ratio of the amount of oxidizer to methane fuel. */
+	public static final double MASS_RATIO_OXIDIZER_TO_METHANE = 3.989;
+
+
+	/** The ratio of water produced for every methane consumed. */
+	private static final double RATIO_WATER_HYDROGEN = 1.0/8.9285;
 	// Water Ratio is 2 for direct methanol fuel cell (DMFC). 
 	// Water Ratio varies for indirect methanol fuel cell (DMFC). say 1.125;
 	/** The ratio of water produced for every methanol consumed. */
-	private static final double RATIO_WATER_METHANOL = 2; 
-
+	private static final double RATIO_WATER_METHANOL = 1.0/1.1235; 
 	/** The ratio of water produced for every methane consumed. */
-	private static final double RATIO_WATER_METHANE = 2.25;
-	 
+	private static final double RATIO_WATER_METHANE = 1.0/2.244;
+
+	
 	public static final String TWO_WHITESPACES = "  ";
 	
     public static final DecimalFormat DECIMAL2 = new DecimalFormat("#,##0.00");
@@ -89,7 +94,7 @@ public abstract class Propulsion implements Serializable {
 				 // Retrieve the fuel needed for the distance traveled
 				 vehRH.retrieveAmountResource(fuelTypeID, fuelNeeded);
 				 // Assume oxygen as fuel oxidizer
-				 vehRH.retrieveAmountResource(ResourceUtil.OXYGEN_ID, RATIO_OXIDIZER_METHANOL * fuelNeeded);
+				 vehRH.retrieveAmountResource(ResourceUtil.OXYGEN_ID, MASS_RATIO_OXIDIZER_TO_METHANOL * fuelNeeded);
 				 // Generate  water from the fuel cells
 				 vehRH.storeAmountResource(ResourceUtil.WATER_ID, RATIO_WATER_METHANOL * fuelNeeded);
 			 }
@@ -98,10 +103,19 @@ public abstract class Propulsion implements Serializable {
 				 // Retrieve the fuel needed for the distance traveled
 				 vehRH.retrieveAmountResource(fuelTypeID, fuelNeeded);
 				 // Assume oxygen as fuel oxidizer
-				 vehRH.retrieveAmountResource(ResourceUtil.OXYGEN_ID, RATIO_OXIDIZER_METHANE * fuelNeeded);
+				 vehRH.retrieveAmountResource(ResourceUtil.OXYGEN_ID, MASS_RATIO_OXIDIZER_TO_METHANE * fuelNeeded);
 				 // Generate the water from the fuel cells
 				 vehRH.storeAmountResource(ResourceUtil.WATER_ID, RATIO_WATER_METHANE * fuelNeeded);
-			 }				 
+			 }
+			 
+			 else if (fuelTypeID == ResourceUtil.HYDROGEN_ID) {
+				 // Retrieve the fuel needed for the distance traveled
+				 vehRH.retrieveAmountResource(fuelTypeID, fuelNeeded);
+				 // Assume oxygen as fuel oxidizer
+				 vehRH.retrieveAmountResource(ResourceUtil.HYDROGEN_ID, MASS_RATIO_OXIDIZER_TO_HYDROGEN * fuelNeeded);
+				 // Generate the water from the fuel cells
+				 vehRH.storeAmountResource(ResourceUtil.WATER_ID, RATIO_WATER_HYDROGEN * fuelNeeded);
+			 }		
 		 }
 	}
 	
@@ -144,27 +158,30 @@ public abstract class Propulsion implements Serializable {
 	 
 		 // FUTURE : may need to find a way to optimize motor power usage 
 		 // and slow down the vehicle to the minimal to conserve power	
+			
+		double newVMS = 0;
 		 
-		 double newVMS = newAvePower / aveForce;
+		if (aveForce > 0)
+			newVMS = newAvePower / aveForce;
 				 
-		 double newVKPH = newVMS * KPH_CONV;
+		double newVKPH = newVMS * KPH_CONV;
+		
+		double uKPH = uMS * KPH_CONV;
+		
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 double uKPH = uMS * KPH_CONV;
-		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
-		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
-		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
+		
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 		 
 		 /*
 		  * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
 		  * delete any of them. Needed for testing when new features are added in future. Thanks !
 		  */
-		 logger.log(vehicle, Level.INFO, 10_000, caseText
+		logger.log(vehicle, Level.INFO, 10_000, caseText
 				 + "eBattery: " +  DECIMAL3_WH.format(eBattery) + TWO_WHITESPACES
 				 + "eUsed: " + DECIMAL3_WH.format(eUsed) + TWO_WHITESPACES							 
 				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES							
@@ -224,21 +241,24 @@ public abstract class Propulsion implements Serializable {
 
 		 // FUTURE : may need to find a way to optimize motor power usage 
 		 // and slow down the vehicle to the minimal to conserve power	
-		 
-		 double newVMS = newAvePower / aveForce;
+		
+		double newVMS = 0;
+		
+		if (aveForce > 0)
+			newVMS = newAvePower / aveForce;
 
-		 double newVKPH = newVMS * KPH_CONV;
+		double newVKPH = newVMS * KPH_CONV;
 		 
-		 double uKPH = uMS * KPH_CONV;
+		double uKPH = uMS * KPH_CONV;
 		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
 		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 			 
 		/*
 		 * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
@@ -291,25 +311,32 @@ public abstract class Propulsion implements Serializable {
 		double kineticEnergy = eUsed;
 		 
 		 // Recalculate the new speed 
-		double vMSKE = Math.sqrt(kineticEnergy / .5 / mass);
+		double vMS_KE = Math.sqrt(kineticEnergy / .5 / mass);
+		
+		double newVMS = 0;
+				
+		// Assume newAvePower < avePower
+		// Reduction in power causes reduction in speed
+		if (aveForce > 0)
+			newVMS = vMS - (avePower - newAvePower) / aveForce;
+		if (newVMS < 0)
+			newVMS = 0;
 		 
-		 // Assume newAvePower < avePower
-		 // Reduction in power causes reduction in speed
-		 double newVMS = vMS - (avePower - newAvePower) / aveForce;
+		double newVKPH = newVMS * KPH_CONV;
 		 
-		 double newVKPH = newVMS * KPH_CONV;
+		double uKPH = uMS * KPH_CONV;
 		 
-		 double uKPH = uMS * KPH_CONV;
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
 		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
-		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 			 
+		if (distanceTravelled < 0)
+			distanceTravelled = 0;
 		/*
 		 * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
 		 * delete any of them. Needed for testing when new features are added in future. Thanks !
@@ -318,11 +345,12 @@ public abstract class Propulsion implements Serializable {
 				 + "eFuel: " + DECIMAL3_WH.format(eFuel) + TWO_WHITESPACES
 				 + "eBattery: " +  DECIMAL3_WH.format(eBattery) + TWO_WHITESPACES
 				 + "eUsed: " + DECIMAL3_WH.format(eUsed) + TWO_WHITESPACES	
-				 + "KE: " 			+ DECIMAL3_J.format(kineticEnergy) + TWO_WHITESPACES	
-				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES							
-				 + "vMSKE: " 			+ DECIMAL3_KPH.format(vMSKE) + TWO_WHITESPACES 
+				 + "KE: " 			+ DECIMAL3_J.format(kineticEnergy) + TWO_WHITESPACES
+				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES
+				 + "vMS_KE: " 			+ DECIMAL3_KPH.format(vMS_KE) + TWO_WHITESPACES 
 				 + "u -> newVKPH: " 			+ DECIMAL3_KPH.format(uKPH) + " -> "
-				 						+ DECIMAL3_KPH.format(newVKPH) + TWO_WHITESPACES 				 
+				 						+ DECIMAL3_KPH.format(newVKPH) + TWO_WHITESPACES
+				 + "accelSpeedUp: " +  DECIMAL3_M_S.format(accelSpeedUp)
 				 + "d: " +  DECIMAL3_KM.format(distanceTravelled));	
 		 
 		 // Equate energyByBattery to energySuppliedByBattery in order to add to odometer easily

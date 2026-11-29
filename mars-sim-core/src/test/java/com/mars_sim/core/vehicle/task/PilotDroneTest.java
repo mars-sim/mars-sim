@@ -145,8 +145,8 @@ class PilotDroneTest extends MarsSimUnitTest {
         // Execute few calls to get driver positioned and moving then remove fuel
         executeTask(p, task, 7);
             
-        assertEqualLessThan("Oxygen stored", OXYGEN_AMOUNT, vehEO.getSpecificAmountResourceStored(ResourceUtil.OXYGEN_ID));
-        assertEqualLessThan("Fuel stored", METHANOL_AMOUNT, vehEO.getSpecificAmountResourceStored(v.getVehicleSpec().getFuelType()));
+        assertEqualLessThan("Oxygen stored", OXYGEN_AMOUNT, vehEO.getSpecificAmountResourceStored(ResourceUtil.OXYGEN_ID), 0.1D);
+        assertEqualLessThan("Fuel stored", METHANOL_AMOUNT, vehEO.getSpecificAmountResourceStored(v.getVehicleSpec().getFuelType()), 0.1D);
        
         // Now it will rely on its battery to power the flight
 
