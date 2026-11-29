@@ -671,6 +671,9 @@ public class LoadingController implements Serializable {
 	 * @return Number between 0 and 100
 	 */
     public int getProgress() {
-        return (int) (100 * loadedItems) / totalItems;
+		if (totalItems == 0) {
+			return 100;
+		}
+        return (100 * loadedItems) / totalItems;
     }
 }
