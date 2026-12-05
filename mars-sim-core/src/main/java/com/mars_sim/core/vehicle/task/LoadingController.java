@@ -297,7 +297,9 @@ public class LoadingController implements Serializable {
 	 * Stop the loading process for the vehicle.
 	 */
 	private void stopLoading() {
-		vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		if (failedResourceId < 0) {
+			vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		}
 		vehicle.setLoading(null);
 		logger.fine(vehicle, "Loading stopped");
 	}
