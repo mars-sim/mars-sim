@@ -125,11 +125,11 @@ public class Rover extends GroundVehicle implements Crewable,
 	private LightUtilityVehicle luv;
 
 	/**
-	 * Sets up the various internal flags.
+	 * Sets up the various internal flags based on the simulation configuration.
 	 * 
 	 * @param simulationConfig
 	 */
-	public static void initializeInstances() {
+	public static void configLoaded(SimulationConfig simulationConfig) {
 		PersonConfig personConfig = simulationConfig.getPersonConfig();
 		double o2Consumed = personConfig.getHighO2ConsumptionRate();
 		double cO2Expelled = personConfig.getCO2ExpelledRate();

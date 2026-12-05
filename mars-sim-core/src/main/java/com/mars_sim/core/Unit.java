@@ -362,7 +362,8 @@ public abstract class Unit implements MonitorableEntity, UnitIdentifer, Comparab
 		weather = w;
 		unitManager = um;
 		
-		Vehicle.initializeInstances();
+		Vehicle.configLoaded(sc);
+		Settlement.configLoaded(sc);
 	}
 
 	/**

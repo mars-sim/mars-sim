@@ -211,13 +211,14 @@ public abstract class Vehicle extends AbstractMobileUnit
 	
 	/**
 	 * Set up the internal flags for the vehicle.
+	 * @param simulationConfig the simulation configuration.
 	 */
-	public static void initializeInstances() {
+	public static void configLoaded(SimulationConfig simulationConfig) {
 		lifeSupportRangeErrorMargin = simulationConfig.getSettlementConfiguration()
 				.getRoverValues()[0];
 		fuelRangeErrorMargin = simulationConfig.getSettlementConfiguration().getRoverValues()[1];
 		
-		Rover.initializeInstances();
+		Rover.configLoaded(simulationConfig);
 	}
 
 	/**
