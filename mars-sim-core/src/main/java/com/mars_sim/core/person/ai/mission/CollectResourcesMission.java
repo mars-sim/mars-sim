@@ -345,8 +345,7 @@ public abstract class CollectResourcesMission extends EVAMission
 			EVAOperation collectResources = new CollectResources(person,
 					rover, resourceID, rate,
 					objective.getSiteResourceGoal() - amountCollectedAtSiteSoFar0, 
-					roverRH.getSpecificAmountResourceStored(resourceID),
-					containerID, this);
+					containerID,  currentSite.getName(),objective);
 			
 			assignTask(person, collectResources);
 		}

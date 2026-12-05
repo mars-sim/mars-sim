@@ -18,8 +18,8 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import com.mars_sim.core.EntityEvent;
-import com.mars_sim.core.EntityEventType;
 import com.mars_sim.core.EntityListener;
+import com.mars_sim.core.mission.MissionObjective;
 import com.mars_sim.core.mission.objectives.CollectResourceObjective;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.ui.swing.StyleManager;
@@ -32,11 +32,10 @@ import com.mars_sim.ui.swing.utils.SwingHelper;
 @SuppressWarnings("serial")
 public class CollectResourcePanel extends JPanel implements EntityListener {
 
-	private CollectResourceObjective objective;
+	private final CollectResourceObjective objective;
 
-	private DefaultListModel<String> resourceModel;
-	private DefaultListModel<String> siteModel;
-
+	private final DefaultListModel<String> resourceModel;
+	private final DefaultListModel<String> siteModel;
 	
 	/**
 	 * Constructor.
@@ -82,7 +81,7 @@ public class CollectResourcePanel extends JPanel implements EntityListener {
 
 	@Override
 	public void entityUpdate(EntityEvent event) {
-		if (EntityEventType.INVENTORY_RESOURCE_EVENT.equals(event.getType())) {
+		if (MissionObjective.CHANGE_EVENT.equals(event.getType())) {
 			updateCollectionValueLabel();
 		}
 	}

@@ -14,8 +14,10 @@ import java.util.List;
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.equipment.ResourceHolder;
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
-import com.mars_sim.core.person.ai.mission.CollectIce;
+import com.mars_sim.core.person.ai.mission.CollectRegolith;
+import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.structure.Settlement;
@@ -82,11 +84,17 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				eType = EquipmentType.SPECIMEN_BOX;
 				eMin = ExplorationMeta.REQUIRED_SPECIMEN_CONTAINERS;
 			}
-			case COLLECT_ICE, COLLECT_REGOLITH -> {
+			case COLLECT_ICE -> {
+				cols = new ArrayList<>(BASE_COLS);
+				cols.add(new ColumnSpec(9, "Barrels", Integer.class, ColumnSpec.STYLE_DEFAULT));
+				eType = EquipmentType.BARREL;
+				eMin = CollectIceMeta.ICE_BARRELS;
+			}
+			case COLLECT_REGOLITH -> {
 				cols = new ArrayList<>(BASE_COLS);
 				cols.add(new ColumnSpec(9, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
 				eType = EquipmentType.BAG;
-				eMin = CollectIce.REQUIRED_BARRELS;
+				eMin = CollectRegolith.REQUIRED_LARGE_BAGS;
 			}
 			case MINING -> {
 				cols = new ArrayList<>(BASE_COLS);
@@ -94,7 +102,7 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				cols.add(LUV);
 				cols.add(new ColumnSpec(12, "Backhoes", Integer.class, ColumnSpec.STYLE_DEFAULT	));
 				eType = EquipmentType.BAG; 
-				eMin = CollectIce.REQUIRED_BARRELS;
+				eMin = Mining.NUMBER_OF_LARGE_BAGS;
 			}
 			case CONSTRUCTION -> {
 				// Add columns.
@@ -118,8 +126,8 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 		private static final String NONE_AVAILABLE = "None available";
 		/** default serial id. */
 		private static final long serialVersionUID = 1L;
-		private EquipmentType containerType;
-		private int containerMin;
+		private final EquipmentType containerType;
+		private final int containerMin;
 
 		/**
 		 * Constructor.
@@ -185,8 +193,8 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				case 10 -> eo.findNumContainersOfType(containerType) < containerMin
 										? "Insufficient containers : " + containerMin : null;
 				case 11 -> settlement.findNumVehiclesOfType(VehicleType.LUV) == 0 ? NONE_AVAILABLE : null;
-				case 12 -> !eo.hasItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID) ? NONE_AVAILABLE : null;
-				case 13 -> !eo.hasItemResource(ItemResourceUtil.BACKHOE_ID) ? NONE_AVAILABLE : null;
+				case 12 -> eo.hasItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID) ? null : NONE_AVAILABLE;
+				case 13 -> eo.hasItemResource(ItemResourceUtil.BACKHOE_ID) ? null : NONE_AVAILABLE;
 				case 14 -> settlement.getConstructionManager().getConstructionSites().isEmpty() ? NONE_AVAILABLE : null;
 				default -> null;
 			};

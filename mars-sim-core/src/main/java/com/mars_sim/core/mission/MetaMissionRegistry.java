@@ -9,13 +9,13 @@ package com.mars_sim.core.mission;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
 import com.mars_sim.core.mission.predefined.LandmarkMetaMission;
 import com.mars_sim.core.mission.predefined.TestDriveMetaMission;
 import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.BiologyFieldStudyMeta;
-import com.mars_sim.core.person.ai.mission.meta.CollectIceMeta;
 import com.mars_sim.core.person.ai.mission.meta.CollectRegolithMeta;
 import com.mars_sim.core.person.ai.mission.meta.ConstructionMissionMeta;
 import com.mars_sim.core.person.ai.mission.meta.DeliveryMeta;

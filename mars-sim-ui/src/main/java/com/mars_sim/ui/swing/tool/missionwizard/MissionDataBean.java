@@ -18,6 +18,7 @@ import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MetaMission;
 import com.mars_sim.core.mission.MetaMissionRegistry;
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
 import com.mars_sim.core.mission.predefined.LandmarkMetaMission;
 import com.mars_sim.core.mission.predefined.TestDriveMetaMission;
@@ -26,7 +27,6 @@ import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.BiologyFieldStudyMeta;
-import com.mars_sim.core.person.ai.mission.meta.CollectIceMeta;
 import com.mars_sim.core.person.ai.mission.meta.CollectRegolithMeta;
 import com.mars_sim.core.person.ai.mission.meta.ConstructionMissionMeta;
 import com.mars_sim.core.person.ai.mission.meta.DeliveryMeta;
@@ -97,7 +97,7 @@ class MissionDataBean {
 					.constructInstance(roster, study, routePoints.get(0));
 			case ConstructionMissionMeta m -> m
 					.constructInstance(mixedMembers, startingSettlement, constructionSite, constructionVehicles);
-			case CollectIceMeta m -> m.constructInstance(roster, routePoints);
+			case CollectIceMeta m -> m.constructInstance(roster, createParameters, routePoints);
 			case CollectRegolithMeta m -> m.constructInstance(roster, routePoints);
 			case DeliveryMeta m -> m
 					.constructInstance(mixedMembers, destination, (Drone) rover, sellGoods, buyGoods);
