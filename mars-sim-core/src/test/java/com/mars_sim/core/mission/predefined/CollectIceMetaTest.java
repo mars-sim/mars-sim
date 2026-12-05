@@ -88,14 +88,14 @@ class CollectIceMetaTest extends MarsSimUnitTest {
 
         var s = buildSettlement("Test");
 
-        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.SPECIMEN_BOX, 10, EXPLORER_ROVER);
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BARREL, 10, EXPLORER_ROVER);
 
         var m = (VehicleMission) mt.constructInstance(crew, new CreateParameters());
 
-        assertNotNull(m, "Exploration mission instance should not be null");
-        assertFalse(m.isDone(), "Exploration mission should not be done upon construction");
+        assertNotNull(m, "Collect Ice mission instance should not be null");
+        assertFalse(m.isDone(), "Collect Ice mission should not be done upon construction");
         var waypoints = m.getNavpoints();
-        assertEquals(CollectIceMeta.DEFAULT_SITES + 1, waypoints.size(), "Exploration mission should have waypoints for each site plus the settlement");
+        assertEquals(CollectIceMeta.DEFAULT_SITES + 1, waypoints.size(), "Collect Ice mission should have waypoints for each site plus the settlement");
    
         assertEquals(s.getCoordinates(), waypoints.get(waypoints.size() - 1).getCoordinates(), "Last waypoint should be the settlement coordinates");
 

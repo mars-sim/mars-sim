@@ -16,7 +16,9 @@ import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.mission.NavPoint;
 import com.mars_sim.core.person.ai.task.EVAOperation;
 import com.mars_sim.core.project.Stage;
+import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
+import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
 
 /**
@@ -97,9 +99,18 @@ public class CollectResourceStep extends EVAMissionStep {
         return assignTask(worker, collectResources);
     }
 
+    /**
+     * Selects the specific resource to collect for a Collect Task created by this step.
+     * If the resource is regolith, it randomly selects one of the regolith subtypes. Otherwise, it returns the original resource ID.
+     * @return The resource ID to collect.
+     */
     private int selectResourceToCollect() {
-        // TODO Implement logic to select the resource to collect
-        // For now, just return the resourceId
+        if (resourceId == ResourceUtil.REGOLITH_ID) {
+            // For regolith, randomly pick one of the 4 regolith subtypes
+            int rand = RandomUtil.getRandomInt(ResourceUtil.REGOLITH_TYPES_IDS.length - 1);
+            return ResourceUtil.REGOLITH_TYPES_IDS[rand];
+        }
+
         return resourceId;
     }
 

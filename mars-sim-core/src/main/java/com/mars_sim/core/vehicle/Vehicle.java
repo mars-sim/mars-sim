@@ -1354,7 +1354,15 @@ public abstract class Vehicle extends AbstractMobileUnit
 
 			loadingController.backgroundLoad(amountLoading);
 		}
-		
+
+		// Check out of fuel
+		if (haveStatusType(StatusType.OUT_OF_FUEL)
+				&& eqmInventory.getAllAmountResourceStored(spec.getFuelType()) > 0) {
+			// clear the out of fuel status if there is fuel available
+			logger.info(this, "Out of fuel status cleared");
+			removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		}
+
 		// Check once per msol (millisol integer)
 		if (pulse.isNewIntMillisol()) {
 					

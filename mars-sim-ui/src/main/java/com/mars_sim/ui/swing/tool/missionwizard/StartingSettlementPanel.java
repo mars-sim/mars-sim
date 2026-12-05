@@ -15,8 +15,8 @@ import com.mars_sim.core.Simulation;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.equipment.ResourceHolder;
 import com.mars_sim.core.mission.predefined.CollectIceMeta;
+import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
-import com.mars_sim.core.person.ai.mission.CollectRegolith;
 import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.resource.ResourceUtil;
@@ -94,7 +94,7 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				cols = new ArrayList<>(BASE_COLS);
 				cols.add(new ColumnSpec(9, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
 				eType = EquipmentType.BAG;
-				eMin = CollectRegolith.REQUIRED_LARGE_BAGS;
+				eMin = CollectRegolithMeta.REQUIRED_LARGE_BAGS;
 			}
 			case MINING -> {
 				cols = new ArrayList<>(BASE_COLS);
