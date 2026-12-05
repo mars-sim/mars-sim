@@ -71,9 +71,13 @@ public class Project<T extends ProjectStep> implements Serializable {
     /**
      * A worker executes the project
      * @param worker
-     * @return 
+     * @return Step has allocated a Task
      */
     public boolean execute(Worker worker) {
+        if (steps.isEmpty()) {
+            // Mission is still building
+            return false;
+        }
         if (currentStep == null) {
             advanceStep();
         }

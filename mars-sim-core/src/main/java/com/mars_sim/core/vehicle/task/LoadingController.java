@@ -286,16 +286,20 @@ public class LoadingController implements Serializable {
 			if (vehicleFull) {
 				completed = true;
 				logger.warning(vehicle, "Vehicle full so loading completed");
+				stopLoading();
 			}
 		}
 
-		if (completed) {
-			// Can remove assume fuel is reloaded
-			vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
-			vehicle.setLoading(null);
-			logger.fine(vehicle, "Loading completed by " + worker.getName());
-		}
 		return (amountLoading > 0D) || completed;
+	}
+
+	/**
+	 * Stop the loading process for the vehicle.
+	 */
+	private void stopLoading() {
+		vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		vehicle.setLoading(null);
+		logger.fine(vehicle, "Loading stopped");
 	}
 
 	/**
@@ -336,6 +340,7 @@ public class LoadingController implements Serializable {
 			if (quantity.isMandatory()) {
 				logger.severe(vehicle, "Failed to fully load mandatory " + resourceName);
 				failedResourceId = quantity.getResourceID();
+				stopLoading();
 			}
 			else {
 				logger.warning(vehicle, "Failed to fully load optional " + resourceName);
@@ -347,6 +352,9 @@ public class LoadingController implements Serializable {
 		if (loadComplete && toLoad.remove(quantity)) {
 			loaded.add(quantity);
 
+			if (toLoad.isEmpty()) {
+				stopLoading();
+			}
 			vehicle.fireUnitUpdate(LOAD_EVENT, quantity);
 		}
 	}
@@ -515,6 +523,10 @@ public class LoadingController implements Serializable {
 	 */
 	public void backgroundLoad(double amountLoading) {
 
+		if (failedResourceId >= 0) {
+			return;
+		}
+
 		var backgroundQuantities = toLoad.stream()
 										  .filter(item -> BACKGROUND_RESOURCES.contains(item.getResourceID()))
 										  .toList();
@@ -529,7 +541,7 @@ public class LoadingController implements Serializable {
 	/**
 	 * Is the loading plan completed successfully for the mandatory details ?
 	 */
-	public boolean isCompleted() {
+	public boolean isSucessfullyCompleted() {
 		// Manifest is empty so complete
 		return failedResourceId < 0 && (toLoad.isEmpty() || vehicleFull);
 	}

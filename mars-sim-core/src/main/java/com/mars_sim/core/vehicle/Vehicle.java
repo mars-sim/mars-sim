@@ -1348,7 +1348,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 
 		// Background loading check
 		if (haveStatusType(StatusType.LOADING) && isInSettlement()
-				&& !loadingController.isCompleted()) {
+				&& !loadingController.isSucessfullyCompleted()) {
 			double time = pulse.getElapsed();
 			double transferSpeed = 10; // Assume 10 kg per msol
 			double amountLoading = time * transferSpeed;
