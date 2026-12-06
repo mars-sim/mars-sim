@@ -20,8 +20,13 @@ class CollectResourceObjectiveTest {
         obj.recordResourceCollected("2", 3, 20.0);
 
         var sites = obj.getCollectedAtSites();
-        assertEquals(20D, sites.get("1"), 0D);
-        assertEquals(30D, sites.get("2"), 0D);
+
+        var stats1 = sites.get("1");
+        var stats2 = sites.get("2");
+        assertEquals(20D, stats1.collected(), 0D);
+        assertEquals(30D, stats2.collected(), 0D);
+        assertEquals(1, stats1.visits());
+        assertEquals(1, stats2.visits());
 
         var resources = obj.getResourcesCollected();
         assertEquals(3, resources.size());

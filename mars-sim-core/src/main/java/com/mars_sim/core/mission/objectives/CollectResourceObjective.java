@@ -6,6 +6,7 @@
  */
 package com.mars_sim.core.mission.objectives;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,8 +22,17 @@ public class CollectResourceObjective implements MissionObjective {
     private final String name;
     private final double siteGoal;
 
+    /** 
+     * Statistics for a specific site, including the number of visits and the amount collected.
+     */
+    public record SiteStat(int visits, double collected) implements Serializable {
+        private SiteStat addCollected(double collected) {
+            return new SiteStat(this.visits + 1, this.collected + collected);
+        }
+    }
+
 	/** The cumulative amount (kg) of resources collected per site */
-	private final Map<String, Double> amountCollectedBySite = new HashMap<>();
+	private final Map<String, SiteStat> amountCollectedBySite = new HashMap<>();
 
 	/** The cumulative amount (kg) of resources collected across all sites. */
 	private final Map<Integer, Double> cumulativeCollectedByID = new HashMap<>();
@@ -56,7 +66,7 @@ public class CollectResourceObjective implements MissionObjective {
      * 
      * @return
      */
-    public Map<String, Double> getCollectedAtSites() {
+    public Map<String, SiteStat> getCollectedAtSites() {
         return amountCollectedBySite;
     }
 
@@ -68,7 +78,14 @@ public class CollectResourceObjective implements MissionObjective {
      * @param collected  Amount of resources collected (in kg).
      */
     public void recordResourceCollected(String site, int resourceId, double collected) {
-        amountCollectedBySite.merge(site, collected, Double::sum);
+        var newStats = amountCollectedBySite.get(site);
+        if (newStats == null) {
+            newStats = new SiteStat(1, collected);
+        }
+        else {
+            newStats = newStats.addCollected(collected);
+        }
+        amountCollectedBySite.put(site, newStats);
 
 		cumulativeCollectedByID.merge(resourceId, collected, Double::sum);
 
@@ -89,7 +106,8 @@ public class CollectResourceObjective implements MissionObjective {
      * @return The amount of the resource still needed at the specified site.  
      */
     public double getResourceNeeded(String siteName) {
-        double collected = amountCollectedBySite.getOrDefault(siteName, 0D);
+        var stat = amountCollectedBySite.get(siteName);
+        double collected = stat == null ? 0D : stat.collected();
         double remaining = siteGoal - collected;
         return Math.max(remaining, 0D);
     }

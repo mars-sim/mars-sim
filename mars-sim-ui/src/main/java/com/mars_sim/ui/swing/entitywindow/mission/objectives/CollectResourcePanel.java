@@ -98,7 +98,8 @@ public class CollectResourcePanel extends JPanel implements EntityListener {
 
 		siteModel.clear();
 		objective.getCollectedAtSites().entrySet().stream()
-			.map(e -> e.getKey() + ": " + StyleManager.DECIMAL_KG.format(e.getValue()))
+			.map(e -> e.getKey() + ": " + StyleManager.DECIMAL_KG.format(e.getValue().collected())
+					+ " (" + e.getValue().visits() + " visits)")
 			.sorted()
 			.forEach(siteModel::addElement);
 	}
