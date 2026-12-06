@@ -56,7 +56,7 @@ abstract class CollectResourceMeta extends AbstractMetaMission {
 
 	/** The default number of collection sites for the mission. */
 	public static final int DEFAULT_SITES = 3;
-	private static final double MAX_SITE_TIME = 500;
+	private static final int MAX_SITE_TIME = 500;
 
 	/** The maximum number of sites under consideration. */
 	private static final int MAX_PRIMARY_SEARCH = 30;
@@ -223,7 +223,7 @@ abstract class CollectResourceMeta extends AbstractMetaMission {
         	var collectionRate = getCollectionRate(getTerrainElevation(), siteLocn)
 								* (1 + RandomUtil.getRandomDouble(-.2, .2));
         	plan.add(new CollectResourceStep(mission, objectives, resourceID, containerType, refinedNumContainers,
-													navPoint, collectionRate));
+													navPoint, collectionRate, MAX_SITE_TIME));
 
         	lastLocation = siteLocn;
 		}

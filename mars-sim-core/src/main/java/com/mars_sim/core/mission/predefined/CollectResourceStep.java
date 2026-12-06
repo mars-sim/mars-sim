@@ -44,8 +44,8 @@ public class CollectResourceStep extends EVAMissionStep {
      * @param collectionRate The rate at which resources are collected
      */
     public CollectResourceStep(MissionVehicleProject mission, CollectResourceObjective objectives, int resourceId,
-            EquipmentType containerType, int numContainers, NavPoint navPoint, double collectionRate) {
-        super(mission, Stage.ACTIVE, "Collect Resources at " + navPoint.getName(), 100);
+            EquipmentType containerType, int numContainers, NavPoint navPoint, double collectionRate, int timeOnSite) {
+        super(mission, Stage.ACTIVE, "Collect Resources at " + navPoint.getName(), timeOnSite);
 
         this.objective = objectives;
         this.containerType = containerType;
@@ -79,6 +79,13 @@ public class CollectResourceStep extends EVAMissionStep {
     protected boolean executeEVA(Person worker) {
         var rover = getRover();
 
+        // Check remaining capacity
+        if (rover.getEquipmentInventory().getRemainingCargoCapacity() < 0
+                || objective.getResourceNeeded(site.getName()) <= 0) {  
+            endAllEVAs();
+            return false;
+        }  
+
 		// If person can collect resources, start him/her on that task.
 		if (!CollectResources.canCollectResources(worker, rover, containerType, resourceId)) {
             return false;
@@ -88,12 +95,9 @@ public class CollectResourceStep extends EVAMissionStep {
         getMission().fireMissionUpdate(MissionObjective.CHANGE_EVENT, site.getName());
 
 		// Set the type of resource
-		var resIdToCollect = selectResourceToCollect();
-        var amountCollectedAtSiteSoFar = objective.getCollectedAtSites().getOrDefault(site.getName(), 0D);
-			
+		var resIdToCollect = selectResourceToCollect();			
         EVAOperation collectResources = new CollectResources(worker,
                 rover, resIdToCollect, collectionRate,
-                objective.getSiteResourceGoal() - amountCollectedAtSiteSoFar, 
                 containerType, site.getName(), objective);
         
         return assignTask(worker, collectResources);

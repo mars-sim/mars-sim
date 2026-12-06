@@ -66,7 +66,7 @@ class CollectRegolithMetaTest extends MarsSimUnitTest {
 
         CollectResourceObjective objs = new CollectResourceObjective(100);
         NavPoint site = new NavPoint(new Coordinates(0, 0), "Site", null);
-        var step = new CollectResourceStep(p, objs, ResourceUtil.ICE_ID, EquipmentType.BARREL, 10, site, 10);
+        var step = new CollectResourceStep(p, objs, ResourceUtil.ICE_ID, EquipmentType.BARREL, 10, site, 10, 200);
 
         SuppliesManifest manifest = new SuppliesManifest();
         step.getRequiredResources(manifest, true);

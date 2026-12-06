@@ -18,14 +18,14 @@ import com.mars_sim.core.mission.MissionObjective;
 @SuppressWarnings("serial")
 public class CollectResourceObjective implements MissionObjective {
 	
-    private String name;
-    private double siteGoal = 0.0;
+    private final String name;
+    private final double siteGoal;
 
 	/** The cumulative amount (kg) of resources collected per site */
-	private Map<String, Double> amountCollectedBySite = new HashMap<>();
+	private final Map<String, Double> amountCollectedBySite = new HashMap<>();
 
 	/** The cumulative amount (kg) of resources collected across all sites. */
-	private Map<Integer, Double> cumulativeCollectedByID = new HashMap<>();
+	private final Map<Integer, Double> cumulativeCollectedByID = new HashMap<>();
 
     /**
      * Constructor.
@@ -81,5 +81,16 @@ public class CollectResourceObjective implements MissionObjective {
      */
     public double getSiteResourceGoal() {
         return siteGoal;
+    }
+
+    /**
+     * How much more of the resource is needed at the specified site.
+     * @param siteName Site name to check
+     * @return The amount of the resource still needed at the specified site.  
+     */
+    public double getResourceNeeded(String siteName) {
+        double collected = amountCollectedBySite.getOrDefault(siteName, 0D);
+        double remaining = siteGoal - collected;
+        return Math.max(remaining, 0D);
     }
 }
