@@ -14,8 +14,10 @@ import java.util.List;
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.equipment.ResourceHolder;
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
+import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
-import com.mars_sim.core.person.ai.mission.CollectIce;
+import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.structure.Settlement;
@@ -67,9 +69,14 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 	private static final ColumnSpec METHANOL = new ColumnSpec(7, "Methanol", Double.class, ColumnSpec.STYLE_DIGIT1);
 	private static final ColumnSpec HYDROGEN = new ColumnSpec(8, "Hydrogen", Double.class, ColumnSpec.STYLE_DIGIT1);
 	private static final ColumnSpec EVA_SUITS = new ColumnSpec(9, "EVA Suits", Integer.class, ColumnSpec.STYLE_DEFAULT);
-	private static final ColumnSpec LUV = new ColumnSpec(10, Msg.getString("lightutilityvehicle.plural"), Integer.class, ColumnSpec.STYLE_DEFAULT);
-
 	private static final List<ColumnSpec> BASE_COLS = List.of(NAME, POP, ROVERS, OXYGEN, WATER, FOOD, METHANE, METHANOL, HYDROGEN, EVA_SUITS);
+
+	private static final int CONTAINER_COL = 20;
+	private static final int BACKHOE_COL = 21;
+	private static final int CONSTRUCTION_COL = 22;
+	private static final int LUV_COL = 23;
+	private static final ColumnSpec LUV = new ColumnSpec(LUV_COL, Msg.getString("lightutilityvehicle.plural"), Integer.class, ColumnSpec.STYLE_DEFAULT);
+	
 
 	private static SettlementTableModel createModel(MissionDataBean state) {
 		List<ColumnSpec> cols;
@@ -78,30 +85,36 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 		switch(state.getMissionType()) {
 			case EXPLORATION -> {
 				cols =  new ArrayList<>(BASE_COLS);
-				cols.add(new ColumnSpec(9, "Specimen Boxes", Integer.class, ColumnSpec.STYLE_DEFAULT));
+				cols.add(new ColumnSpec(CONTAINER_COL, "Specimen Boxes", Integer.class, ColumnSpec.STYLE_DEFAULT));
 				eType = EquipmentType.SPECIMEN_BOX;
 				eMin = ExplorationMeta.REQUIRED_SPECIMEN_CONTAINERS;
 			}
-			case COLLECT_ICE, COLLECT_REGOLITH -> {
+			case COLLECT_ICE -> {
 				cols = new ArrayList<>(BASE_COLS);
-				cols.add(new ColumnSpec(9, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
+				cols.add(new ColumnSpec(CONTAINER_COL, "Barrels", Integer.class, ColumnSpec.STYLE_DEFAULT));
+				eType = EquipmentType.BARREL;
+				eMin = CollectIceMeta.ICE_BARRELS;
+			}
+			case COLLECT_REGOLITH -> {
+				cols = new ArrayList<>(BASE_COLS);
+				cols.add(new ColumnSpec(CONTAINER_COL, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
 				eType = EquipmentType.BAG;
-				eMin = CollectIce.REQUIRED_BARRELS;
+				eMin = CollectRegolithMeta.REQUIRED_LARGE_BAGS;
 			}
 			case MINING -> {
 				cols = new ArrayList<>(BASE_COLS);
-				cols.add(new ColumnSpec(9, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
+				cols.add(new ColumnSpec(CONTAINER_COL, "Bags", Integer.class, ColumnSpec.STYLE_DEFAULT));
 				cols.add(LUV);
-				cols.add(new ColumnSpec(12, "Backhoes", Integer.class, ColumnSpec.STYLE_DEFAULT	));
+				cols.add(new ColumnSpec(BACKHOE_COL, "Backhoes", Integer.class, ColumnSpec.STYLE_DEFAULT	));
 				eType = EquipmentType.BAG; 
-				eMin = CollectIce.REQUIRED_BARRELS;
+				eMin = Mining.NUMBER_OF_LARGE_BAGS;
 			}
 			case CONSTRUCTION -> {
 				// Add columns.
 				cols = new ArrayList<>();
 				cols.add(NAME);
 				cols.add(POP);
-				cols.add(new ColumnSpec(13, Msg.getString("constructionsite.plural"), Integer.class, ColumnSpec.STYLE_DEFAULT));
+				cols.add(new ColumnSpec(CONSTRUCTION_COL, Msg.getString("constructionsite.plural"), Integer.class, ColumnSpec.STYLE_DEFAULT));
 				cols.add(LUV);
 				cols.add(EVA_SUITS);
 			}
@@ -118,8 +131,8 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 		private static final String NONE_AVAILABLE = "None available";
 		/** default serial id. */
 		private static final long serialVersionUID = 1L;
-		private EquipmentType containerType;
-		private int containerMin;
+		private final EquipmentType containerType;
+		private final int containerMin;
 
 		/**
 		 * Constructor.
@@ -156,11 +169,10 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				case 7 -> eo.getSpecificAmountResourceStored(ResourceUtil.METHANOL_ID);
 				case 8 -> eo.getSpecificAmountResourceStored(ResourceUtil.HYDROGEN_ID);
 				case 9 -> eo.getSuitSet().size();
-				case 10 -> eo.findNumContainersOfType(containerType);
-				case 11 ->settlement.findNumVehiclesOfType(VehicleType.LUV);
-				case 12 -> eo.getItemResourceStored(ItemResourceUtil.PNEUMATIC_DRILL_ID);
-				case 13 -> eo.getItemResourceStored(ItemResourceUtil.BACKHOE_ID);
-				case 14 ->settlement.getConstructionManager().getConstructionSites().size();
+				case CONTAINER_COL -> eo.findNumContainersOfType(containerType);
+				case LUV_COL ->settlement.findNumVehiclesOfType(VehicleType.LUV);
+				case BACKHOE_COL -> eo.getItemResourceStored(ItemResourceUtil.BACKHOE_ID);
+				case CONSTRUCTION_COL ->settlement.getConstructionManager().getConstructionSites().size();
 				default -> null;
 			};
 		}
@@ -182,12 +194,11 @@ class StartingSettlementPanel extends WizardItemStep<MissionDataBean, Settlement
 				case 7 -> checkResources(eo, ResourceUtil.METHANOL_ID, 100D);
 				case 8 -> checkResources(eo, ResourceUtil.HYDROGEN_ID, 100D);
 				case 9 -> eo.getSuitSet().isEmpty() ? NONE_AVAILABLE: null;
-				case 10 -> eo.findNumContainersOfType(containerType) < containerMin
+				case CONTAINER_COL -> eo.findNumContainersOfType(containerType) < containerMin
 										? "Insufficient containers : " + containerMin : null;
-				case 11 -> settlement.findNumVehiclesOfType(VehicleType.LUV) == 0 ? NONE_AVAILABLE : null;
-				case 12 -> !eo.hasItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID) ? NONE_AVAILABLE : null;
-				case 13 -> !eo.hasItemResource(ItemResourceUtil.BACKHOE_ID) ? NONE_AVAILABLE : null;
-				case 14 -> settlement.getConstructionManager().getConstructionSites().isEmpty() ? NONE_AVAILABLE : null;
+				case LUV_COL -> settlement.findNumVehiclesOfType(VehicleType.LUV) == 0 ? NONE_AVAILABLE : null;
+				case BACKHOE_COL -> eo.hasItemResource(ItemResourceUtil.BACKHOE_ID) ? null : NONE_AVAILABLE;
+				case CONSTRUCTION_COL -> settlement.getConstructionManager().getConstructionSites().isEmpty() ? NONE_AVAILABLE : null;
 				default -> null;
 			};
 		}

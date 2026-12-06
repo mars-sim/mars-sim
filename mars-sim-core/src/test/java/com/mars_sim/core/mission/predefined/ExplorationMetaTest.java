@@ -15,6 +15,7 @@ import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.mineral.RandomMineralFactory;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MissionTestHelper;
+import com.mars_sim.core.mission.MissionVehicleProject;
 import com.mars_sim.core.person.ai.mission.VehicleMission;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.test.MarsSimUnitTest;
@@ -30,7 +31,7 @@ class ExplorationMetaTest extends MarsSimUnitTest {
         var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.SPECIMEN_BOX, 10, EXPLORER_ROVER);
 
         List<MineralSite> sites = buildSites(s, 2);
-        var m = (VehicleMission) mt.constructInstance(crew, new CreateParameters(), sites);
+        var m = (MissionVehicleProject) mt.constructInstance(crew, new CreateParameters(), sites);
 
         assertNotNull(m, "Exploration mission instance should not be null");
         assertFalse(m.isDone(), "Exploration mission should not be done upon construction");
@@ -43,6 +44,11 @@ class ExplorationMetaTest extends MarsSimUnitTest {
 
         // Back hone
         assertEquals(s.getCoordinates(), waypoints.get(waypoints.size() - 1).getCoordinates(), "Last waypoint should be the settlement coordinates");
+    
+        // Check the collect steps
+        var steps = m.getSteps();
+        assertEquals(ExploreSiteStep.class, steps.get(3).getClass(), "Fourth step should be an ExplorationStep");
+        assertEquals(ExploreSiteStep.class, steps.get(5).getClass(), "Sixth step should be an ExplorationStep");
     }
 
     

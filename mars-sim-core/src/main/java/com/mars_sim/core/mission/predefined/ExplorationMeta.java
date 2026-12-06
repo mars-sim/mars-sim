@@ -22,6 +22,7 @@ import com.mars_sim.core.mission.AbstractMetaMission;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MetaMission;
 import com.mars_sim.core.mission.MissionCreationException;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.mission.MissionStep;
 import com.mars_sim.core.mission.MissionVehicleProject;
 import com.mars_sim.core.mission.objectives.ExplorationObjective;
@@ -36,13 +37,11 @@ import com.mars_sim.core.person.ai.mission.NavPoint;
 import com.mars_sim.core.person.ai.role.RoleType;
 import com.mars_sim.core.structure.ObjectiveType;
 import com.mars_sim.core.structure.Settlement;
-import com.mars_sim.core.time.MarsTime;
 import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.VehicleType;
 import com.mars_sim.core.vehicle.comparators.LabRangeComparator;
-import com.mars_sim.core.vehicle.task.OperateVehicle;
 
 /**
  * A meta mission for the Exploration mission.
@@ -134,13 +133,7 @@ public class ExplorationMeta extends AbstractMetaMission {
 	 */
 	private List<MineralSite> determineExplorationSites(MetaMission.Roster crew, int numSites) {
 
-		Rover rover = (Rover)crew.vehicle();	
-		double theorticalMaxRange = rover.getEstimatedRange();
-		double theoreticalMaxTripTime = rover.getTotalTripTimeLimit(true);
-
-		// Determining the actual traveling range.
-		double possibleRange = getTripTimeRange(numSites, theoreticalMaxTripTime, getAverageVehicleSpeed(crew));
-		double range = Math.min(theorticalMaxRange, possibleRange);
+		double range = MissionHelper.getCrewRange(crew, numSites, STANDARD_TIME_PER_SITE);
 
 		// Determine the first exploration site.
 		var starting = crew.leader().getAssociatedSettlement();
@@ -205,42 +198,9 @@ public class ExplorationMeta extends AbstractMetaMission {
 		}
 		
 		// Original used route optimisation
-		// getMinimalPath(startingLocation, selectedLocns)
+		claimedSites = MissionHelper.getMinimalPath(homeLocation, claimedSites, c -> c.getCoordinates());
 
 		return claimedSites;
-	}
-
-	/**
-	 * What is the travelling speed for this crew. This may be sharable?
-	 * @param crew Crew travelling
-	 * @return
-	 */
-	private static double getAverageVehicleSpeed(Roster crew) {
-
-		var v = crew.vehicle();
-		double totalSpeed = OperateVehicle.getAverageVehicleSpeed(v, crew.leader());
-
-		totalSpeed += crew.members().stream()
-				.mapToDouble(member -> OperateVehicle.getAverageVehicleSpeed(v, member))
-				.sum();
-	
-		return totalSpeed / (crew.members().size() + 1);
-	}
-
-	/**
-	 * Gets the range of a trip based on its time limit and exploration sites.
-	 *
-	 * @param numSites
-	 * @param currentSiteTime
-	 * @param tripTimeLimit time (millisols) limit of trip.
-	 * @param averageSpeed  the average speed of the vehicle.
-	 * @return range (km) limit.
-	 */
-	private double getTripTimeRange(int numSites, double tripTimeLimit, double averageSpeed) {
-		double tripTimeTravellingLimit = tripTimeLimit - (numSites * STANDARD_TIME_PER_SITE);
-		double millisolsInHour = MarsTime.convertSecondsToMillisols(60D * 60D);
-		double averageSpeedMillisol = averageSpeed / millisolsInHour;
-		return tripTimeTravellingLimit * averageSpeedMillisol;
 	}
 
 	/**
