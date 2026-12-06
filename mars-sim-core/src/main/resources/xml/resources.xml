@@ -384,7 +384,7 @@
 		industrial chemical. Its formulae is C2H4O2. Since ancient times, 
 		it has been used as a medicine to reduce headaches and act 
 		as a weak blood thinner.</resource>
-		
+				
 	<resource name="Sulphuric acid" type="chemical" phase="solid">
 		Sulfuric acid (also spelled sulphuric acid), with the chemical formula H₂SO₄, 
 		is the most produced industrial chemical globally, primarily used in 
@@ -508,6 +508,12 @@
  		polyester resin.
 	</resource> 
 	
+	
+	<resource name="Isopropyl Alcohol" type="chemical" phase="solid" demand="1.5">
+		Isopropyl Alcohol has many application. It's used for wound cleansing as well as
+		wafer Cleaning for removing contaminants from raw wafers.
+	</resource> 
+	
 	<resource name="Polycarbonate resin" type="chemical" phase="solid" demand="1.5"> 
 		These are partially bio-based
 		polycarbonates made use of renewable feedstocks (food waste) and CO2. See
@@ -532,7 +538,7 @@
 	 	cannot be remelted once cured.
 	</resource> 
 	
-		<resource name="Polyethylene terephthalate (PET)" type="chemical" phase="liquid" demand="1.5">
+	<resource name="Polyethylene terephthalate (PET)" type="chemical" phase="liquid" demand="1.5">
 		The most common industrial polyester is polyethylene terephthalate (PET), made by 
 		condensation polymerization of a diol and a diacid.
 	</resource> 
@@ -998,6 +1004,7 @@
 	<resource name="Aluminum" type="element" phase="solid" demand="1.1" >An element.</resource>
 	<resource name="Barium" type="element" phase="solid" demand="1.5" >An element.</resource>
 	<resource name="Bismuth" type="element" phase="solid" demand="1.5" >An element.</resource>
+	<resource name="Boron" type="element" phase="solid">An element.</resource>
 	<resource name="Calcium" type="element" phase="solid">An element.</resource>
 	<resource name="Carbon" type="element" phase="solid" demand="1.2" >Carbon powder</resource>
 	<resource name="Chromium" type="element" phase="solid">An element.</resource>

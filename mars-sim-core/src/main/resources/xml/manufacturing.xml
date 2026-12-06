@@ -99,6 +99,7 @@ http://canada.marssociety.org/winnipeg/soil.html
 			<resource name="rock salt" amount="7.5" />
 		</inputs>
 		<outputs>
+			<resource name="Boron" amount="0.5" />
 			<resource name="table salt" amount="1.5" />
 			<resource name="calcium" amount="0.5" />
 			<resource name="magnesium" amount="0.5" />
@@ -108,7 +109,7 @@ http://canada.marssociety.org/winnipeg/soil.html
 			<resource name="calcium sulfate" amount="0.5" />
 			<!--Epsom Salt is Magnesium Sulfate-->			
 			<resource name="epsom salt" amount="0.5" />
-			<resource name="perchlorate" amount="1.5" />
+			<resource name="perchlorate" amount="1.0" />
 		</outputs>
 	</process>
 
@@ -340,27 +341,28 @@ Note: 1 kg of H2 is 14.13 liter
 
 		</description>
 		<inputs>
-			<resource name="Meteorite" amount="18.0" />	
+			<resource name="Meteorite" amount="19.0" />	
 		</inputs>
 		<outputs>
-			<resource name="Aluminum" amount="1.0" />		
-			<resource name="Chromium" amount="1.0" />	
+			<resource name="Aluminum" amount="1.0" />
+			<resource name="Boron" amount="1.0" />
+			<resource name="Chromium" amount="1.0" />
 			<resource name="Copper" amount="1.0" />	
-			<resource name="Gold" amount="1.0" />	
-			<resource name="Iron oxide" amount="1.0" />	
+			<resource name="Gold" amount="1.0" />
 			
+			<resource name="Iron oxide" amount="1.0" />
 			<resource name="Lithium" amount="1.0" />	
 			<resource name="Magnesium" amount="1.0" />	
 			<resource name="Manganese" amount="1.0" />	
-			<resource name="Nickel" amount="1.0" />	
-			<resource name="Phosphorus" amount="1.0" />	
+			<resource name="Nickel" amount="1.0" />
 			
+			<resource name="Phosphorus" amount="1.0" />	
 			<resource name="Platinum" amount="1.0" />	
 			<resource name="Potassium" amount="1.0" />	
 			<resource name="Scandium" amount="1.0" />	
-			<resource name="Silver" amount="1.0" />	
-			<resource name="Tin" amount="1.0" />	
+			<resource name="Silver" amount="1.0" />
 			
+			<resource name="Tin" amount="1.0" />	
 			<resource name="Titanium" amount="1.0" />	
 			<resource name="Vanadium" amount="1.0" />	
 			<resource name="Zinc" amount="1.0" />
@@ -1074,7 +1076,7 @@ Note: 1 kg of H2 is 14.13 liter
 			<resource name="oxygen" amount="9.6" />
 		</inputs>
 		<outputs>
-			<resource name="Terephthalic acid" amount="17.6" />
+			<resource name="Terephthalic acid" amount="16.6" />
 			<resource name="water" amount="3.6" />
 		</outputs>
 	</process>
@@ -2769,14 +2771,25 @@ Note: 1 kg of H2 is 14.13 liter
 
 	<process name="Fabricate solar panel" tech="3" skill="4" work-time="200" process-time="150"
 			tooling="Fabrication" power-required="1.0">
+			<description>A 30 kg crystalline silicon solar panel is primarily composed of glass 
+			(~70-76%, or 21–23 kg) and an aluminum frame (~8-10%, or 2.4–3 kg). ⁠ The functional 
+			core consists of silicon cells (~3-5%, or 0.9–1.5 kg) encapsulated in ethylene vinyl 
+			acetate (EVA) or polyolefin elastomer (POE) (~10%, or 3 kg), with a polymer backsheet (PET)
+			(~5-6%, or 1.5–1.8 kg) and copper wiring (~1%, or 0.3 kg). ⁠</description>
 		<inputs>
-			<resource name="Glass" amount="5.0" />
-			<resource name="Silicon" amount="5.0" />
-			<resource name="Magnesium" amount=".75" />
-			<part name="Aluminum sheet" number="3" />
+			<resource name="Glass" amount="13.0" />
+			<resource name="Boron" amount="0.5" />
+			<resource name="Magnesium" amount="0.45" />
+			<resource name="Copper" amount="0.2" />
+			<resource name="Phosphorus" amount="0.24" />
+			<resource name="Phosphoric acid" amount="0.9" />
+			<resource name="Isopropyl alcohol" amount="0.5" />
+			<resource name="Polyethylene terephthalate (PET)" amount="1.0" />
+			<resource name="Silicone elastomer" amount="0.4" />
+			<part name="Aluminum sheet" number="1" />
 			<part name="Electrical wire" number="4" />
 			<part name="Wire connector" number="10" />
-			<part name="Fiberglass" number="2" />
+			<part name="Fiberglass" number="1" />
 			<part name="Semiconductor wafer" number="2" />
 			<part name="Logic board" number="3" />
 		</inputs>
@@ -3113,13 +3126,13 @@ Note: 1 kg of H2 is 14.13 liter
 	<process name="Make air compressor" tech="2" skill="2" work-time="80" process-time="50"
 			tooling="Soldering" power-required="1.0">
 		<inputs>
-			<part name="aluminum wire" number="1" />
-			<part name="electrical wire" number="1" />
-			<part name="wire connector" number="3" />
+			<part name="Aluminum wire" number="1" />
+			<part name="Electrical wire" number="1" />
+			<part name="Wire connector" number="3" />
 			<part name="Motor 1 kW" number="1" />
 		</inputs>
 		<outputs>
-			<part name="air compressor" number="1" />
+			<part name="Air compressor" number="1" />
 		</outputs>
 	</process>
 
@@ -4687,6 +4700,44 @@ Note: 1 kg of H2 is 14.13 liter
 		</outputs>
 	</process>
 
+	<process name="Make Isopropyl Alcohol (IPA)" tech="1" skill="1" work-time="5" process-time="10"
+			tooling="Chemical" power-required="0.0">
+		<description> 
+			Indirect Hydration (via Sulphuric Acid) — traditional US route.
+			
+			Variant					H₂SO₄ conc.		Temperature				Pressure
+			Strong-acid (two-step)	>80 wt%			20–30 °C (68–86 °F)		1–1.2 MPa (145–175 psig)
+			Weak-acid (single-step)	60–80 wt%		60–65 °C (140–149 °F)	~2.5 MPa (360 psig)
+			
+			Step 1: Absorption (Sulfation) — Cooling required, NOT heat.
+					Propene + Sulphuric acid → isopropyl hydrogen sulfate.
+					Propene is bubbled into concentrated H₂SO₄. ⁠ The reaction is exothermic, so heat 
+					must be removed (internal cooling coils), not added. ⁠
+			
+			Step 2: Hydrolysis of the ester - Heat is required.
+
+					The sulfate ester is diluted with water and heated to break the C–O bond:
+					100–140 °C (212–284 °F) ⁠
+					Steam is the heat source (hence "steam-treated in a stripper") ⁠
+					The acid is regenerated at the bottom and reconcentrated in vacuum evaporators (20–40 kPa) back to 70–85 wt% for recycle. ⁠
+			
+			Summary
+			Step		Heat?			Temp		Why
+			Absorption	No — cool		20–65 °C	Exothermic; high T → side reactions
+			Hydrolysis	Yes — steam		100–140 °C	Endothermic ester cleavage
+			
+		</description>		 
+		<inputs>
+			<resource name="Propylene" amount="4.2" />
+			<resource name="Sulphuric acid" amount="9.8" />
+			<resource name="Water" amount="1.8" />
+		</inputs>
+		<outputs>
+			<resource name="Sulphuric acid" amount="9.8" />
+			<resource name="Isopropyl Alcohol" amount="6.0" />
+		</outputs>
+	</process>
+	
 	<process name="Make Paraffin Composites" tech="1" skill="1" work-time="5" process-time="10"
 			tooling="Chemical" power-required="0.1">
 		<description> Create paraffin using high density polyethylene (HDPE) composites as 

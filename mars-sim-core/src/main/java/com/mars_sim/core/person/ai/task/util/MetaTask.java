@@ -67,13 +67,7 @@ public abstract class MetaTask {
 	protected static final String ENTROPY_LAB = "entropy.lab";
 	protected static final String ENTROPY_NODE = "entropy.node";
 	protected static final String ENTROPY_CU = "entropy.CUs";
-	
-	// Traits used to identify non-effort tasks
-	private static final Set<TaskTrait> PASSIVE_TRAITS
-		= Set.of(TaskTrait.RELAXATION, 
-				TaskTrait.TREATMENT,
-				TaskTrait.LEADERSHIP,
-				TaskTrait.MEDICAL);
+	private static final String META = "Meta";
 	
 	/** Probability penalty for starting a non-job-related task. */
 	private static final double TYPE_BONUS = 1.25D;  // Default preferred role bonus
@@ -82,17 +76,21 @@ public abstract class MetaTask {
 	protected static final double JOB_BONUS = 1D;  // Default preferred job bonus
 	private static final double NON_JOB_PENALTY = .25D;  // Weight if not preferred job
 
-	private static final String META = "Meta";
-	
 	private static int currentIdentifier;
 	
 	protected static SurfaceFeatures surfaceFeatures;
+	
 	private static MasterClock masterClock;
 	
+	// Traits used to identify non-effort tasks
+	private static final Set<TaskTrait> PASSIVE_TRAITS
+		= Set.of(TaskTrait.RELAXATION, 
+				TaskTrait.TREATMENT,
+				TaskTrait.LEADERSHIP,
+				TaskTrait.MEDICAL);
 	
 	/* Does this task primarily require physical effort ? */	
 	private boolean effortDriven = true;
-	
 	// Unique identifier
 	private int identifier;
 	/* The given name for this meta task. */	
@@ -103,14 +101,17 @@ public abstract class MetaTask {
 	private String properName;
 	
 	private WorkerType workerType;
+	
 	private TaskScope scope;
 	
 	private Set<TaskTrait> traits = Collections.emptySet();
+	
 	private Set<FavoriteType> favourites = Collections.emptySet();
 	
 	private Map<JobType, Double> preferredJobs = new EnumMap<>(JobType.class);
 	
 	private Set<RobotType> preferredRobots = new HashSet<>();
+	
 	private Map<RoleType, Double> preferredRoles = new EnumMap<>(RoleType.class);
 	
 	

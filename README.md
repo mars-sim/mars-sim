@@ -5,6 +5,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mars-sim/mars-sim?style=flat-square)](https://github.com/mars-sim/mars-sim/commits)
 [![GitHub Downloads](https://img.shields.io/github/downloads/mars-sim/mars-sim/latest/total?style=flat-square&label=Latest%20Downloads&color=blue)](https://github.com/mars-sim/mars-sim/releases)
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/mars-sim/mars-sim)
 [![Gitter](https://badges.gitter.im/mokun/mars-sim.svg)](https://gitter.im/mokun/mars-sim?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=com.mars-sim%3Amars-sim&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=com.mars-sim%3Amars-sim)
 [![Language](http://img.shields.io/badge/language-java-brightgreen.svg)](https://www.java.com/)
@@ -13,6 +14,12 @@
 # mars-sim 
 
 ## Table of Contents
+
+<details open>
+  <summary>Hello</summary>
+  World!
+</details>
+
 - [Introduction](#introduction)  
    - [Simulation](#simulation)
    - [Mars Direct Mission Plan](#mars-direct-mission-plan) 
