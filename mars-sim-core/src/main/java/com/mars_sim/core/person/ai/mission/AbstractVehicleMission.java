@@ -474,7 +474,7 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 				endMission(MissionStatus.createResourceStatus(failedResource));
 				return false;
 			}
-			return loadingPlan.isCompleted();
+			return loadingPlan.isSucessfullyCompleted();
 		}
 		return false;
 	}

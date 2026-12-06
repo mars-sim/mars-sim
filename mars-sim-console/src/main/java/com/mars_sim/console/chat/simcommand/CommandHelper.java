@@ -408,7 +408,7 @@ public class CommandHelper {
 	
 	private static void outputLoadingPlan(Vehicle v, StructuredResponse response) {
 		var lp = v.getLoadingPlan();
-		if ((lp != null) && !lp.isCompleted()) {
+		if ((lp != null) && !lp.isSucessfullyCompleted()) {
 			response.appendText("Loading from " + lp.getSettlement().getName() + " :");
 
 			var toLoad = lp.getToLoad();

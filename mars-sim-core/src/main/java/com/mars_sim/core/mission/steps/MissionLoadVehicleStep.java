@@ -88,7 +88,7 @@ public class MissionLoadVehicleStep extends MissionStep {
             vehicle.removeSecondaryStatus(StatusType.LOADING);
             getMission().abortMission(MissionStatus.createResourceStatus(missingRes), getLeader());
         }
-        else if (!loadingPlan.isCompleted()) {
+        else if (!loadingPlan.isSucessfullyCompleted()) {
 			// Load vehicle if not fully loaded.
 
             // Note: randomly select this member to load resources for the rover
