@@ -42,7 +42,7 @@ public class ManufactureConfigTest {
         };
     
     private static final String[] FERTILIZER_ALT_NAMES = {
-        	"Sandstone", "Carbon", "Crop Waste", "Food", "Nitrite", 
+    		"Rock samples", "Carbon", "Crop Waste", "Food", "Nitrite", 
         	"potash lye", "Nitrospira SPP", "Iron powder",
         	"Lime", "Manganese", "Oxygen", "Chromium"
     	};
