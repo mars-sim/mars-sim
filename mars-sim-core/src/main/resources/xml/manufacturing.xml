@@ -458,18 +458,17 @@ Note: 1 kg of H2 is 14.13 liter
 			D. Of occasional significance are silicon (Si), cobalt (Co), and vanadium (V).
 		</description> 	
 		<inputs>
-			<resource name="Phosphoric acid" amount="10.0" />		
+			<resource name="Phosphoric acid" amount="5.0" />		
 			<resource name="Sand" amount="0.5" >
-				<alternative name="Sandstone" amount="0.5" />
 				<alternative name="Rock samples" amount="0.5" />
 			</resource>	
 			<resource name="Soil" amount="0.59" >
 				<alternative name="Carbon" amount="0.59" />
 			</resource>	
-			<resource name="Food Waste" amount="1.0">
-				<alternative name="Food" amount="1.0" />
-				<alternative name="Crop Waste" amount="1.0" />
-				<alternative name="Compost" amount="1.0" />
+			<resource name="Food Waste" amount="0.5">
+				<alternative name="Crop Waste" amount="0.5" />
+				<alternative name="Compost" amount="0.5" />
+				<alternative name="Food" amount="0.5" />
 			</resource>			
 			<resource name="Nitrate" amount="0.5" >
 				<alternative name="Nitrite" amount="0.5" />
@@ -478,13 +477,13 @@ Note: 1 kg of H2 is 14.13 liter
 			<resource name="Potassium" amount="0.5" >
 				<alternative name="potash lye" amount="0.5" />
 			</resource>
-			<resource name="Nitrosomonas SPP" amount=".05">
-				<alternative name="Nitrospira SPP" amount=".05" />
-				<alternative name="Rhizobia" amount=".05" />
+			<resource name="Nitrosomonas SPP" amount=".01">
+				<alternative name="Nitrospira SPP" amount=".01" />
+				<alternative name="Rhizobia" amount=".01" />
 			</resource>
-			<resource name="Zinc" amount="0.02">
-				<alternative name="Iron powder" amount="0.02" />
-				<alternative name="Copper" amount="0.02" />
+			<resource name="Zinc" amount="0.06">
+				<alternative name="Iron powder" amount="0.06" />
+				<alternative name="Copper" amount="0.06" />
 			</resource>
 			<resource name="Calcium" amount="0.02" >
 				<alternative name="Calcium sulfate" amount="0.02" />
@@ -503,7 +502,7 @@ Note: 1 kg of H2 is 14.13 liter
 
 		</inputs>
 		<outputs>
-			<resource name="Fertilizer" amount="13.27" />
+			<resource name="Fertilizer" amount="7.77" />
 		</outputs>
 	</process>
 
