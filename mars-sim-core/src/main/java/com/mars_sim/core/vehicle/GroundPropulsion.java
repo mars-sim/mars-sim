@@ -21,6 +21,27 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 
 	private static final double TRANSMISSION_EFFICIENCY = 0.85;
 
+	/** Force against Mars surface directly affects the normal force (N = mg) and thus the total frictional force (f = uN) */
+	private static final double FORCE_GRAVITY = 3.72;
+	
+	/** On Mars, the in-situ measured range is 30°–37° (Sullivan et al., 2011, 
+	 * from 7 wheel trenches and 20 scuffs by Spirit & Opportunity). ⁠ 
+	 * The broader range across all landed missions (Viking, Sojourner, MER, Phoenix) 
+	 * is 21°–38°. 
+	 */
+	private static final double REGOLITH_INTERNAL_FRICTION_ANGLE = (21 - 38) / 2.0; 
+	
+	/**
+	 * Kinetic friction coeff (µ_k) itself is independent of both power and speed. 
+	 * It's a property of the two surfaces in contact (tire material + regolith), not of the vehicle.
+	 * However, it does sets the ceiling that power and speed must work within.
+	 */
+	private static final double KINETIC_FRICTION_COEFF = Math.tan(Math.toRadians(REGOLITH_INTERNAL_FRICTION_ANGLE));
+	
+	private static final double STATIC_FRICTION_COEFF = 0.757;
+	
+	private double frontalArea;
+	
 	private Vehicle vehicle;
 
 	/**
@@ -33,6 +54,9 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 		super(vehicle);
 
 		this.vehicle = vehicle;
+		
+		double width = vehicle.getWidth();
+		frontalArea = width * width * .8;
 	}
 
 	/**
@@ -40,13 +64,15 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 	 * 
 	 * @param weight
 	 * @param vMS
-	 * @param averageSpeed
-	 * @param fGravity
+	 * @param uMS
 	 * @param airDensity
 	 * 
-	 * @return double[] {totalForce, powerConstantSpeed}
+	 * @return
 	 */
-	public double[] driveOnGround(double weight, double vMS, double averageSpeed, double fGravity, double airDensity) {
+	public double driveOnGround(double weight, double vMS, double uMS, double airDensity) {
+		
+		double averageSpeed = (vMS + uMS) / 2;  
+
 		// Gets the terrain angle in radians
 		double angle = vehicle.getTerrainGrade();
 
@@ -63,20 +89,16 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 		// Calculate the gradient resistance or road slope force
 		double fRoadSlope = weight * Math.sin(angle);
 		
-		// fInitialFriction is linearly proportional to weight, 
-		
-		// Assume kineticFriction is inversely proportionally to base power 
+		// Assume fInitialFriction is linearly proportional to weight, 
 		
 		// Assume staticFriction is inversely proportionally to current average speed 
 		
-		// Note: On Mars surface, there is no paved road. Friction Coeff are very high
-		double kineticFrictionCoeff = 0.597;// 75 / vehicle.getVehicleSpec().getBasePower();
+		// double staticFrictionCoeff = 0.757; // kineticFrictionCoeff * 1.0 / (0.5 + averageSpeed);
+
+		// double tractionLimit = KINETIC_FRICTION_COEFF * fNormal;
 		
-		double staticFrictionCoeff = 0.757; // kineticFrictionCoeff * 1.0 / (0.5 + averageSpeed);
+		double fInitialFriction = fNormal * (STATIC_FRICTION_COEFF + KINETIC_FRICTION_COEFF);
 
-		double fInitialFriction = fNormal * (staticFrictionCoeff + kineticFrictionCoeff);
-
-		double frontalArea = vehicle.getWidth() * vehicle.getWidth() * .8;
 		// https://x-engineer.org/aerodynamic-drag
 		// Note : Aerodynamic drag force = 0.5 * air drag coeff * air density * vehicle
 		// frontal area * vehicle speed ^2
@@ -84,18 +106,18 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 		double fAeroDrag = 0.5 * 0.5 * airDensity * frontalArea * averageSpeed * averageSpeed;
 		// Gets the summation of all the forces acting against the forward motion of the
 		// vehicle
-		double totalForce = fInitialFriction + fAeroDrag + fGravity + fRolling + fRoadSlope;
+		double constantForce = fInitialFriction + fAeroDrag + FORCE_GRAVITY + fRolling + fRoadSlope;
 
-		// if totalForce is +ve, then vehicle must generate that much force to overcome
+		// if constantForce is +ve, then vehicle must generate that much force to overcome
 		// it to propel forward
-		// if totalForce is -ve, then vehicle may use regen mode to absorb the force.
+		// if constantForce is -ve, then vehicle may use regen mode to absorb the force.
 
-		double powerConstantSpeed = totalForce * vMS / TRANSMISSION_EFFICIENCY;
+		double constantPower = constantForce * vMS / TRANSMISSION_EFFICIENCY;
 		
-		logger.log(vehicle, Level.INFO, 10_000, "driveOnGround:: "
+		logger.log(vehicle, Level.INFO, 10_000, "driveOnGround - "
 				+ "angle: " + Math.round(angle * 180/Math.PI * 10.0)/10.0 + TWO_WHITESPACES
-				+ "powerConstantSpeed: " + DECIMAL2_KW.format(powerConstantSpeed/1000.0) + TWO_WHITESPACES
-				+ "totalForce: " + DECIMAL1_N.format(totalForce) + TWO_WHITESPACES
+				+ "constantPower: " + DECIMAL2_KW.format(constantPower/1000.0) + TWO_WHITESPACES
+				+ "constantForce: " + DECIMAL1_N.format(constantForce) + TWO_WHITESPACES
 				+ "fNormal: " + DECIMAL1_N.format(fNormal) + TWO_WHITESPACES 
 				+ "fRolling: " + DECIMAL1_N.format(fRolling) + TWO_WHITESPACES 
 				+ "fRoadSlope: " + DECIMAL1_N.format(fRoadSlope) + TWO_WHITESPACES 
@@ -109,11 +131,11 @@ public class GroundPropulsion extends Propulsion implements Serializable {
 		// Assume constant speed, P = F_T * v / η
 		// η, overall efficiency in transmission, normally ranging 0.85 (low gear) - 0.9
 		// (direct drive)
-		// F_T, total forces acting on the car
+		// F_T, forces acting on the car
 		// e.g. P = ((250 N) + (400 N)) (90 km/h) (1000 m/km) (1/3600 h/s) / 0.85 =
 		// 1.9118 kW
 
-		return new double[] {totalForce, powerConstantSpeed};
+		return constantPower;
 	}
 
 	/**

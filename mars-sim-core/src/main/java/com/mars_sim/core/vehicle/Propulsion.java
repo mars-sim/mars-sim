@@ -350,7 +350,7 @@ public abstract class Propulsion implements Serializable {
 				 + "vMS_KE: " 			+ DECIMAL3_KPH.format(vMS_KE) + TWO_WHITESPACES 
 				 + "u -> newVKPH: " 			+ DECIMAL3_KPH.format(uKPH) + " -> "
 				 						+ DECIMAL3_KPH.format(newVKPH) + TWO_WHITESPACES
-				 + "accelSpeedUp: " +  DECIMAL3_M_S.format(accelSpeedUp)
+				 + "accelSpeedUp: " +  DECIMAL3_M_S.format(accelSpeedUp) + TWO_WHITESPACES
 				 + "d: " +  DECIMAL3_KM.format(distanceTravelled));	
 		 
 		 // Equate energyByBattery to energySuppliedByBattery in order to add to odometer easily
@@ -364,12 +364,11 @@ public abstract class Propulsion implements Serializable {
 	  * 
 	  * @param weight
 	  * @param vMS
-	  * @param averageSpeed
-	  * @param fGravity
+	  * @param uMS
 	  * @param airDensity
 	  * @return
 	  */
-	 public abstract double[] driveOnGround(double weight, double vMS, double averageSpeed, double fGravity, double airDensity);
+	 public abstract double driveOnGround(double weight, double vMS, double uMS, double airDensity);
 	 
 	 /**
 	  * Flies in the air and calculate overall power and forces acting on the flyer.

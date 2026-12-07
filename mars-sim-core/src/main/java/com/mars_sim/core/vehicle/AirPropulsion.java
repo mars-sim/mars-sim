@@ -74,13 +74,12 @@ public class AirPropulsion extends Propulsion implements Serializable {
 	 * 
 	 * @param weight
 	 * @param vMS
-	 * @param averageSpeed
-	 * @param fGravity
+	 * @param uMS
 	 * @param airDensity
 	 * @return
 	 */
-	public double[] driveOnGround(double weight, double vMS, double averageSpeed, double fGravity, double airDensity) {
-		return new double[] {};
+	public double driveOnGround(double weight, double vMS, double uMS, double airDensity) {
+		return 0;
 	}
 
 	/**
