@@ -211,13 +211,14 @@ public abstract class Vehicle extends AbstractMobileUnit
 	
 	/**
 	 * Set up the internal flags for the vehicle.
+	 * @param simulationConfig the simulation configuration.
 	 */
-	public static void initializeInstances() {
+	public static void configLoaded(SimulationConfig simulationConfig) {
 		lifeSupportRangeErrorMargin = simulationConfig.getSettlementConfiguration()
 				.getRoverValues()[0];
 		fuelRangeErrorMargin = simulationConfig.getSettlementConfiguration().getRoverValues()[1];
 		
-		Rover.initializeInstances();
+		Rover.configLoaded(simulationConfig);
 	}
 
 	/**
@@ -1347,14 +1348,22 @@ public abstract class Vehicle extends AbstractMobileUnit
 
 		// Background loading check
 		if (haveStatusType(StatusType.LOADING) && isInSettlement()
-				&& !loadingController.isCompleted()) {
+				&& !loadingController.isSucessfullyCompleted()) {
 			double time = pulse.getElapsed();
 			double transferSpeed = 10; // Assume 10 kg per msol
 			double amountLoading = time * transferSpeed;
 
 			loadingController.backgroundLoad(amountLoading);
 		}
-		
+
+		// Check out of fuel
+		if (haveStatusType(StatusType.OUT_OF_FUEL)
+				&& eqmInventory.getAllAmountResourceStored(spec.getFuelType()) > 0) {
+			// clear the out of fuel status if there is fuel available
+			logger.info(this, "Out of fuel status cleared");
+			removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		}
+
 		// Check once per msol (millisol integer)
 		if (pulse.isNewIntMillisol()) {
 					

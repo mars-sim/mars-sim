@@ -16,10 +16,10 @@ import org.junit.jupiter.api.Test;
 import com.mars_sim.core.equipment.EquipmentFactory;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.person.ai.job.util.JobType;
-import com.mars_sim.core.person.ai.mission.AbstractVehicleMission;
-import com.mars_sim.core.person.ai.mission.CollectIce;
 import com.mars_sim.core.person.ai.mission.MissionType;
+import com.mars_sim.core.person.ai.mission.VehicleMission;
 import com.mars_sim.core.person.ai.role.RoleType;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.resource.ResourceUtil;
@@ -68,7 +68,7 @@ class MissionBuilderTest extends MarsSimUnitTest {
 
         var meta = new VehicleMetaMission(2, 3, Set.of(JobType.TRADER), Set.of(JobType.PILOT), VehicleType.ROVER_TYPES);
         var recruitment = new MissionBuilder(meta, l);
-        var mission = recruitment.buildMission(false);
+        var mission = recruitment.buildMission(new CreateParameters(false, false));
 
         assertNull(mission, "Should not build a mission with too few vehicles");
 
@@ -86,7 +86,7 @@ class MissionBuilderTest extends MarsSimUnitTest {
 
         var meta = new MockMetaMission(2, 2, Set.of(JobType.TRADER), Set.of(JobType.PILOT));
         var recruitment = new MissionBuilder(meta, l);
-        var mission = recruitment.buildMission(false);
+        var mission = recruitment.buildMission(new CreateParameters(false, false));
 
         assertNull(mission, "Should not build a mission with too few members");
 
@@ -219,9 +219,9 @@ class MissionBuilderTest extends MarsSimUnitTest {
 
         // Enable ice collection mission
         MissionBuilder builder = new MissionBuilder(meta, leader);
-        mission = builder.buildMission(false);
+        mission = builder.buildMission(new CreateParameters());
         Vehicle vehicle = null;
-        if (mission instanceof AbstractVehicleMission avm) {
+        if (mission instanceof VehicleMission avm) {
         	vehicle = avm.getVehicle();
         }
         assertNotNull(vehicle, "Vehicle is not null.");
@@ -245,7 +245,7 @@ class MissionBuilderTest extends MarsSimUnitTest {
         var r = buildRover(settlement, "Rover", new LocalPosition(0, 0), EXPLORER_ROVER);
 
         // Build resources for collection ice mission
-        for(int i = 0; i < CollectIce.REQUIRED_BARRELS+1; i++) {
+        for(int i = 0; i < CollectIceMeta.ICE_BARRELS+1; i++) {
             EquipmentFactory.createEquipment(EquipmentType.BARREL, settlement);
         }
 

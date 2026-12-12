@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import com.mars_sim.core.EntityEventType;
 import com.mars_sim.core.LifeSupportInterface;
 import com.mars_sim.core.Simulation;
+import com.mars_sim.core.SimulationConfig;
 import com.mars_sim.core.Unit;
 import com.mars_sim.core.UnitType;
 import com.mars_sim.core.activities.GroupActivity;
@@ -366,11 +367,16 @@ public class Settlement extends Unit implements Temporal,
 	private DataManager fieldDataManager;
 
 	
-	private static SettlementConfig settlementConfig = simulationConfig.getSettlementConfiguration();
+	private static SettlementConfig settlementConfig;
 	private static SurfaceFeatures surfaceFeatures;
 	private static TerrainElevation terrainElevation;
 	
-	static {
+	/**
+	 * Loads the settlement configuration from the simulation configuration.
+	 * @param simulationConfig the simulation configuration.
+	 */
+	public static void configLoaded(SimulationConfig simulationConfig) {
+		settlementConfig = simulationConfig.getSettlementConfiguration();
 		var personConfig = simulationConfig.getPersonConfig();
 		waterConsumptionRate = personConfig.getWaterConsumptionRate();
 		minimumAirPressure = personConfig.getMinAirPressure();

@@ -171,7 +171,7 @@ public class LoadVehicleMeta extends MetaTask
 				LoadingController plan = vehicle.getLoadingPlan();
 
 				// Must have a local Loading Plan that is not complete
-				if ((plan != null) && plan.getSettlement().equals(settlement) && !plan.isCompleted()) {
+				if ((plan != null) && plan.getSettlement().equals(settlement) && !plan.isSucessfullyCompleted()) {
 					
 					boolean garageTask = MaintainVehicleMeta.hasGarageSpaces(
 							settlement, vehicle);

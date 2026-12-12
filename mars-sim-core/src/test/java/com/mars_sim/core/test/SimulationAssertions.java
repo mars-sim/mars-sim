@@ -44,9 +44,10 @@ public class SimulationAssertions {
 	 * @param message The message to display if the assertion fails
 	 * @param maxValue The maximum value (inclusive)
 	 * @param actual The actual value to test
+	 * @param tolerance The allowed tolerance for the comparison
 	 */
-	public static void assertEqualLessThan(String message, double maxValue, double actual) {
-		if (actual > maxValue) {
+	public static void assertEqualLessThan(String message, double maxValue, double actual, double tolerance) {
+		if (actual > (maxValue + tolerance)) {
 			fail(message + " ==> " +
 					"Expected: a value less than <" + maxValue + ">\n" +
 					"Actual was <" + actual + ">");

@@ -302,9 +302,7 @@
 	</process> <!--"Enzymatic Dehydrogenation"-->
 	
 	<process name="Oxidation of Methane into Methanol by Methanotrophs" kW-required="0.0" >
-		<description>
-
-		 Naturally occurring methane-oxidizing microorganisms are known as 
+		<description>Naturally occurring methane-oxidizing microorganisms are known as 
 		 methanotrophs. 
 		 
 		 Methanotrophs can be either bacteria or archaea. Which methanotroph species is 
@@ -334,7 +332,7 @@
 		 3. https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2021.678057/full
 		 
 		</description>						
-		<input resource="Methane" rate="48.0" />
+		<input resource="Methane" rate="48.0" ambient="false" />
 		<input resource="Carbon dioxide" rate="44.0" />
 		<input resource="Water" rate="36.0" />
 		
@@ -352,7 +350,7 @@
 		CH4 : 16 g/mol
 		2H2O : 36 g/mol
 
-		B. The Reverse Water Gas Shift (RWGS) process is a
+		The Reverse Water Gas Shift (RWGS) process is a
 		candidate technology for water and oxygen production
 		on Mars. RWGS uses carbon dioxide and hydrogen as
 		reactants to produce oxygen and carbon monoxide with a
@@ -374,11 +372,11 @@
 
 		3CO2 + 6H2 -> CH4 + 2CO + 4H2O, exothermic heat = -83 kJ/mol
 
-		3CO2 : 132 g/mol
-		6H2 : 12 g/mol
-		CH4 : 16 g/mol
-		2CO : 56 g/mol
-		4H2O : 72 g/mol
+		3CO2 : 3 * 44 = 132 g/mol
+		 6H2 :  6 * 2 = 12 g/mol
+		 CH4 :          16 g/mol
+		 2CO : 2 * 28 = 56 g/mol
+		4H2O : 4 * 18 = 72 g/mol
 
 		The primary disadvantage of the Sabatier process is that twice
 		as much hydrogen is consumed as can be recovered by the
@@ -401,11 +399,9 @@
 	</process> <!-- "Sabatier RWGS Reactor" -->
 
 	<process name="CO Methanation" kW-required="0.0" >
-		<description> 
+		<description> A related variant is CO methanation, which proceeds according to:
 	
-		A related variant is CO methanation, which proceeds according to:
-	
-		CO + 3H2 -> CH4 + 2H2O, exothermic heat = -165 kJ/mol
+		CO + 3H2 -> CH4 + 2H2O; exothermic heat = -165 kJ/mol
 
 		CO : 28 g/mol
 		3H2 : 6 g/mol
@@ -413,8 +409,8 @@
 		H2O : 18 g/mol
 
 		</description>
-		<input resource="Carbon monoxide" rate="140" />
-		<input resource="hydrogen" rate="30" />
+		<input resource="Carbon monoxide" rate="140" ambient="false" />
+		<input resource="hydrogen" rate="30" ambient="false" />
 		
 		<output resource="methane" rate="80" core="true" />
 		<output resource="water" rate="90" core="true" />
@@ -455,7 +451,6 @@
 					44g   2g     28g  18g
 				2.  CO + H2  -> C + H2O
 					28g   2g    12g  18g
-											
 	
 		While the core reaction is exothermic, net energy input is still required to:
 
@@ -469,7 +464,7 @@
 		<input resource="Carbon dioxide" rate="44.0" />
 		<input resource="hydrogen" rate="4.0" ambient="false" />
 		
-		<output resource="water" rate="36.0" core="true" />
+		<output resource="water" rate="36.0" />
 		<output resource="carbon" rate="12.0"  />
 		
 	</process> <!-- "Continuous Bosch Reactor (C-Bosch)" -->
@@ -636,7 +631,7 @@
 
 		
 		</description> 
-		<input resource="methane" rate="64"  />
+		<input resource="methane" rate="64" ambient="false" />
 		<input resource="oxygen" rate="64"  />
 		
 		<output resource="methanol" rate="128" core="true" />
@@ -935,7 +930,7 @@
 		</description>
 		<input resource="Carbon dioxide" rate="880.0" ambient="true" />
 		
-		<output resource="Carbon monoxide" rate="560.0" core="true" />
+		<output resource="Carbon monoxide" rate="560.0" />
 		<output resource="oxygen" rate="320.0" core="true" />
 	</process> <!-- "Low Temperature Plasma CO2 Decomposition" -->
 	
@@ -1525,9 +1520,10 @@
 		</description>
 		<input resource="Sandstone" rate="40.0" />
 		<input resource="Carbon monoxide" rate="10.0" />
-		
+
+		<output resource="Boron" rate="1.0" />
 		<output resource="Fluorite" rate="10.0" />
-		<output resource="Fluorapatite" rate="20.0" />
+		<output resource="Fluorapatite" rate="19.0" />
 		<output resource="Calcium sulfate" rate="4.0" />
 		<output resource="Calcium carbonate" rate="4.0" />
 		<output resource="Carbon dioxide" rate="2.0" waste="false" />
@@ -1577,11 +1573,17 @@
 			Calcination is a controlled heating process for making gypsum plaster.
 			The core ingredient of gypsum plaster is gypsum rock–hydrous calcium sulfate, 
 			which has a water content of about 20% in chemical combination.
+			
+			Assume that trace amount of boron be found because of 
+			1. Adsorbed borate (B(OH)₄⁻ or BO₃³⁻) on crystal surfaces. 
+			2. Trapped in interlayer water sheets during precipitation. 
+			3. Co-precipitated with the gypsum from boron-bearing groundwater.
 		</description>					
 		<input resource="gypsum" rate="6.0" />
 
 		<output resource="lime" rate="2.0" />
-		<output resource="gypsum plaster" rate="3.0" />
+		<output resource="Boron" rate="0.05" />
+		<output resource="gypsum plaster" rate="2.95" />
 		<output resource="brine water" rate="1.0" />
 	</process>
 		

@@ -31,7 +31,7 @@ public class LoadVehicleEVATest extends MarsSimUnitTest {
         resources.addAmount(ResourceUtil.OXYGEN_ID, 10D, true);
         resources.addAmount(ResourceUtil.WATER_ID, 10D, true);
         resources.addAmount(ResourceUtil.FOOD_ID, 10D, true);
-        LoadControllerTest.loadSettlement(s, resources);
+        LoadingControllerTest.loadSettlement(s, resources);
         v.setLoading(resources);
 
         var task = new LoadVehicleEVA(p, v);

@@ -14,12 +14,12 @@ import com.mars_sim.core.equipment.Equipment;
 import com.mars_sim.core.equipment.EquipmentFactory;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.logging.SimLogger;
+import com.mars_sim.core.mission.predefined.CollectIceMeta;
+import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.job.util.JobType;
 import com.mars_sim.core.person.ai.job.util.JobUtil;
-import com.mars_sim.core.person.ai.mission.CollectIce;
-import com.mars_sim.core.person.ai.mission.CollectRegolith;
 import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.mission.VehicleMission;
 import com.mars_sim.core.resource.AmountResource;
@@ -363,10 +363,10 @@ public class EquipmentGood extends Good {
 				return Math.max(baseDemand * ratio * ( 1 + settlement.getRegolithCollectionRate()) / 1_000, 10) * (1 + areologistFactor) * BAG_DEMAND;
 
 			case LARGE_BAG:
-				return Math.max(baseDemand * ratio * CollectRegolith.REQUIRED_LARGE_BAGS, 10) * LARGE_BAG_DEMAND;
+				return Math.max(baseDemand * ratio * CollectRegolithMeta.REQUIRED_LARGE_BAGS, 10) * LARGE_BAG_DEMAND;
 
 			case BARREL:
-				return Math.max(baseDemand * ratio * CollectIce.REQUIRED_BARRELS, 10) * (0.1 + areologistFactor) * BARREL_DEMAND;
+				return Math.max(baseDemand * ratio * CollectIceMeta.ICE_BARRELS, 10) * (0.1 + areologistFactor) * BARREL_DEMAND;
 
 			case SPECIMEN_BOX:
 				return Math.max(baseDemand * ratio * ExplorationMeta.REQUIRED_SPECIMEN_CONTAINERS, 10) * (1 + areologistFactor) * SPECIMEN_BOX_DEMAND;
@@ -422,13 +422,14 @@ public class EquipmentGood extends Good {
 	 * @param owner Owner of Goods
 	 * @return demand
 	 */
-	private static double getEVASuitPartsDemand(GoodsManager owner) {		
-		if (ItemResourceUtil.evaSuitPartIDs != null && !ItemResourceUtil.evaSuitPartIDs.isEmpty()) {
+	private static double getEVASuitPartsDemand(GoodsManager owner) {
+		var evaSuitPartIDs = ItemResourceUtil.getEVASuitParts();
+		if (evaSuitPartIDs != null && !evaSuitPartIDs.isEmpty()) {
 			double demand = 0;
-			for (int id : ItemResourceUtil.evaSuitPartIDs) {
+			for (int id : evaSuitPartIDs) {
 				demand += owner.getDemandScoreWithID(id);
 			}
-			return demand / ItemResourceUtil.evaSuitPartIDs.size();
+			return demand / evaSuitPartIDs.size();
 
 		}
 		return 0;
@@ -441,13 +442,13 @@ public class EquipmentGood extends Good {
 	 * @return demand
 	 */
 	private static double getDataRecorderPartsDemand(GoodsManager owner) {
-	
-		if (ItemResourceUtil.dataRecordIDs != null && !ItemResourceUtil.dataRecordIDs.isEmpty()) {
+		var dataRecordIDs = ItemResourceUtil.getDataRecordParts();
+		if (dataRecordIDs != null && !dataRecordIDs.isEmpty()) {
 			double demand = 0;
-			for (int id : ItemResourceUtil.dataRecordIDs) {
+			for (int id : dataRecordIDs) {
 				demand += owner.getDemandScoreWithID(id);
 			}
-			return demand / ItemResourceUtil.dataRecordIDs.size();
+			return demand / dataRecordIDs.size();
 		}
 		return 0;
 	}

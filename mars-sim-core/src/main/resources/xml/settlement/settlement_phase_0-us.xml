@@ -73,7 +73,7 @@
 	    <robot type="GardenBot-Standard" number="1"/>
 	    
 	    <!-- Equipment -->
-	    <equipment type="EVA Suit" number="8" />
+	    <equipment type="EVA Suit" number="4" />
    	    <equipment type="Data Recorder" number="4" />
    	    
 	    <!-- Containers-->

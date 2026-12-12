@@ -13,11 +13,11 @@ import com.mars_sim.core.equipment.EVASuit;
 import com.mars_sim.core.equipment.EVASuitUtil;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.logging.SimLogger;
+import com.mars_sim.core.mission.objectives.CollectResourceObjective;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.NaturalAttributeManager;
 import com.mars_sim.core.person.ai.NaturalAttributeType;
 import com.mars_sim.core.person.ai.SkillType;
-import com.mars_sim.core.person.ai.mission.CollectResourcesMission;
 import com.mars_sim.core.person.ai.task.util.ExperienceImpact.PhysicalEffort;
 import com.mars_sim.core.person.ai.task.EVAOperation;
 import com.mars_sim.core.person.ai.task.ExitAirlock;
@@ -58,10 +58,6 @@ public class CollectResources extends EVAOperation {
 	// Data members
 	/** Collection rate for resource (kg/millisol). */
 	protected double collectionRate;
-	/** Targeted amount of resource to collect at site. (kg) */
-	protected double targettedAmount;
-	/** Amount of resource already in rover cargo at start of task. (kg) */
-	protected double startingCargo;
 	/** The composite rate of collection. */
 	private double compositeRate;
 
@@ -72,8 +68,9 @@ public class CollectResources extends EVAOperation {
 	protected EquipmentType containerType;
 	/** Rover used. */
 	protected Rover rover;
-	
-	private CollectResourcesMission mission;
+
+	private final CollectResourceObjective objective;
+	private final String siteName;
 	
 	/**
 	 * Constructor.
@@ -82,17 +79,25 @@ public class CollectResources extends EVAOperation {
 	 * @param rover           The rover used in the task.
 	 * @param resourceType    The resource type to collect.
 	 * @param collectionRate  The rate (kg/millisol) of collection.
-	 * @param targettedAmount The amount (kg) desired to collect.
-	 * @param startingCargo   The starting amount (kg) of resource in the rover
-	 *                        cargo.
 	 * @param containerType   the type of container to use to collect resource.
+	 * @param siteName        The name of the collection site.
+	 * @param objective      The objective associated with this collection task.
 	 */
 	public CollectResources(Person person, Rover rover, Integer resourceType, double collectionRate,
-			double targettedAmount, double startingCargo, EquipmentType containerType, CollectResourcesMission mission) {
+			EquipmentType containerType, String siteName,
+			CollectResourceObjective objective) {
 
 		// Use EVAOperation parent constructor.
 		super(NAME, person, null,
 					LABOR_TIME + RandomUtil.getRandomDouble(-10D, 10D), COLLECT_RESOURCES);
+
+		// Initialize data members.
+		this.rover = rover;
+		this.collectionRate = collectionRate;
+		this.resourceType = resourceType;
+		this.containerType = containerType;
+		this.objective = objective;
+		this.siteName = siteName;
 
 		setMinimumSunlight(LIGHT_LEVEL);
 		
@@ -100,15 +105,6 @@ public class CollectResources extends EVAOperation {
 			endEVA("Super Unfit.");
 	      	return;
 		}
-
-		// Initialize data members.
-		this.rover = rover;
-		this.collectionRate = collectionRate;
-		this.targettedAmount = targettedAmount;
-		this.startingCargo = startingCargo;
-		this.resourceType = resourceType;
-		this.containerType = containerType;
-		this.mission = mission;
 
 		// Determine location for collection site.
 		setRandomOutsideLocation(rover);
@@ -156,7 +152,7 @@ public class CollectResources extends EVAOperation {
 		
 		compositeRate  = collectionRate * ((.5 * agility + strength) / 150D) 
 				* (.5 * (eva + prospecting) + .2) ;
-		logger.info(person, 5000, mission.getName() +  " - Collection rate: " + Math.round(compositeRate * 10.0)/10.0);
+		logger.info(person, 5000, siteName +  " - Collection rate: " + Math.round(compositeRate * 10.0)/10.0);
 	}
 	
 	/**
@@ -229,12 +225,7 @@ public class CollectResources extends EVAOperation {
 		// Check container
 		Container container = findPersonContainer(containerType, resourceType);
 		if (container == null) {
-			if (resourceType == ResourceUtil.ICE_ID) {
-				endEVA("No container available for ice.");
-			}
-			else if (resourceType == ResourceUtil.REGOLITH_ID) {
-				endEVA("No container available for regolith.");
-			}
+			endEVA("No container available.");
 			return time;
 		}
 
@@ -244,12 +235,10 @@ public class CollectResources extends EVAOperation {
 			endEVA("Container capacity maxed out.");
 		}
 		
-		double collectedAtThisSite = mission.getCollectedAtCurrentSite();
-		
-		double remainingSamplesNeeded = targettedAmount - collectedAtThisSite;
+		double remainingSamplesNeeded = objective.getResourceNeeded(siteName);
 		if (remainingSamplesNeeded <= 0.01) {
-			remainingSamplesNeeded = 0;
 			endEVA("No more samples needed.");
+			return time;
 		}
 		
 		double sampleLimit = Math.min(remainingSamplesNeeded, remainCap);
@@ -326,7 +315,8 @@ public class CollectResources extends EVAOperation {
 		rover.getAssociatedSettlement().addOutput(newResourceID, amount, effort);
 		// Store the amount in the settlement
 		rover.getEquipmentInventory().storeAmountResource(newResourceID, amount);
-		mission.recordResourceCollected(resourceType, newResourceID);
+		objective.recordResourceCollected(siteName, newResourceID, amount);
+
 	}
     
 	/**
@@ -367,30 +357,22 @@ public class CollectResources extends EVAOperation {
 				container = ContainerUtil.findLeastFullContainer(rover.getEquipmentInventory(), containerType, resourceType);
 			}
 			// Transfer that container from rover to person
-			boolean containerAvailable = false;
-			double carryMass = 0D;
-			
-			if (container != null) {
-				containerAvailable = true;
-				
-				// Check if container and full EVA suit can be carried by person 
-				// or is too heavy.
-				carryMass = container.getBaseMass() + container.getStoredMass();
-
-			} else {
+			if (container == null) {
 				logger.warning(person, 5000, "No " + containerType.getName().toLowerCase() + " available.");
 				return false;
 			}
-
+							
+			// Check if container and full EVA suit can be carried by person 
+			// or is too heavy.
+			double carryMass = container.getBaseMass() + container.getStoredMass();
 			EVASuit suit = EVASuitUtil.findRegisteredOrGoodEVASuit(person);
 			if (suit != null) {
 				// Mass include everything
 				carryMass += suit.getMass();
 			}
-			double carryCapacity = person.getCarryingCapacity();
-			boolean canCarryEquipment = (carryCapacity >= carryMass);
 
-			result = (containerAvailable && canCarryEquipment);
+			double carryCapacity = person.getCarryingCapacity();
+			result = (carryCapacity >= carryMass);
 		}
 
 		return result;

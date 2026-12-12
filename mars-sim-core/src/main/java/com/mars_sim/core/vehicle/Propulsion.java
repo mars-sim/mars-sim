@@ -158,27 +158,30 @@ public abstract class Propulsion implements Serializable {
 	 
 		 // FUTURE : may need to find a way to optimize motor power usage 
 		 // and slow down the vehicle to the minimal to conserve power	
+			
+		double newVMS = 0;
 		 
-		 double newVMS = newAvePower / aveForce;
+		if (aveForce > 0)
+			newVMS = newAvePower / aveForce;
 				 
-		 double newVKPH = newVMS * KPH_CONV;
+		double newVKPH = newVMS * KPH_CONV;
+		
+		double uKPH = uMS * KPH_CONV;
+		
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 double uKPH = uMS * KPH_CONV;
-		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
-		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
-		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
+		
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 		 
 		 /*
 		  * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
 		  * delete any of them. Needed for testing when new features are added in future. Thanks !
 		  */
-		 logger.log(vehicle, Level.INFO, 10_000, caseText
+		logger.log(vehicle, Level.INFO, 10_000, caseText
 				 + "eBattery: " +  DECIMAL3_WH.format(eBattery) + TWO_WHITESPACES
 				 + "eUsed: " + DECIMAL3_WH.format(eUsed) + TWO_WHITESPACES							 
 				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES							
@@ -238,21 +241,24 @@ public abstract class Propulsion implements Serializable {
 
 		 // FUTURE : may need to find a way to optimize motor power usage 
 		 // and slow down the vehicle to the minimal to conserve power	
-		 
-		 double newVMS = newAvePower / aveForce;
+		
+		double newVMS = 0;
+		
+		if (aveForce > 0)
+			newVMS = newAvePower / aveForce;
 
-		 double newVKPH = newVMS * KPH_CONV;
+		double newVKPH = newVMS * KPH_CONV;
 		 
-		 double uKPH = uMS * KPH_CONV;
+		double uKPH = uMS * KPH_CONV;
 		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
 		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 			 
 		/*
 		 * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
@@ -305,25 +311,32 @@ public abstract class Propulsion implements Serializable {
 		double kineticEnergy = eUsed;
 		 
 		 // Recalculate the new speed 
-		double vMSKE = Math.sqrt(kineticEnergy / .5 / mass);
+		double vMS_KE = Math.sqrt(kineticEnergy / .5 / mass);
+		
+		double newVMS = 0;
+				
+		// Assume newAvePower < avePower
+		// Reduction in power causes reduction in speed
+		if (aveForce > 0)
+			newVMS = vMS - (avePower - newAvePower) / aveForce;
+		if (newVMS < 0)
+			newVMS = 0;
 		 
-		 // Assume newAvePower < avePower
-		 // Reduction in power causes reduction in speed
-		 double newVMS = vMS - (avePower - newAvePower) / aveForce;
+		double newVKPH = newVMS * KPH_CONV;
 		 
-		 double newVKPH = newVMS * KPH_CONV;
+		double uKPH = uMS * KPH_CONV;
 		 
-		 double uKPH = uMS * KPH_CONV;
+		// Find new acceleration
+		double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
 		 
-		 // Find new acceleration
-		 double accelSpeedUp = (newVMS - uMS) / secs; // [in m/s^2]
+		// Set new vehicle acceleration
+		vehicle.setAccel(accelSpeedUp);
 		 
-		 // Set new vehicle acceleration
-		 vehicle.setAccel(accelSpeedUp);
-		 
-		 // Recompute the new distance it could travel
-		 double distanceTravelled = newVKPH * secs / 3600;
+		// Recompute the new distance it could travel
+		double distanceTravelled = newVKPH * secs / 3600;
 			 
+		if (distanceTravelled < 0)
+			distanceTravelled = 0;
 		/*
 		 * NOTE: May comment off the logging codes below once debugging is done. But DO NOT 
 		 * delete any of them. Needed for testing when new features are added in future. Thanks !
@@ -332,11 +345,12 @@ public abstract class Propulsion implements Serializable {
 				 + "eFuel: " + DECIMAL3_WH.format(eFuel) + TWO_WHITESPACES
 				 + "eBattery: " +  DECIMAL3_WH.format(eBattery) + TWO_WHITESPACES
 				 + "eUsed: " + DECIMAL3_WH.format(eUsed) + TWO_WHITESPACES	
-				 + "KE: " 			+ DECIMAL3_J.format(kineticEnergy) + TWO_WHITESPACES	
-				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES							
-				 + "vMSKE: " 			+ DECIMAL3_KPH.format(vMSKE) + TWO_WHITESPACES 
+				 + "KE: " 			+ DECIMAL3_J.format(kineticEnergy) + TWO_WHITESPACES
+				 + "newAvePower: " 			+ DECIMAL2_W.format(newAvePower) + TWO_WHITESPACES
+				 + "vMS_KE: " 			+ DECIMAL3_KPH.format(vMS_KE) + TWO_WHITESPACES 
 				 + "u -> newVKPH: " 			+ DECIMAL3_KPH.format(uKPH) + " -> "
-				 						+ DECIMAL3_KPH.format(newVKPH) + TWO_WHITESPACES 				 
+				 						+ DECIMAL3_KPH.format(newVKPH) + TWO_WHITESPACES
+				 + "accelSpeedUp: " +  DECIMAL3_M_S.format(accelSpeedUp) + TWO_WHITESPACES
 				 + "d: " +  DECIMAL3_KM.format(distanceTravelled));	
 		 
 		 // Equate energyByBattery to energySuppliedByBattery in order to add to odometer easily
@@ -350,12 +364,11 @@ public abstract class Propulsion implements Serializable {
 	  * 
 	  * @param weight
 	  * @param vMS
-	  * @param averageSpeed
-	  * @param fGravity
+	  * @param uMS
 	  * @param airDensity
 	  * @return
 	  */
-	 public abstract double[] driveOnGround(double weight, double vMS, double averageSpeed, double fGravity, double airDensity);
+	 public abstract double driveOnGround(double weight, double vMS, double uMS, double airDensity);
 	 
 	 /**
 	  * Flies in the air and calculate overall power and forces acting on the flyer.

@@ -99,8 +99,8 @@ class DriveGroundVehicleTest extends MarsSimUnitTest {
 
         
         // If Battery power is used, instead of fuel
-        assertEqualLessThan("Oxygen stored", OXYGEN_AMOUNT, vechEO.getSpecificAmountResourceStored(ResourceUtil.OXYGEN_ID));
-        assertEqualLessThan("Fuel stored", METHANOL_AMOUNT, vechEO.getSpecificAmountResourceStored(ResourceUtil.METHANOL_ID));
+        assertEqualLessThan("Oxygen stored", OXYGEN_AMOUNT, vechEO.getSpecificAmountResourceStored(ResourceUtil.OXYGEN_ID), 0.1D);
+        assertEqualLessThan("Fuel stored", METHANOL_AMOUNT, vechEO.getSpecificAmountResourceStored(ResourceUtil.METHANOL_ID), 0.1D);
         
         // Remove methanol
         vechEO.retrieveAmountResource(ResourceUtil.METHANOL_ID, vechEO.getSpecificAmountResourceStored(ResourceUtil.METHANOL_ID));

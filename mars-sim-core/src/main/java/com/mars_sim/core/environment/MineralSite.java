@@ -93,8 +93,8 @@ public class MineralSite implements Serializable, SurfacePOI {
 		remainingMass = totalMass;
 		
 		logger.info(location.getFormattedString() 
-			+ " has estimated reserve of " + (int)totalMass + " kg. % Minerals: "
-			+  estimatedMineralConcentrations);
+			+ " owned an estimated reserve of " + (int)totalMass + " kg. % Minerals: "
+			+ estimatedMineralConcentrations);
 	}
 
 	/**

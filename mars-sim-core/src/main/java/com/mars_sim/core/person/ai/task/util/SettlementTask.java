@@ -20,15 +20,23 @@ import com.mars_sim.core.time.MarsTime;
 public abstract class SettlementTask extends AbstractTaskJob {
 
 	private static final long serialVersionUID = 1L;
+
+    private boolean needsEVA = false;
+    
+    private int demand;
+    
+	private static final String AT = " @ ";
 	
+    private String shortName;
+    
     private final Settlement owner;
     
     private final SettlementMetaTask metaTask;
+    
     private final Entity focus;
-    private String shortName;
-    private boolean needsEVA = false;
+
     private TaskScope scope = TaskScope.ANY_HOUR;
-    private int demand;
+
     private MarsTime createdOn;
 
     /**
@@ -42,7 +50,7 @@ public abstract class SettlementTask extends AbstractTaskJob {
      * @param score The Rating score for this work
      */
     protected SettlementTask(SettlementMetaTask parent, Settlement owner, String name, Entity focus, RatingScore score) {
-        super(name + (focus != null ? " @ " + focus.getName() : ""), score);
+        super(name + (focus != null ? AT + focus.getName() : ""), score);
         
         this.demand = 1;
         this.owner = owner;
@@ -59,6 +67,23 @@ public abstract class SettlementTask extends AbstractTaskJob {
         this.createdOn = Simulation.instance().getMasterClock().getMarsTime();
     }
 
+    /**
+     * Updates the parameters of this task based on another Task.
+     * Parameters cover the demand and score.
+     * 
+     * @param newTask The new task to update from.
+     * @return True if parameters were updated
+     */
+    boolean updateParameters(SettlementTask newTask) {
+        if (demand != newTask.demand || getScore().getScore() != newTask.getScore().getScore()) {
+            demand = newTask.demand;
+            setScore(newTask.getScore());
+            createdOn = newTask.createdOn;
+            return true;
+        }
+        return false;
+    }
+    
     /**
      * Gets a short name that does not include the Entity reference.
      * 
@@ -184,21 +209,5 @@ public abstract class SettlementTask extends AbstractTaskJob {
         } else if (!focus.equals(other.focus))
             return false;
         return true;
-    }
-
-    /**
-     * Updates the parameters of this task based on another Task.
-     * Parameters cover the demand and score.
-     * @param newTask The new task to update from.
-     * @return True if parameters were updated
-     */
-    boolean updateParameters(SettlementTask newTask) {
-        if (demand != newTask.demand || getScore().getScore() != newTask.getScore().getScore()) {
-            demand = newTask.demand;
-            setScore(newTask.getScore());
-            createdOn = newTask.createdOn;
-            return true;
-        }
-        return false;
     }
 }

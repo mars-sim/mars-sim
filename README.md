@@ -5,6 +5,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/mars-sim/mars-sim?style=flat-square)](https://github.com/mars-sim/mars-sim/commits)
 [![GitHub Downloads](https://img.shields.io/github/downloads/mars-sim/mars-sim/latest/total?style=flat-square&label=Latest%20Downloads&color=blue)](https://github.com/mars-sim/mars-sim/releases)
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/mars-sim/mars-sim)
 [![Gitter](https://badges.gitter.im/mokun/mars-sim.svg)](https://gitter.im/mokun/mars-sim?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=com.mars-sim%3Amars-sim&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=com.mars-sim%3Amars-sim)
 [![Language](http://img.shields.io/badge/language-java-brightgreen.svg)](https://www.java.com/)
@@ -13,6 +14,12 @@
 # mars-sim 
 
 ## Table of Contents
+
+<details open>
+  <summary>Hello</summary>
+  World!
+</details>
+
 - [Introduction](#introduction)  
    - [Simulation](#simulation)
    - [Mars Direct Mission Plan](#mars-direct-mission-plan) 
@@ -80,7 +87,7 @@ An *Alpha Base* has up to 48 settlers. A *Hub Base* has up to 136 settlers. A *S
 as many as 240 settlers. Besides, players may build a *Trading Outpost* or a *Mining Depot* 
 near sites with high mineral concentrations. 
 
-Each sponsoring agency or country of origin has unique templates that utiliize various types of buildings. 
+Each sponsoring agency or country of origin has unique templates that utilize various types of buildings. 
 Altogether, there are 46 uniquely derived [settlement templates](https://github.com/mars-sim/mars-sim/wiki/Settlement-Templates) 
 to choose from.
 
@@ -154,7 +161,7 @@ However, [EVA suit](https://github.com/mars-sim/mars-sim/wiki/EVA-Suit) or insid
 adopt an even lower pressurized environment of 17 kPa (2.47 psi) for more optimal use of resources 
 and design specifications. In comparison, Apollo Lunar Module (LM) atmosphere of 100% oxygen at 33 kPa
 (4.8 psi). The National Aeronautics and Space Administration (NASA)'s Shuttle airlock has an oxygen 
-concentration of 30% at 70.3 kPa (10.2 psi). NASA's Extravehicular Mobility Units (EMU) has the 
+concentration of 30% at 70.3 kPa (10.2 psi). NASA's Extra-vehicular Mobility Units (EMU) has the 
 operating pressure of 29.6 kPa (4.3 psi). The upcoming Artemis program's lunar lander will have an atmosphere 
 of 34.2% oxygen at a pressure of 56.5 kPa (8.2 psi).
 
@@ -180,7 +187,7 @@ pressure in the vessel and loss of air from it.
 
 mars-sim attempts to do an in-depth operation modeling of the sequence of steps 
 involving the ingress and egress of airlocks. There are two types of airlocks, a building 
-airlock and a vehicle airlock. A building airlcok may join to any *Hab* building 
+airlock and a vehicle airlock. A building airlock may join to any *Hab* building 
 (which stands for cylindrical *habitation module*) such as *Lander Hab*, or *Outpost Hub*, 
 *Astronomy Observatory*, etc. All rovers have a vehicular airlock built-in.
 
@@ -255,7 +262,7 @@ are to produce parts for replenishing parts to be used during regular
 ## Creating the Future
 
 History is shaped by pioneers. The exploration of Mars started in the 1960s with sending robotic 
-spacecraft to orbit the planet. The apex of this spirit of exploration will be culminated by the 
+space craft to orbit the planet. The apex of this spirit of exploration will be culminated by the 
 first human landing in near future. Early explorers of Mars will come face-to-face with 
 insurmountable challenges. 
 
@@ -298,7 +305,7 @@ hone their survival skills and balance individual versus settlement needs.
 
 Players will get a taste of what it's like to be settlers who survive hardship and 
 build up their settlements. There's is no greater reward than knowing that the
-engagment in this grand human experiment of the century will pay off in the long run
+engagement in this grand human experiment of the century will pay off in the long run
 in creating a new branch of human society on another planetary surface. 
 
 ---

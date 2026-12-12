@@ -17,6 +17,8 @@ import com.mars_sim.core.goods.GoodsManager.CommerceType;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.manufacture.ManufactureProcessInfo;
 import com.mars_sim.core.manufacture.ManufactureUtil;
+import com.mars_sim.core.person.ai.mission.Mission;
+import com.mars_sim.core.person.ai.mission.VehicleMission;
 import com.mars_sim.core.process.ProcessItem;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.resource.ItemType;
@@ -24,6 +26,7 @@ import com.mars_sim.core.resource.Part;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.time.MarsTime;
 import com.mars_sim.core.tool.MathUtils;
+import com.mars_sim.core.vehicle.Vehicle;
 
 /*
  * This class is the representation of a Part instance as a Good that is tradable.
@@ -80,7 +83,7 @@ public class PartGood extends Good {
 	private static final int CIRCUIT_COMPONENT_DEMAND = 4;
 	
 	private static final double ROBOT_VALUE = .25;
-	private static final double EVA_PARTS_VALUE = .25;
+	private static final double EVA_PARTS_VALUE = .4;
 	private static final double FOOD_PRODUCTION_INPUT_FACTOR = 0.1;
 	
 	private static final double RAW_BASE_DEMAND = 1D;
@@ -92,7 +95,6 @@ public class PartGood extends Good {
 	private static final double VEHICLE_PART_DEMAND = .4;
 	private static final int EVA_PART_DEMAND = 1;
     private static final int KITCHEN_DEMAND = 1;
-	private static final double SCRAP_METAL_DEMAND = 1;
 	private static final double STEEL_INGOT_DEMAND = 1.5;
 	private static final double IRON_INGOT_DEMAND = 1.5;
 	private static final double INGOT_METAL_DEMAND = 1;
@@ -101,7 +103,7 @@ public class PartGood extends Good {
 	private static final double STEEL_DEMAND = 1.25;
 	private static final double BRICK_DEMAND = 1.0;
 	private static final double ELECTRICAL_DEMAND = 1.25;
-	private static final double ELECTRONIC_DEMAND = 0.5;
+	private static final double ELECTRONIC_DEMAND = 1.1;
 	private static final double INSTRUMENT_DEMAND = 1.2;
 	private static final double METALLIC_DEMAND = 0.8;
 	private static final double UTILITY_DEMAND = 0.75;
@@ -111,7 +113,7 @@ public class PartGood extends Good {
 	private static final double CONSTRUCTION_DEMAND = 1.2;
 	private static final double GLASS_SHEET_DEMAND = 0.025;
 	private static final double GLASS_TUBE_DEMAND  = 8;
-	private static final double LOGIC_BOARD_DEMAND = 0.75;
+	private static final double LOGIC_BOARD_DEMAND = 0.85;
 	private static final double ELECTRICAL_WIRE_DEMAND = .5;
 	private static final double WIRE_DEMAND = 1.05;
 	
@@ -597,9 +599,24 @@ public class PartGood extends Good {
 	 * @param part the part.
 	 * @return demand
 	 */
-	private double getEVASuitPartsDemand(GoodsManager owner) {		
-		if (ItemResourceUtil.evaSuitPartIDs != null && ItemResourceUtil.evaSuitPartIDs.contains(getID())) {
-			return owner.getEVASuitMod() * EVA_PARTS_VALUE * owner.getDemandScore(this);
+	private double getEVASuitPartsDemand(GoodsManager owner) {
+		var evaSuitPartIDs = ItemResourceUtil.getEVASuitParts();
+		if (evaSuitPartIDs != null && evaSuitPartIDs.contains(getID())) {
+			
+			Set<Mission> missions = owner.getSettlement().getMissionControl().getActiveMissions();
+			
+			int totalMembers = 1;
+			
+			for (Mission m: missions) {
+				if (m instanceof VehicleMission vm) {
+					Vehicle v = vm.getVehicle();
+					if (!v.isInSettlement()) {
+						totalMembers += vm.getMembers().size();
+					}
+				}
+			}
+			
+			return totalMembers * owner.getEVASuitMod() * EVA_PARTS_VALUE * owner.getDemandScore(this);
 		}
 		return 0;
 	}
@@ -610,8 +627,9 @@ public class PartGood extends Good {
 	 * @param part the part.
 	 * @return demand
 	 */
-	private double getBotPartsDemand(GoodsManager owner) {		
-		if (ItemResourceUtil.botPartIDs != null && ItemResourceUtil.botPartIDs.contains(getID())) {
+	private double getBotPartsDemand(GoodsManager owner) {
+		var botPartIDs = ItemResourceUtil.getBotParts();
+		if (botPartIDs != null && botPartIDs.contains(getID())) {
 			return owner.getBotMod() * ROBOT_VALUE * owner.getDemandScore(this) / 3;
 		}
 		return 0;

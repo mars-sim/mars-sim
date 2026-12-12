@@ -69,6 +69,7 @@ import com.mars_sim.core.tool.RandomUtil;
 	 private static final DecimalFormat DECIMAL3_SEC = new DecimalFormat("#,##0.000 secs");
 	 private static final DecimalFormat DECIMAL3_N = new DecimalFormat("#,##0.000 N");
 	 private static final DecimalFormat DECIMAL2_N = new DecimalFormat("#,##0.00 N");
+	 private static final DecimalFormat DECIMAL2_KN = new DecimalFormat("#,##0.00 kN");
 	 private static final DecimalFormat DECIMAL2_W = new DecimalFormat("#,##0.00 W");
 	 private static final DecimalFormat DECIMAL2_KW = new DecimalFormat("#,##0.00 kW");
 	 private static final DecimalFormat DECIMAL2_J = new DecimalFormat("#,##0.00 J");
@@ -169,15 +170,11 @@ import com.mars_sim.core.tool.RandomUtil;
 		 // Gets the current mass of the vehicle with payload
 		 double mass = vehicle.getMass(); // [in kg]
 		 // weight is mg
-		 double weight = mass * GRAVITY;	
-		 
-		 double averageSpeed = (vMS + uMS) / 2;
-		 // Calculate force against Mars surface gravity
-		 double fGravity = 0;      
+		 double weight = mass * GRAVITY;	    
 		 // 1 N = (1 kg) (1 m/s2)	 
 		 double accelSpeedUp = 0;
-		 // powerConstantSpeed is for rovers only. Not for drones
-		 double powerConstantSpeed = 0;
+		 //  Calculates power for maintaining a certain speed. For rovers only. Not for drones
+		 double constantPower = 0;
 		 
 		 double fuelNeeded = 0;
 		 // Get energy [in Wh] from the fuel
@@ -196,12 +193,8 @@ import com.mars_sim.core.tool.RandomUtil;
 		 double airDensity = getWeather().getAirDensity(vehicle.getCoordinates()) / 1000;
 			
 		 if (vehicle instanceof Rover) {
-			 // Calculates forces and power
-			 
-			 double[] drive = propulsion.driveOnGround(weight, vMS, averageSpeed, fGravity, airDensity);
-			 
-//			 double forceConstantSpeed = drive[0];
-			 powerConstantSpeed = drive[1];
+			 // Calculates power for maintaining a certain speed
+			 constantPower = propulsion.driveOnGround(weight, vMS, uMS, airDensity);
 		 }
 		 
 		 else if (vehicle instanceof Drone drone) {
@@ -293,31 +286,31 @@ import com.mars_sim.core.tool.RandomUtil;
 		 // [in Wh], not in kWh
 		 overallEnergyUsed = 0;
 		 // In [W], not [kW]
-		 avePower = powerConstantSpeed + powerSpeedUp + powerThrustDrone;
+		 avePower = constantPower + powerSpeedUp + powerThrustDrone;
 		 
 		 if (vMS > 0)
 			 aveForce = avePower / vMS;
 		 
 		 if (vehicle instanceof Rover) {
 			 logger.log(vehicle, Level.INFO, 5_000,  
-					 "accelSpeedUp: " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES
-					 + "aveForce: " + DECIMAL2_N.format(aveForce) + TWO_WHITESPACES
+					 "Rover - accelSpeedUp: " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES
+					 + "aveForce: " + DECIMAL2_KN.format(aveForce/1000.0) + TWO_WHITESPACES
 					 + "avePower: " + DECIMAL2_KW.format(avePower/1000.0) + TWO_WHITESPACES
-					 + "powerConstantSpeed: " + DECIMAL2_KW.format(powerConstantSpeed/1000.0) + TWO_WHITESPACES
+					 + "constantPower: " + DECIMAL2_KW.format(constantPower/1000.0) + TWO_WHITESPACES
 					 + "powerSpeedUp: " + DECIMAL2_KW.format(powerSpeedUp/1000.0));	
 		 }
 
 		 else if (vehicle instanceof Drone) {
 			 logger.log(vehicle, Level.INFO, 5_000,  
-					 "accelSpeedUp: " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES
-					 + "aveForce: " + DECIMAL2_N.format(aveForce) + TWO_WHITESPACES
+					 "Drone - accelSpeedUp: " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES
+					 + "aveForce: " + DECIMAL2_KN.format(aveForce/1000.0) + TWO_WHITESPACES
 					 + "avePower: " + DECIMAL2_KW.format(avePower/1000.0) + TWO_WHITESPACES
 					 + "powerSpeedUp: " + DECIMAL2_KW.format(powerSpeedUp/1000.0) + TWO_WHITESPACES
-					 + "powerDrone: " + DECIMAL2_KW.format(powerThrustDrone/1000.0));
+					 + "powerThrustDrone: " + DECIMAL2_KW.format(powerThrustDrone/1000.0));
 		 }
 		 
 		 if (avePower < 0) {
-			 // Scenario 0: regen mode
+			 // Scenario 00: regen mode
 			 // Apply Regenerative Braking
 			 double regen[] = startRegenMode(avePower, aveForce, secs, uMS, vMS, mass); 
 	 
@@ -343,32 +336,44 @@ import com.mars_sim.core.tool.RandomUtil;
 			 distanceTravelled = newDistanceTravelled;
 		 }
 		 
-		 else if (avePower > 0.0 || aveForce > 0.0) {
-			 // Scenario 1
-			 
+		 else if (aveForce <= 0) {
+			 logger.log(vehicle, Level.INFO, 5_000, "Scenario 1: aveForce is zero");
+			 // do nothing
+		 }
+		 
+		 else {
+			 // Scenario 2
+
 			 double peakPower = vehicle.getVehicleSpec().getPeakPower() * 1_000;
 			 
 			 if (avePower > peakPower) {
-				 // Not enough power to support move forward, slowing down
+				// Scenario 2A0
 				 
+				 // Not enough power to support move forward, slowing down
 				 double deltaPower = avePower - peakPower;
 				 // Save this figure
 				 double oldAvePower = avePower;
 
-				 // Revise avePower
-				 avePower = peakPower;
- 
 				 if (vehicle instanceof Rover) {
 					 
 					 // In [W], not [kW]
-					 //avePower = powerConstantSpeed + powerSpeedUp + powerThrustDrone;
+					 // avePower = constantPower + powerSpeedUp;
 					 
-					 // Note: for now, will only consider reducing powerSpeedUp
-					 // no need to recompute powerConstantSpeed 
+					 // Save this figure
+					 double oldvMS = vMS;
+					 // Revise vMS
+					 vMS = vMS / 2;
+					 //vMS = accelSpeedUp * secs + uMS;
 					 
-					 // Revise powerSpeedUp
-					 powerSpeedUp = powerSpeedUp - deltaPower;
-					 	 
+					 // Revise constantPower
+					 constantPower = propulsion.driveOnGround(weight, vMS, uMS, airDensity);
+					 
+					 // Revise avePower
+					 avePower = constantPower + powerSpeedUp ;
+					 
+					 if (powerSpeedUp < 0)
+						 powerSpeedUp = 0;
+					 
 					 // Note: if accelSpeedUp is +ve, speed up
 					 //       if accelSpeedUp is -ve, powerSpeedUp is -ve
 					 //  	  there's a chance regen can occur
@@ -376,31 +381,37 @@ import com.mars_sim.core.tool.RandomUtil;
 					 // Save this figure
 					 double oldAccelSpeedUp = accelSpeedUp;
 					 // Reivse accelSpeedUp
-					 accelSpeedUp = powerSpeedUp / mass / vMS ; //(vMS - uMS) / secs;
+					 accelSpeedUp = (vMS - uMS) / secs;
 					 
-					 // Save this figure
-					 double oldvMS = vMS;
-					 // Revise vMS
-					 vMS = accelSpeedUp * secs + uMS;	
-					 
-					 logger.log(vehicle, Level.INFO, 5_000, "Scenario 1A0: Not enough peak power - "
-							 + "old avePower -> new avePower: " + DECIMAL2_KW.format(oldAvePower/1000.0) 
+					 logger.log(vehicle, Level.INFO, 5_000, "Scenario 2A (Rover): Not enough peak power - "
+							 + "deltaPower: " + DECIMAL2_KW.format(deltaPower/1000.0) + TWO_WHITESPACES
+							 + "constantPower: " + DECIMAL2_KW.format(constantPower/1000.0) + TWO_WHITESPACES
+							 + "old -> new avePower: " + DECIMAL2_KW.format(oldAvePower/1000.0) 
 							 	+ " -> " + DECIMAL2_KW.format(avePower/1000.0) + TWO_WHITESPACES 
-							 + "old vMS -> new vMS: " + DECIMAL3_KPH.format(oldvMS) 
+//							 + "old -> new powerSpeedUp: " + DECIMAL2_KW.format(oldPowerSpeedUp/1000.0) 
+//							 	+ " -> " + DECIMAL2_KW.format(powerSpeedUp/1000.0) + TWO_WHITESPACES 
+							 + "old -> new vMS: " + DECIMAL3_KPH.format(oldvMS) 
 							 	+ " -> " + DECIMAL3_KPH.format(vMS) + TWO_WHITESPACES 
-							 + "old accelSpeedUp -> new accelSpeedUp: " + DECIMAL3_M_S2.format(oldAccelSpeedUp) 
+							 + "old -> new accelSpeedUp: " + DECIMAL3_M_S2.format(oldAccelSpeedUp) 
 							 	+ " -> " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES);
 				 }
 				 else {
-					 // In [W], not [kW]
-					 //avePower = powerConstantSpeed + powerSpeedUp + powerThrustDrone;
+					 // For drones : 
 					 
-					 // Note: for now, will only consider reducing powerSpeedUp
-					 // no need to recompute powerThrustDrone 
+					 // Revise avePower
+					 avePower = peakPower;
+					 
+					 // In [W], not [kW]
+					 // avePower = powerSpeedUp + powerThrustDrone;
+					 // Notes: assume powerThrustDrone stays constant 
 					 
 					 // Revise powerSpeedUp
-					 powerSpeedUp = powerSpeedUp - deltaPower;
-					 	 
+					 double oldPowerSpeedUp = oldAvePower - powerThrustDrone;
+					 // Revise powerSpeedUp
+					 powerSpeedUp = oldPowerSpeedUp - deltaPower;
+					 
+					 if (powerSpeedUp < 0)
+						 powerSpeedUp = 0;
 					 // Note: if accelSpeedUp is +ve, speed up
 					 //       if accelSpeedUp is -ve, powerSpeedUp is -ve
 					 //  	  there's a chance regen can occur
@@ -408,23 +419,30 @@ import com.mars_sim.core.tool.RandomUtil;
 					 // Save this figure
 					 double oldAccelSpeedUp = accelSpeedUp;
 					 // Reivse accelSpeedUp
-					 accelSpeedUp = powerSpeedUp / mass / vMS ; //(vMS - uMS) / secs;
+					 if (oldAvePower < 0)
+						 accelSpeedUp = 0;
+					 
+					 accelSpeedUp = accelSpeedUp * avePower / oldAvePower; //  mass / vMS ; //(vMS - uMS) / secs;
 					 
 					 // Save this figure
 					 double oldvMS = vMS;
 					 // Revise vMS
 					 vMS = accelSpeedUp * secs + uMS;	
 					 
-					 logger.log(vehicle, Level.INFO, 5_000, "Scenario 1A0: Not enough peak power - "
-							 + "old avePower -> new avePower: " + DECIMAL2_KW.format(oldAvePower/1000.0) 
+					 logger.log(vehicle, Level.INFO, 5_000, "Scenario 2A (Drone): Not enough peak power - "
+							 + "deltaPower: " + DECIMAL2_KW.format(deltaPower/1000.0) + TWO_WHITESPACES
+							 + "powerThrustDrone: " + DECIMAL2_KW.format(powerThrustDrone/1000.0) + TWO_WHITESPACES
+							 + "old -> new avePower: " + DECIMAL2_KW.format(oldAvePower/1000.0) 
 							 	+ " -> " + DECIMAL2_KW.format(avePower/1000.0) + TWO_WHITESPACES 
-							 + "old vMS -> new vMS: " + DECIMAL3_KPH.format(oldvMS) 
+							 + "old -> new powerSpeedUp: " + DECIMAL2_KW.format(oldPowerSpeedUp/1000.0) 
+								 	+ " -> " + DECIMAL2_KW.format(powerSpeedUp/1000.0) + TWO_WHITESPACES 
+							 + "old -> new vMS: " + DECIMAL3_KPH.format(oldvMS) 
 							 	+ " -> " + DECIMAL3_KPH.format(vMS) + TWO_WHITESPACES 
-							 + "old accelSpeedUp -> new accelSpeedUp: " + DECIMAL3_M_S2.format(oldAccelSpeedUp) 
+							 + "old -> new accelSpeedUp: " + DECIMAL3_M_S2.format(oldAccelSpeedUp) 
 							 	+ " -> " + DECIMAL3_M_S2.format(accelSpeedUp) + TWO_WHITESPACES);
 				 }
 				
-			 }
+			 } // end of Scenario 2A
 			 
 			 // if u == v, u < v, u > v, or accelSpeedUp > 0 or accelSpeedUp < 0
 
@@ -436,26 +454,25 @@ import com.mars_sim.core.tool.RandomUtil;
 			 // Convert the total energy [in Wh]. Need to convert from J to Wh
 			 overallEnergyUsed = avePower * secs / JOULES_PER_WH; // [in Wh]
 			 
-			 boolean byBatteryOnly = false;
+			 boolean useBattery = false;
 			 
 			 double percent = battery.getBatteryPercent();
 			 
 			 if (percent == 100.0) {
-				 byBatteryOnly = true;
+				 useBattery = true;
 			 }
 			 else {
 				 int rand = RandomUtil.getRandomInt(100);
 				 
-				 if (rand < percent / 8) {
-					 // Set the chance to 1/8 of the battery percent level
-					 byBatteryOnly = true;
+				 if (percent > rand) {
+					 // The greater the percent, the more likely it will use battery
+					 useBattery = true;
 				 }
 			 }
 		 
-			 // Scenario 1: try using fuel first to fulfill the energy expenditure 
-
+			// Scenario 2A and 2B
 			 if (remainingFuel == -1) {
-				 // Scenario 1A1: (Future) nuclear powered or solar powered
+				 // Scenario 2A1: (Future) nuclear powered or solar powered
 
 				 fuelNeeded = 0;
 				 energyByFuel = 0;
@@ -463,15 +480,16 @@ import com.mars_sim.core.tool.RandomUtil;
 				 
 				 // Future: Will need to continue to model how nuclear-powered engine would work 
 				 
-				 logger.log(vehicle, Level.INFO, 5_000,  "Scenario 1A1: Nuclear powered or solar powered - " 
+				 logger.log(vehicle, Level.INFO, 5_000,  "Scenario 2A1: Nuclear powered or solar powered - " 
 						 + "u -> v: " 			+ DECIMAL3_KPH.format(uKPH) + " -> "
 	 						+ DECIMAL3_KPH.format(vKPH) + TWO_WHITESPACES   
 						 + "energyByBattery: " + DECIMAL3_WH.format(energyByBattery) + TWO_WHITESPACES				
 						 + "overallEnergyUsed: " + DECIMAL3_WH.format(overallEnergyUsed) + TWO_WHITESPACES
 						 + "seconds: " + DECIMAL3_SEC.format(secs) + TWO_WHITESPACES);	
+						 
 			 }
 			 
-			 else if (!byBatteryOnly && remainingFuel > 0) { // && fuelNeeded <= remainingFuel) {
+			 else if (!useBattery && remainingFuel > LEAST_AMOUNT) {
 				 // Scenario 1A2: fuel can fulfill all energy expenditure 
 
 				 // Future: check for the limit due to the power output of fuel cell stack
@@ -489,7 +507,7 @@ import com.mars_sim.core.tool.RandomUtil;
 				 * delete any of them. Needed for testing when new features are added in future. Thanks !
 				 */
 				 logger.log(vehicle, Level.INFO, 5_000,  
-						 "Scenario 1A2: Enough fuel - " 
+						 "Scenario 2A2: Enough fuel - " 
 								 + "fuelNeeded: " +  DECIMAL3_KG.format(fuelNeeded)  + TWO_WHITESPACES	
 								 + "u -> v: " 			+ DECIMAL3_KPH.format(uKPH) + " -> "
 			 						+ DECIMAL3_KPH.format(vKPH) + TWO_WHITESPACES   
@@ -500,10 +518,10 @@ import com.mars_sim.core.tool.RandomUtil;
 								 + "seconds: " + DECIMAL3_SEC.format(secs) + TWO_WHITESPACES);	
 			 }
 			 
-			 else {		
-				 // Scenario 1B: fuel can fulfill some energy expenditure but not all
+			 else {
+				 // Scenario 2B: use a combination of fuel and battery. Fuel can fulfill some energy expenditure but not all
 
-				 if (byBatteryOnly) {
+				 if (useBattery) {
 					 // Limit the fuel to be used
 					 fuelNeeded = 0;
 					 // Calculate the new energy provided by the fuel [in Wh]
@@ -525,11 +543,11 @@ import com.mars_sim.core.tool.RandomUtil;
 						 
 				 double batteryEnergyDeficit = energyByBattery - energySuppliedByBattery;
 				 
-				 if (byBatteryOnly || remainingFuel <= LEAST_AMOUNT) {
-					 // Scenario 1B1: Ran out of fuel or switch to battery power.
+				 if (useBattery && remainingFuel < LEAST_AMOUNT) {
+					 // Scenario 2B1: Ran out of fuel and use only battery power.
 					 
 						logger.log(vehicle, Level.INFO, 5_000,  
-								"Scenario 1B1: No fuel. Battery only - " 				
+								"Scenario 2B1: Battery only. No fuel left - " 				
 								+ "energyByBattery -> energySuppliedByBattery: " 
 									+ DECIMAL3_WH.format(energyByBattery) + " -> "
 									+ DECIMAL3_WH.format(energySuppliedByBattery) + TWO_WHITESPACES
@@ -545,12 +563,12 @@ import com.mars_sim.core.tool.RandomUtil;
 					 energyByBattery = energySuppliedByBattery;				
 				 }	
 				 
-				 else if (batteryEnergyDeficit <= 0 && aveForce > 0) {
+				 else if (batteryEnergyDeficit <= 0 && aveForce > 0 && remainingFuel > LEAST_AMOUNT) {
 					 // Energy expenditure is met. It's done.
-					 // Scenario 1B2: fuel can fulfill some energy expenditure but not all. Battery provides the rest
+					 // Scenario 2B2: fuel can fulfill some energy expenditure but not all. Battery provides the rest
 					 
 					 double[] result = propulsion.propelWithBothFuelNBattery(
-							 "Scenario 1B2: Some fuel some battery - ",
+							 "Scenario 2B2: Either fuel or battery - ",
 							 aveForce, avePower, energySuppliedByBattery, secs, 
 							 energyByFuel, uMS, vMS, mass);
 				
@@ -560,12 +578,13 @@ import com.mars_sim.core.tool.RandomUtil;
 					 
 					 energyByBattery = energySuppliedByBattery;
 				 }
-				 else {
+				 
+				 else if (batteryEnergyDeficit > 0) {
 					 // Energy expenditure is NOT met. Need to cut down the speed and power. 
-					 // Scenario 1B3: fuel can fulfill some energy expenditure but not all. Battery cannot provide the rest
+					 // Scenario 2B3: fuel can fulfill some energy expenditure but not all. Battery cannot provide the rest
 					 
 					 double[] result = propulsion.cutDownSpeedNPower(
-							 "Scenario 1B3: Fuel and/or energy deficit. Slowing down - ",
+							 "Scenario 2B3: Energy deficit. Slowing down - ",
 							 aveForce, energySuppliedByBattery, secs, energyByFuel, uMS, mass);
 					 
 					 avePower = result[0]; 
@@ -574,8 +593,9 @@ import com.mars_sim.core.tool.RandomUtil;
 					 
 					 energyByBattery = energySuppliedByBattery;	
 		 
-				 } // end of Scenario 1B2
-			 } // end of Scenario 1B
+				 } // end of Scenario 2B
+			
+			 } // end of Scenario 2A and 2B
 			 
 			 // Save the instantaneous fuel consumption and economy
 			 recordIFEFC(distanceTravelled, energyByFuel, energyByBattery); 
@@ -584,12 +604,14 @@ import com.mars_sim.core.tool.RandomUtil;
 			 if (remainingFuel != -1 && fuelNeeded > 0) {
 				 propulsion.retrieveFuelNOxidizer(fuelNeeded, fuelTypeID);
 			 } 
-	
-		 }  // end of Scenario 1
+
+			 
+		 }  // end of Scenario 02
 		 
 		 return updateMetrics(remainingHrs, vKPH, avePower, 
 				 distanceTravelled, energyByBattery, fuelNeeded);
 	 }
+
 	 
 	 /**
 	  * Records the instantaneous FE and FC.
@@ -663,7 +685,7 @@ import com.mars_sim.core.tool.RandomUtil;
 			 np.addActualTravelled(distanceTravelled);
 		 }
 		 
-		 return remainingHrs;   
+		 return remainingHrs;
 	 }
  
 	 /**

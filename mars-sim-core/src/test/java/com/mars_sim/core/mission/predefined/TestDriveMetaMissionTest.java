@@ -19,6 +19,7 @@ import java.util.Map;
 
 import com.mars_sim.core.test.MarsSimUnitTest;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MetaMission;
 import com.mars_sim.core.mission.MetaMissionRegistry;
 import com.mars_sim.core.mission.MissionCreationException;
@@ -50,7 +51,7 @@ class TestDriveMetaMissionTest extends MarsSimUnitTest {
         }
 
         var roster = new MetaMission.Roster(leader, recruits, rover);
-        MissionVehicleProject mp = (MissionVehicleProject) meta.constructInstance(roster, false);
+        MissionVehicleProject mp = (MissionVehicleProject) meta.constructInstance(roster, new CreateParameters());
 
         // Check vehicle details
         assertFalse(mp.isDone(), "Mission active");
@@ -73,8 +74,12 @@ class TestDriveMetaMissionTest extends MarsSimUnitTest {
         // Check the plan has content
         LoadingController plan = assigned.getLoadingPlan();
         assertNotNull(plan, "Loading plan created");
-        Map<Integer, Double> resources = plan.getAmountManifest(true);
-        assertTrue(resources.get(ResourceUtil.OXYGEN_ID).doubleValue() > 0D, "Plan has Oxygen");
+        var oxyItem = plan.getToLoad().stream()
+                        .filter(item -> item.getResourceID() == ResourceUtil.OXYGEN_ID)
+                        .findFirst()
+                        .orElse(null);
+        assertNotNull(oxyItem, "Plan has Oxygen item");
+        assertTrue(oxyItem.isMandatory(), "Oxygen is mandatory");
     }
 
     /**

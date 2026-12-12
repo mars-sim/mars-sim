@@ -54,7 +54,7 @@ public class Rover extends GroundVehicle implements Crewable,
 
 	private static final int NUM_OCCUPANTS = 2;
 	/** The fuel range modifier. */
-	private static final double FUEL_RANGE_FACTOR = 0.95;
+	private static final double FUEL_RANGE_FACTOR = 0.9;
 	/** The reference small amount of resource. */
 	private static final double SMALL_AMOUNT = 0.1;
 	/** The amount of work time to perform maintenance (millisols) */
@@ -125,11 +125,11 @@ public class Rover extends GroundVehicle implements Crewable,
 	private LightUtilityVehicle luv;
 
 	/**
-	 * Sets up the various internal flags.
+	 * Sets up the various internal flags based on the simulation configuration.
 	 * 
 	 * @param simulationConfig
 	 */
-	public static void initializeInstances() {
+	public static void configLoaded(SimulationConfig simulationConfig) {
 		PersonConfig personConfig = simulationConfig.getPersonConfig();
 		double o2Consumed = personConfig.getHighO2ConsumptionRate();
 		double cO2Expelled = personConfig.getCO2ExpelledRate();

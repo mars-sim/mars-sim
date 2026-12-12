@@ -384,21 +384,21 @@
 		industrial chemical. Its formulae is C2H4O2. Since ancient times, 
 		it has been used as a medicine to reduce headaches and act 
 		as a weak blood thinner.</resource>
-		
-	<resource name="Sulphuric acid" type="chemical" phase="solid">
+				
+	<resource name="Sulphuric acid" type="chemical" phase="solid" demand="1.2">
 		Sulfuric acid (also spelled sulphuric acid), with the chemical formula H₂SO₄, 
 		is the most produced industrial chemical globally, primarily used in 
 		fertilizer manufacturing, petroleum refining, and lead-acid batteries. 
 		 It is a colorless, odorless, viscous, and highly corrosive mineral 
 		 acid that acts as a strong dehydrating and oxidizing agent.</resource>
 
-	<resource name="Phosphoric acid" type="chemical" phase="solid">
+	<resource name="Phosphoric acid" type="chemical" phase="solid" demand="1.2">
 		H₃PO₄ is phosphoric acid (also called orthophosphoric acid) — an inorganic mineral acid
 		with a molar mass of 97.99 g/mol. Melting point	42 °C (108 °F). 
 		Colorless crystalline solid (pure); colorless viscous syrup (85% aq.).
 		On Earth, ~90% of H₃PO₄ production goes to phosphate fertilizers (DAP, MAP, TSP).</resource>
 		 
-	<resource name="Hydrogen fluoride" type="chemical" phase="solid">
+	<resource name="Hydrogen fluoride" type="chemical" phase="solid" demand="1.2" >
 		Hydrogen fluoride (HF) is a diatomic molecule of hydrogen and fluorine with a 
 		molar mass of 20.01 g/mol. Boiling point is 19.5 °C (67 °F). It's Colorless, 
 		corrosive gas at room temperature. It's the critical intermediate — 
@@ -508,6 +508,12 @@
  		polyester resin.
 	</resource> 
 	
+	
+	<resource name="Isopropyl Alcohol" type="chemical" phase="solid" demand="1.5">
+		Isopropyl Alcohol has many application. It's used for wound cleansing as well as
+		wafer Cleaning for removing contaminants from raw wafers.
+	</resource> 
+	
 	<resource name="Polycarbonate resin" type="chemical" phase="solid" demand="1.5"> 
 		These are partially bio-based
 		polycarbonates made use of renewable feedstocks (food waste) and CO2. See
@@ -532,7 +538,7 @@
 	 	cannot be remelted once cured.
 	</resource> 
 	
-		<resource name="Polyethylene terephthalate (PET)" type="chemical" phase="liquid" demand="1.5">
+	<resource name="Polyethylene terephthalate (PET)" type="chemical" phase="liquid" demand="1.5">
 		The most common industrial polyester is polyethylene terephthalate (PET), made by 
 		condensation polymerization of a diol and a diacid.
 	</resource> 
@@ -971,10 +977,10 @@
 	<resource name="Scoria" type="rock" phase="solid">.</resource>
 
 <!-- Rock derived minerals -->
-	<resource name="Fluorite" type="mineral" phase="solid">
+	<resource name="Fluorite" type="mineral" phase="solid" demand="1.3">
 		Best estimate for local regolith: ~2–4 wt% in F-rich units.
 		Bulk crust: much less than 0.1 wt% (trace). </resource>
-	<resource name="Fluorapatite" type="mineral" phase="solid">
+	<resource name="Fluorapatite" type="mineral" phase="solid" demand="1.3">
 		Best estimate for local regolith: ~1–2 wt% in sedimentary mudstones; less than 1 vol% in igneous.
 		Bulk crust: ~0.1–0.3 wt% (order-of-magnitude)
 		
@@ -998,6 +1004,7 @@
 	<resource name="Aluminum" type="element" phase="solid" demand="1.1" >An element.</resource>
 	<resource name="Barium" type="element" phase="solid" demand="1.5" >An element.</resource>
 	<resource name="Bismuth" type="element" phase="solid" demand="1.5" >An element.</resource>
+	<resource name="Boron" type="element" phase="solid">An element.</resource>
 	<resource name="Calcium" type="element" phase="solid">An element.</resource>
 	<resource name="Carbon" type="element" phase="solid" demand="1.2" >Carbon powder</resource>
 	<resource name="Chromium" type="element" phase="solid">An element.</resource>
