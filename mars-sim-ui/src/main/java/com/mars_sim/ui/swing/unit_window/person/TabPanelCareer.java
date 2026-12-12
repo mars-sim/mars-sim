@@ -9,7 +9,6 @@ package com.mars_sim.ui.swing.unit_window.person;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
@@ -19,11 +18,9 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.AbstractTableModel;
-import javax.swing.table.TableColumnModel;
+import javax.swing.table.TableModel;
 
 import com.mars_sim.core.EntityEvent;
 import com.mars_sim.core.EntityEventType;
@@ -46,11 +43,10 @@ import com.mars_sim.core.time.MarsTimeFormat;
 import com.mars_sim.core.time.MasterClock;
 import com.mars_sim.core.tool.Msg;
 import com.mars_sim.ui.swing.ImageLoader;
-import com.mars_sim.ui.swing.StyleManager;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.components.StarRater;
-import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
+import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
 
 /**
@@ -58,7 +54,7 @@ import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
  * history and current role.
  */
 @SuppressWarnings("serial")
-class TabPanelCareer extends EntityTabPanel<Person>
+class TabPanelCareer extends EntityTableTabPanel<Person>
 			implements ActionListener, EntityListener {
 
 	/** default logger. */
@@ -101,15 +97,15 @@ class TabPanelCareer extends EntityTabPanel<Person>
 	}
 
 	@Override
-	protected void buildUI(JPanel content) {
+	protected JPanel createInfoPanel() {
  		StarRater aveRater;
 
 		boolean dead = false;
 		DeathInfo deathInfo = null;
 
+
 		// Prepare label panel
 		JPanel northPanel = new JPanel(new BorderLayout());
-		content.add(northPanel, BorderLayout.NORTH);
 
 		var person = getEntity();
 		Mind mind = person.getMind();
@@ -187,39 +183,26 @@ class TabPanelCareer extends EntityTabPanel<Person>
 			// Add checking for the status of Job Reassignment
 			checkJobReassignment(person, jobHistory);
 
-		// Prepare job title panel
-		JPanel historyPanel = new JPanel(new BorderLayout(0, 0));
-		content.add(historyPanel, BorderLayout.CENTER);
-
-		// Job history
-		JPanel jobHistoryPanel = new JPanel(new BorderLayout(0, 0));
-		historyPanel.add(jobHistoryPanel, BorderLayout.NORTH);
-		JLabel historyLabel = new JLabel(Msg.getString("TabPanelCareer.history"), SwingConstants.CENTER); //$NON-NLS-1$
-		StyleManager.applySubHeading(historyLabel);
-		jobHistoryPanel.add(historyLabel, BorderLayout.NORTH);
-		jobHistoryTableModel = new JobHistoryTableModel(jobHistory);
-		JScrollPane scrollPanel = new JScrollPane();
-		jobHistoryPanel.add(scrollPanel, BorderLayout.CENTER);
-		JTable table = new JTable(jobHistoryTableModel);
-		table.setPreferredScrollableViewportSize(new Dimension(225, 100));
-
-		TableColumnModel tc = table.getColumnModel();
-		tc.getColumn(0).setPreferredWidth(25);
-		tc.getColumn(1).setPreferredWidth(50);
-		tc.getColumn(2).setPreferredWidth(50);
-		tc.getColumn(3).setPreferredWidth(50);
-		tc.getColumn(4).setPreferredWidth(50);
-
-		scrollPanel.setViewportView(table);
+		setTableTitle(Msg.getString("TabPanelCareer.history"));
 
 		updateDetails();
+
+		return northPanel;
 	}
 
+	
+	@Override
+	protected TableModel createModel() {
+		if (jobHistoryTableModel == null) {
+			var jobHistory = getEntity().getJobHistory();
+			jobHistoryTableModel = new JobHistoryTableModel(jobHistory);
+		}
+		return jobHistoryTableModel;
+	}
+	
 	/**
 	 * Checks a job rating is submitted or a job reassignment is submitted and is
 	 * still not being reviewed.
-	 *
-	 * @param list
 	 */
 	private void checkingJobRating(AssignmentHistory jobHistory) {
 		Assignment lastApproved = jobHistory.getLastApproved();
@@ -400,7 +383,8 @@ class TabPanelCareer extends EntityTabPanel<Person>
 			starRater.setSelection(0);
 			starRater.setEnabled(false);
 
-		} else {
+		}
+		else {
 
 			AssignmentHistory list = person.getJobHistory();
 
@@ -410,7 +394,9 @@ class TabPanelCareer extends EntityTabPanel<Person>
 			// Check for the status of Job Reassignment
 			checkJobReassignment(person, list);
 
-			jobHistoryTableModel.update();
+			if (jobHistoryTableModel != null) {
+				jobHistoryTableModel.update();
+			}
 		} // end of else if not dead
 	}
 
@@ -617,4 +603,5 @@ class TabPanelCareer extends EntityTabPanel<Person>
 			}
 		}
 	}
+
 }

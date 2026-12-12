@@ -6,21 +6,11 @@
  */
 package com.mars_sim.ui.swing.unit_window;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Point;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
-import javax.swing.table.TableRowSorter;
 
 import com.mars_sim.core.Entity;
 import com.mars_sim.core.building.Building;
@@ -35,9 +25,9 @@ import com.mars_sim.core.tool.Msg;
 import com.mars_sim.ui.swing.ImageLoader;
 import com.mars_sim.ui.swing.TemporalComponent;
 import com.mars_sim.ui.swing.UIContext;
-import com.mars_sim.ui.swing.components.PercentageTableCellRenderer;
-import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
-import com.mars_sim.ui.swing.utils.EntityLauncher;
+import com.mars_sim.ui.swing.components.AbstractEnhancedTableModel;
+import com.mars_sim.ui.swing.components.ColumnSpec;
+import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.EntityModel;
 import com.mars_sim.ui.swing.utils.SwingHelper;
 
@@ -47,14 +37,9 @@ import com.mars_sim.ui.swing.utils.SwingHelper;
  * representing the malfunctions of a settlement building.
  */
 @SuppressWarnings("serial")
-public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> implements TemporalComponent {
+public class MalfunctionTabPanel extends EntityTableTabPanel<Malfunctionable> implements TemporalComponent {
 
 	private static final String WARN_ICON = "warn";
-	private static final int NAME = 0;
-	private static final int SOURCE = 1;
-	private static final int EVA_WORK = 2;
-	private static final int INSIDE_WORK = 3;
-	private static final int COMPLETED = 4;
 
 	private static final String COMMA = ", ";
 	private static final String BR = "<br>";
@@ -71,51 +56,33 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
      * - Single building mode
      * - Multiple building mode
      */
-	private static class MalfunctionTableModel extends AbstractTableModel
-                implements EntityModel {
+	private static class MalfunctionTableModel extends AbstractEnhancedTableModel
+			implements EntityModel {
+		private static final int NAME = 0;
+		private static final int SOURCE = 1;
+		private static final int EVA_WORK = 2;
+		private static final int INSIDE_WORK = 3;
+		private static final int COMPLETED = 4;
 
-        private List<Malfunction> malfunctions;
+		private static final ColumnSpec NAME_SPEC = new ColumnSpec(NAME, "Name", String.class);
+		private static final ColumnSpec SOURCE_SPEC = new ColumnSpec(SOURCE, "Source", String.class);
+		private static final ColumnSpec EVA_WORK_SPEC = new ColumnSpec(EVA_WORK, "EVA", String.class);
+		private static final ColumnSpec INSIDE_WORK_SPEC = new ColumnSpec(INSIDE_WORK, "Inside", String.class);
+		private static final ColumnSpec COMPLETED_SPEC = new ColumnSpec(COMPLETED, "Fix", Integer.class, ColumnSpec.STYLE_PERCENTAGE);
 
-		private boolean showSource;
+		private static final ColumnSpec[] ALL_SPECS = { NAME_SPEC, SOURCE_SPEC, EVA_WORK_SPEC, INSIDE_WORK_SPEC, COMPLETED_SPEC };
+		private static final ColumnSpec[] SPECS_NO_SOURCE = { NAME_SPEC, EVA_WORK_SPEC, INSIDE_WORK_SPEC, COMPLETED_SPEC };
+
+        private final List<Malfunction> malfunctions;
 
 		public MalfunctionTableModel(List<Malfunction> source, boolean showSource) {
+			super(showSource ? ALL_SPECS : SPECS_NO_SOURCE);
 			malfunctions = new ArrayList<>(source);
-			this.showSource = showSource;
 		}
 
         @Override
 		public int getRowCount() {
 			return malfunctions.size();
-		}
-
-        @Override
-		public int getColumnCount() {
-            return (showSource ? 5 : 4);
-		}
-
-        @Override
-		public Class<?> getColumnClass(int columnIndex) {
-            int realColumn = getPropFromColumn(columnIndex);
-            switch(realColumn) {
-				case NAME, SOURCE, EVA_WORK, INSIDE_WORK: return String.class;
-				case COMPLETED: return Integer.class;
-                default:
-                    throw new IllegalArgumentException("Column unknown " + columnIndex);
-            }
-		}
-
-        @Override
-		public String getColumnName(int columnIndex) {
-            int realColumn = getPropFromColumn(columnIndex);
-            switch(realColumn) {
-				case NAME:  return "Name";
-                case SOURCE: return "Source";
-                case EVA_WORK: return "EVA" ;
-				case INSIDE_WORK: return "Inside";
-				case COMPLETED: return "Fix";
-                default:
-                    throw new IllegalArgumentException("Column unknown " + columnIndex);
-            }
 		}
 
         @Override
@@ -125,7 +92,7 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 				// Malfunction has been removed from the building, but not yet from the table.
 				return null;
 			}
-            int realColumn = getPropFromColumn(column);
+            int realColumn = getColumnSpec(column).id();
             switch(realColumn) {
                 case NAME: return p.getName();
                 case COMPLETED: return (int)p.getPercentageFixed();
@@ -137,6 +104,45 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
             }
 		}
 
+		@Override 
+		public String getToolTipAt(int row, int column) {
+			Malfunction p = malfunctions.get(row);
+			if (p == null) {
+				return null;
+			}
+			int dataColumn = getColumnSpec(column).id();
+			switch(dataColumn) {
+				case SOURCE, NAME: return generateToolTip(p);
+				case EVA_WORK: return "Number of repairers active on EVA";
+				case INSIDE_WORK: return "Number of repairers active inside";
+				case COMPLETED: return "Percentage being repaired";
+				default: return "";
+			}
+		}
+	
+		/**
+		 * Creates multi-line tool tip text.
+		 */
+		private static String generateToolTip(Malfunction malfunction) {
+			StringBuilder result = new StringBuilder(HTML_START);
+			result.append(malfunction.getName()).append(BR);
+			for (MalfunctionRepairWork workType : MalfunctionRepairWork.values()) {
+				if (malfunction.getWorkTime(workType) > 0) {
+					result.append(workType.getName()).append(REPAIR_TIME)
+						.append((int) malfunction.getCompletedWorkTime(workType))
+						.append(SLASH)
+						.append((int) malfunction.getWorkTime(workType))
+						.append(MILLISOLS)
+						.append(BR);
+				}
+			}
+
+			result.append(getPartsString(REPAIR_PARTS_NEEDED, malfunction.getRepairParts(), false));
+			result.append(HTML_END);
+
+			return result.toString();
+		}
+
         private static String createRepairers(Malfunction p, MalfunctionRepairWork e) {
 			int needed = p.getDesiredRepairers(e);
 			if (needed > 0) {
@@ -146,22 +152,6 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 			}
 			return "None";
 		}
-
-		/**
-         * This maps the column index into the logical property.
-         * 
-         * @param column
-         * @return
-         */
-        private int getPropFromColumn(int column) {
-			if (column == 0) {
-				return NAME;
-			}
-			else if (!showSource) {
-				return column + 1;
-			}
-			return column;
-        }
 
         @Override
         public Entity getAssociatedEntity(int row) {
@@ -200,18 +190,11 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 				SwingHelper.runInEDT(() -> fireTableDataChanged());
 			}
 		}
-
-		public Malfunction getMalfunction(int rowIndex) {
-			return malfunctions.get(rowIndex);
-		}
 	}
 	
-	/** Is UI constructed. */
-	private boolean showSource;
-	
-	private MalfunctionTableModel model;
-
-	private Settlement settlement;
+	/** Is UI constructed. */	
+	private final MalfunctionTableModel model;
+	private final Settlement settlement;
 
 	/**
 	 * Builds the panel that shows Malfunctions of a entity that can break.
@@ -226,9 +209,8 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 			null, 
 			content, malfunctionable
 		);
-
-		this.showSource = false;
-		this.model = new MalfunctionTableModel(malfunctionable.getMalfunctionManager().getMalfunctions(), showSource);
+		this.settlement = null;
+		this.model = new MalfunctionTableModel(malfunctionable.getMalfunctionManager().getMalfunctions(), false);
 	}
 	
 	/**
@@ -246,9 +228,8 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 		);
 		this.settlement = settlement;
 
-		this.showSource = true;
 		List<Malfunction> malfunctions = getSettlementMalfunctions(settlement);
-		this.model = new MalfunctionTableModel(malfunctions, showSource);
+		this.model = new MalfunctionTableModel(malfunctions, true);
 	}
 
 	private static List<Malfunction> getSettlementMalfunctions(Settlement s) {
@@ -258,91 +239,6 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 		}
 
 		return active;
-	}
-
-	/**
-	 * Builds the UI.
-	 */
-	@Override
-	protected void buildUI(JPanel center) {
-
-		// Create scroll panel for table
-		JScrollPane scrollPanel = new JScrollPane();
-		scrollPanel.getViewport().setOpaque(false);
-		scrollPanel.setPreferredSize(new Dimension(200, -1));
-
-		JTable mTable = new JTable(model) {
-			//Implement table cell tool tips.  
-			@Override         
-			public String getToolTipText(MouseEvent e) {
-				Point p = e.getPoint();
-				
-				int rowIndex = rowAtPoint(p);
-				if (rowIndex < 0) {
-					return null;
-				}
-				rowIndex = getRowSorter().convertRowIndexToModel(rowIndex);
-
-				int dataColumn = model.getPropFromColumn(columnAtPoint(p));
-				switch(dataColumn) {
-					case SOURCE, NAME: return generateToolTip(model.getMalfunction(rowIndex));
-					case EVA_WORK: return "Number of repairers active on EVA";
-					case INSIDE_WORK: return "Number of repairers active inside";
-					case COMPLETED: return "Percentage being repaired";
-					default: return "";
-				}
-			}
-		};
-
-		mTable.setCellSelectionEnabled(false);
-		
-		// Allow ordering
-		TableRowSorter<TableModel> sorter = new TableRowSorter<>(model);
-		sorter.setSortsOnUpdates(true);
-		mTable.setRowSorter(sorter);
-
-		scrollPanel.setViewportView(mTable);
-
-        TableColumnModel columnModel = mTable.getColumnModel();
-
-		int offset = 0;
-		if (showSource) {
-			EntityLauncher.attach(mTable, getContext());
-			columnModel.getColumn(SOURCE).setPreferredWidth(100);
-		}
-		else {
-			offset = 1;
-		}
-		columnModel.getColumn(NAME).setPreferredWidth(80);
-        columnModel.getColumn(EVA_WORK - offset).setPreferredWidth(25);
-        columnModel.getColumn(INSIDE_WORK - offset).setPreferredWidth(25);
-        columnModel.getColumn(COMPLETED - offset).setPreferredWidth(50);
-		columnModel.getColumn(COMPLETED - offset).setCellRenderer(new PercentageTableCellRenderer(true));
-        center.add(scrollPanel, BorderLayout.CENTER);
-	}
-
-	
-	/**
-	 * Creates multi-line tool tip text.
-	 */
-	private static String generateToolTip(Malfunction malfunction) {
-		StringBuilder result = new StringBuilder(HTML_START);
-		result.append(malfunction.getName()).append(BR);
-		for (MalfunctionRepairWork workType : MalfunctionRepairWork.values()) {
-			if (malfunction.getWorkTime(workType) > 0) {
-				result.append(workType.getName()).append(REPAIR_TIME)
-					  .append((int) malfunction.getCompletedWorkTime(workType))
-					  .append(SLASH)
-					  .append((int) malfunction.getWorkTime(workType))
-					  .append(MILLISOLS)
-					  .append(BR);
-			}
-		}
-
-		result.append(getPartsString(REPAIR_PARTS_NEEDED, malfunction.getRepairParts(), false));
-		result.append(HTML_END);
-
-		return result.toString();
 	}
 
 	/**
@@ -379,5 +275,10 @@ public class MalfunctionTabPanel extends EntityTabPanel<Malfunctionable> impleme
 			throw new IllegalStateException("No source for the malfunctions");
 		}
 		model.update(newMalfunctions);
+	}
+
+	@Override
+	protected TableModel createModel() {
+		return model;
 	}
 }

@@ -34,14 +34,14 @@ public class HistoryTabPanel extends EntityTabPanel<Entity> implements EntityLis
 	private static final String LOG_ICON = "log";
 
 	private LogPanel statusPanel;
-	private History<MsgContext> history;
+	private final History<MsgContext> history;
 	
 	public HistoryTabPanel(HistoryTracable entity, UIContext context) {
 		// Use TabPanel constructor.
 		super(
 			Msg.getString("HistoryTabPanel.title"),
 			ImageLoader.getIconByName(LOG_ICON), null,
-			context, entity
+			context, entity, false
 		);
 
 		this.history = entity.getHistory();
