@@ -64,7 +64,7 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
      */
     public InventoryTabPanel(Unit unit, UIContext context) {
         // Use the TabPanel constructor
-        super(null, ImageLoader.getIconByName(INVENTORY_ICON), "Inventory", context, unit);
+        super(null, ImageLoader.getIconByName(INVENTORY_ICON), "Inventory", context, unit, false);
         
 	}
 
@@ -106,13 +106,14 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 			var equipmentPanel = SwingHelper.createScrolledTable(equipmentTableModel, getContext(), null, new Dimension(200, 75));
 			inventoryContentPanel.add(equipmentPanel);
         }
+
+		content.setMinimumSize(new Dimension(550, 450));
     }
 	
 	/**
      * Generates the tooltip based on the resource's description.
      * 
      * @param resource
-     * @param building
      * @return
      */
     private static String generateToolTip(Resource resource) {
@@ -193,7 +194,7 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 		private Map<Resource, Double> capacity = new HashMap<>();
 		private List<Resource> keys = new ArrayList<>();
 
-		private ResourceHolder holder;
+		private final ResourceHolder holder;
 
         private ResourceTableModel(ResourceHolder unit) {
 			super(RESOURCE_NAME, RESOURCE_STORED, RESOURCE_CAPACITY);
@@ -211,7 +212,7 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 			
 			for (AmountResource resource : arItems) {
 				stored.put(resource, holder.getAllAmountResourceStored(resource.getID()));
-				cap.put(resource, holder.getRemainingSpecificCapacity(resource.getID()));
+				cap.put(resource, holder.getSpecificCapacity(resource.getID()));
 			}
         }
 
@@ -226,17 +227,12 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 		
 		@Override
         public Object getValueAt(int row, int column) {
-            if (column == 0) {
-    			// Capitalize Resource Names
-            	return keys.get(row).getName();
-            }
-            else if (column == 1) {
-            	return stored.get(keys.get(row));
-            }
-            else if (column == 2) {
-            	return capacity.get(keys.get(row));
-            }
-            return 0 + "";
+			return switch (column) {
+				case 0 -> keys.get(row).getName();
+				case 1 -> stored.get(keys.get(row));
+				case 2 -> capacity.get(keys.get(row));
+				default -> null;
+			};
         }
 
 		private void updateData() {
@@ -294,7 +290,7 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 		private static final ColumnSpec ITEM_RELIABILITY = new ColumnSpec(Msg.getString("InventoryTabPanel.item.header.reliability"), Double.class, ColumnSpec.STYLE_DIGIT2);
 		private static final ColumnSpec ITEM_MTBF = new ColumnSpec(Msg.getString("InventoryTabPanel.item.header.mtbf"), Double.class, ColumnSpec.STYLE_DIGIT2);
 
-		private ItemHolder holder;
+		private final ItemHolder holder;
 
 		private List<Part> items;
 
@@ -379,7 +375,7 @@ public class InventoryTabPanel extends EntityTabPanel<Unit> implements TemporalC
 		private static final ColumnSpec EQUIPMENT_OWNER = new ColumnSpec(Msg.getString("InventoryTabPanel.Equipment.header.owner"), String.class);
 		private static final ColumnSpec EQUIPMENT_CONTENT = new ColumnSpec(Msg.getString("InventoryTabPanel.Equipment.header.content"), String.class);
 
-		private EquipmentOwner owner;
+		private final EquipmentOwner owner;
 
 		/**
 		 * Constructor.

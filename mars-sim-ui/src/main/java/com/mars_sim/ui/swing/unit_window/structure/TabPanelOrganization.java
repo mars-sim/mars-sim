@@ -8,6 +8,7 @@
 package com.mars_sim.ui.swing.unit_window.structure;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -58,13 +59,13 @@ class TabPanelOrganization extends EntityTabPanel<Settlement> {
 
 	private DefaultTreeModel defaultTreeModel;
 
-	private Map<RoleType,DefaultMutableTreeNode> roleNodes = new EnumMap<>(RoleType.class);
+	private final Map<RoleType,DefaultMutableTreeNode> roleNodes = new EnumMap<>(RoleType.class);
 
 	// Shared listener for Role changes
-	private RoleChangeListener roleChangeListener = new RoleChangeListener();
+	private final RoleChangeListener roleChangeListener = new RoleChangeListener();
 
 	// Keep track of persons we have added listener to
-	private Set<Person> tracked = new HashSet<>();
+	private final Set<Person> tracked = new HashSet<>();
 
 	/**
 	 * Constructor.
@@ -77,7 +78,7 @@ class TabPanelOrganization extends EntityTabPanel<Settlement> {
 		super(
 			"Organisation",
 			ImageLoader.getIconByName(ORG_ICON), null,
-			context, unit);
+			context, unit, false);
 	}
 
 	@Override
@@ -116,6 +117,8 @@ class TabPanelOrganization extends EntityTabPanel<Settlement> {
 		setupDoubleClickOnPersonNodes();
 
 		initNodes(settlement);
+
+		content.setMinimumSize(new Dimension(400, 400));
 	}
 
 	private void initNodes(Settlement settlement) {

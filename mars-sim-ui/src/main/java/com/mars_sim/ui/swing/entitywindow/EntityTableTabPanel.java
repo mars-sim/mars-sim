@@ -34,7 +34,7 @@ public abstract class EntityTableTabPanel<T extends Entity> extends EntityTabPan
 	private StatefulComponent model;
 
 	/**
-	 * Constructor.
+	 * Old backward compatible constructor aligned to previous usage.
 	 * 
 	 * @param tabTitle   the title to be displayed in the tab (may be null).
 	 * @param tabIcon    the icon to be displayed in the tab (may be null).
@@ -44,7 +44,21 @@ public abstract class EntityTableTabPanel<T extends Entity> extends EntityTabPan
 	 */
 	protected EntityTableTabPanel(String tabTitle, Icon tabIcon, String tabToolTip, T subject, UIContext context) {
 		// Use the TabPanel constructor
-		super(tabTitle, tabIcon, tabToolTip, context, subject);
+		super(tabTitle, tabIcon, tabToolTip, context, subject, false);
+	}
+
+	/**
+	 * Prefered constructor aligned to baseclass constructor.
+	 * 
+	 * @param tabTitle   the title to be displayed in the tab (may be null).
+	 * @param tabIcon    the icon to be displayed in the tab (may be null).
+	 * @param tabToolTip the tool tip to be displayed in the icon (may be null).
+	 * @param subject    the entity to be displayed in the tab.
+	 * @param context    the UI context.
+	 */
+	protected EntityTableTabPanel(String tabTitle, Icon tabIcon, String tabToolTip, UIContext context, T subject) {
+		// Use the TabPanel constructor
+		super(tabTitle, tabIcon, tabToolTip, context, subject, false);
 	}
 
 	/**
@@ -77,6 +91,7 @@ public abstract class EntityTableTabPanel<T extends Entity> extends EntityTabPan
 		// increase vertical mousewheel scrolling speed for this one
 		scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 		scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+		scrollPane.setMinimumSize(new Dimension(100, 100));
 		content.add(scrollPane,BorderLayout.CENTER);
 		
 		// Prepare table model.
@@ -93,7 +108,6 @@ public abstract class EntityTableTabPanel<T extends Entity> extends EntityTabPan
 		setColumnDetails(tc);
 		
 		// Resizable automatically when its Panel resizes
-		table.setPreferredScrollableViewportSize(new Dimension(225, -1));
 		table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
 		scrollPane.setViewportView(table);
