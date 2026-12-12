@@ -18,6 +18,7 @@ import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mission.AbstractMetaMission;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MissionCreationException;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.mission.MissionStep;
 import com.mars_sim.core.mission.MissionVehicleProject;
 import com.mars_sim.core.mission.steps.MissionTravelStep;
@@ -33,9 +34,8 @@ import com.mars_sim.core.vehicle.VehicleType;
  * Skeleton implementation of the Meta Mission to visit a Landmark
  */
 public class LandmarkMetaMission extends AbstractMetaMission {
-    
-	// Distance in the test drive before turning round
-    public static final double TRAVEL_DIST = 100D;
+
+    public static final int SITE_TIME = 750;
 
     public LandmarkMetaMission() {
         super(MissionType.VISIT_LANDMARK, 4, Set.of(JobType.PILOT), Collections.emptySet());
@@ -57,7 +57,7 @@ public class LandmarkMetaMission extends AbstractMetaMission {
 		Settlement base = crew.leader().getAssociatedSettlement();
         Coordinates startingPlace = base.getCoordinates();
 
-        var range = crew.vehicle().getEstimatedRange();
+        var range = MissionHelper.getCrewRange(crew, 1, SITE_TIME)/2;
 
         LandmarkConfig config = getLandmarkConfig();
         var inScope = config.getLandmarks().getFeatures(startingPlace, 1);
@@ -87,7 +87,7 @@ public class LandmarkMetaMission extends AbstractMetaMission {
         List<MissionStep> plan = new ArrayList<>();
         plan.add(new MissionTravelStep(mission, new NavPoint(turningPoint, landmark.getName(),
                                                             startingPlace)));
-        plan.add(new VisitLandmarkStep(mission, landmark));
+        plan.add(new VisitLandmarkStep(mission, landmark, SITE_TIME));
         plan.add(new MissionTravelStep(mission, new NavPoint(base, turningPoint)));           
 
         mission.setMissionSteps(plan, parameters);  

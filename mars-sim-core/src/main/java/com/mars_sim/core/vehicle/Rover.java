@@ -24,11 +24,11 @@ import com.mars_sim.core.data.UnitSet;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.PersonConfig;
 import com.mars_sim.core.person.PhysicalCondition;
 import com.mars_sim.core.person.ai.mission.Mission;
-import com.mars_sim.core.person.ai.mission.RoverMission;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.robot.Robot;
@@ -1002,19 +1002,7 @@ public class Rover extends GroundVehicle implements Crewable,
 	 * @return time (millisols) limit.
 	 */
 	public double getTotalTripTimeLimit(boolean useBuffer) {
-		return RoverMission.getTotalTripTimeLimit(this, getCrewCapacity(), useBuffer);
-	}
-	
-	/**
-	 * Gets the time limit of the trip based on life support capacity.
-	 * Called by ExplorationSitePanel.
-	 * 
-	 * @param number of members
-	 * @param useBuffer use time buffer in estimation if true.
-	 * @return time (millisols) limit.
-	 */
-	public double getTotalTripTimeLimit(int member, boolean useBuffer) {
-		return RoverMission.getTotalTripTimeLimit(this, member, useBuffer);
+		return MissionHelper.getMaxTripTime(this, getCrewCapacity(), useBuffer);
 	}
 
 	public boolean setLUV(LightUtilityVehicle luv) {

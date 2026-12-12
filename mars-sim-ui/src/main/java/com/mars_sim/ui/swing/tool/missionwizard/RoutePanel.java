@@ -27,6 +27,7 @@ import javax.swing.border.TitledBorder;
 
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.map.location.SurfacePOI;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.ui.swing.StyleManager;
 import com.mars_sim.ui.swing.UIContext;
@@ -57,9 +58,9 @@ class RoutePanel extends WizardStep<MissionDataBean> {
     private JButton addButton;
     private JButton removeButton;
     private JTable legTable;
-    private LegTableModel legTableModel;
+    private final LegTableModel legTableModel;
     private int maxLeg;
-    private double range;
+    private final double range;
     
     private MapPanel mapPanel;
     private RoutePathLayer navpointLayer;
@@ -76,13 +77,16 @@ class RoutePanel extends WizardStep<MissionDataBean> {
     public RoutePanel(MissionCreate wizard, MissionDataBean state, UIContext context) {
         super(ID, wizard);
 
-        this.range = state.getVehicle().getEstimatedRange();
-        this.maxLeg = 10;
+        // Thes eneed deriving from mission parameters, e.g., site time and max leg count.
+        this.maxLeg = 3;
+        int siteTime = 500;
+
         var mType = state.getMissionType();
         if (mType == MissionType.AREOLOGY || mType == MissionType.BIOLOGY
                 || mType == MissionType.METEOROLOGY) {
             this.maxLeg = 1;
         }
+        this.range = MissionHelper.getCrewRange(state.getRoster(), maxLeg, siteTime);
 
         // Create the model to hold the new route
         legTableModel = new LegTableModel();

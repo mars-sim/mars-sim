@@ -87,7 +87,7 @@ class MissionDataBean {
 			mixedMembers.addAll(botMembers);
 
 		// Create the mission roster;this is for the new single constructor per Mission pattern
-		var roster = new MetaMission.Roster(getLeader(), getWorkerMembers(), rover);
+		var roster = getRoster();
 		Mission mission = switch (meta) {
 			case AreologyFieldStudyMeta m -> m
 					.constructInstance(roster, study, routePoints.get(0));
@@ -118,6 +118,21 @@ class MissionDataBean {
 			startingSettlement.getMissionControl().addMission(mission);
 		}
 		return mission;
+	}
+
+	public MetaMission.Roster getRoster() {
+		if (personMembers == null || personMembers.isEmpty()) {
+			throw new IllegalStateException("No members selected");
+		}
+
+		Person leader = personMembers.get(0);
+		List<Worker> members = new ArrayList<>();
+		members.addAll(personMembers.subList(1, personMembers.size()));
+		if (botMembers != null) {
+			members.addAll(botMembers);
+		}
+		
+		return new MetaMission.Roster(leader, members, rover);
 	}
 
     public MissionType getMissionType() {
@@ -168,30 +183,6 @@ class MissionDataBean {
     
     public void setPersonMembers(List<Person> mm) {
     	this.personMembers = mm;
-	}
-    
-	/**
-	 * Leader is the first Person selected.
-	 */
-	public Person getLeader() {
-		if (personMembers != null && !personMembers.isEmpty()) {
-			return personMembers.get(0);
-		}
-		return null;
-	}
-
-	/**
-	 * This is a combination of the Person & Bot members minus the leader.
-	 */
-	public List<Worker> getWorkerMembers() {
-		List<Worker> members = new ArrayList<>();
-		if (personMembers != null && personMembers.size() > 1) {
-			members.addAll(personMembers.subList(1, personMembers.size()));
-		}
-		if (botMembers != null) {
-			members.addAll(botMembers);
-		}
-		return members;
 	}
 
     public Settlement getDestinationSettlement() {

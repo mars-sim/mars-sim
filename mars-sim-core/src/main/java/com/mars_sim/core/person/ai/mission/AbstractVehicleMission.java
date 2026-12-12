@@ -468,10 +468,10 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 	 */
 	public final boolean isVehicleLoaded() {
 		if (loadingPlan != null) {
-			int failedResource = loadingPlan.getFailedResource();
-			if (failedResource >= 0) {
+			var failedResource = loadingPlan.getFailure();
+			if (failedResource != null) {
 				logger.warning(vehicle, "Loading has failed.");
-				endMission(MissionStatus.createResourceStatus(failedResource));
+				endMission(MissionStatus.createResourceStatus(failedResource.failureCode(), failedResource.resourceID()));
 				return false;
 			}
 			return loadingPlan.isSucessfullyCompleted();
@@ -1091,7 +1091,7 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 			int missingResourceId = hasEnoughResources(getResourcesNeededForRemainingMission(false));
 			if (missingResourceId >= 0) {
 				// Create Mission Flag
-				var status = MissionStatus.createResourceStatus(missingResourceId);
+				var status = MissionStatus.createResourceStatus(0, missingResourceId);
 				abortMission(status, getStartingPerson());
 				addMissionLog(HistoricalEventType.MISSION_NOT_ENOUGH_RESOURCES.getName(), getStartingPerson().getName());
 			}

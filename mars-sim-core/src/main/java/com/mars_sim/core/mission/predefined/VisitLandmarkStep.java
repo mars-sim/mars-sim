@@ -21,15 +21,19 @@ import com.mars_sim.core.project.Stage;
  */
 class VisitLandmarkStep extends EVAMissionStep {
 
-    private static final int SITE_TIME = 100; // mSol
-    private static final int VIEWING_TIME = 30; // mSol
     private static final long serialVersionUID = 1L;
-    private LandmarkObjective objective;
+    private final LandmarkObjective objective;
 
-    public VisitLandmarkStep(MissionVehicleProject parent, Landmark landmark) {
-        super(parent, Stage.ACTIVE, "Explore " + landmark.getName(), SITE_TIME);
+    /**
+     * Constructor for the VisitLandmarkStep.
+     * @param parent The parent mission vehicle project
+     * @param landmark The landmark to visit
+     * @param visitMSols The time allocated for the visit in mSols
+     */
+    public VisitLandmarkStep(MissionVehicleProject parent, Landmark landmark, int visitMSols) {
+        super(parent, Stage.ACTIVE, "Explore " + landmark.getName(), visitMSols);
 
-        objective = new LandmarkObjective(landmark, getMaxSiteTime(), VIEWING_TIME);
+        objective = new LandmarkObjective(landmark, getMaxSiteTime(), (int)(visitMSols*0.3D));
     }
 
     @Override

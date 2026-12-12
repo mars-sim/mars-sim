@@ -14,6 +14,8 @@ import javax.swing.JComponent;
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.mission.MissionHelper;
+import com.mars_sim.core.person.ai.mission.meta.MiningMeta;
 import com.mars_sim.core.tool.Msg;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.utils.wizard.AbstractWizardItemModel;
@@ -92,7 +94,7 @@ class MineSitePanel extends WizardItemStep<MissionDataBean, MineralSite> {
 				new ColumnSpec("Certainity", Double.class, ColumnSpec.STYLE_PERCENTAGE),
 				new ColumnSpec(Msg.getString("entity.coordinates"), String.class),
 				new ColumnSpec("Distance", Double.class, ColumnSpec.STYLE_DIGIT1));
-		private Coordinates startPoint;
+		private final Coordinates startPoint;
 				
 		/**
 		 * Constructor
@@ -102,7 +104,7 @@ class MineSitePanel extends WizardItemStep<MissionDataBean, MineralSite> {
 		
 			var owner = state.getStartingSettlement().getReportingAuthority();
 			startPoint = state.getStartingSettlement().getLocation();
-			var range = state.getVehicle().getEstimatedRange();
+			var range = MissionHelper.getCrewRange(state.getRoster(), 1, MiningMeta.SITE_TIME);
 
 			var surfaceFeatures = Simulation.instance().getSurfaceFeatures();
 			var withinRange = surfaceFeatures.getAllPossibleRegionOfInterestLocations().stream()

@@ -33,11 +33,12 @@ class ConfirmationPanel extends WizardStep<MissionDataBean>  {
         add(attrs, BorderLayout.NORTH);
 
         // Common
+        var roster = state.getRoster();
         attrs.addTextField(Msg.getString("mission.type"), state.getMissionType().getName(), null);
         attrs.addLabelledItem(Msg.getString("settlement.singular"), new EntityLabel(state.getStartingSettlement(), context), null);
-        attrs.addLabelledItem(Msg.getString("mission.leader"), new EntityLabel(state.getLeader(), context), null);
+        attrs.addLabelledItem(Msg.getString("mission.leader"), new EntityLabel(roster.leader(), context), null);
 
-        var names = state.getWorkerMembers().stream()
+        var names = roster.members().stream()
                 .map(w -> w.getName())
                 .collect(Collectors.joining(", "));
         attrs.addTextField(Msg.getString("mission.members"), names, null);

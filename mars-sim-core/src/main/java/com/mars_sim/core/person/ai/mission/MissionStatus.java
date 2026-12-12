@@ -10,6 +10,7 @@ package com.mars_sim.core.person.ai.mission;
 import com.mars_sim.core.events.HistoricalEventType;
 import com.mars_sim.core.goods.GoodsUtil;
 import com.mars_sim.core.tool.Msg;
+import com.mars_sim.core.vehicle.task.LoadingController.LoadFailure;
 
 import java.io.Serializable;
 
@@ -22,10 +23,19 @@ public class MissionStatus implements Serializable {
 
 	/**
 	 * Factory helper method to create a status based on a resource.
+	 * @param reason the reason for the missing resource; 0 is the default
+	 * @param missingResourceId the ID of the missing resource.
+	 * @return a new MissionStatus indicating the missing resource and reason.
 	 */
-	public static MissionStatus createResourceStatus(int missingResourceId) {
+	public static MissionStatus createResourceStatus(int reason, int missingResourceId) {
+		var reasonKey = switch(reason) {
+			case 0 -> "mission.status.noResources";
+			case LoadFailure.SETTLEMENT_SHORTAGE -> "mission.status.settlementShortage";
+			case LoadFailure.VEHICLE_CAPACITY -> "mission.status.vehicleCapacity";
+			default -> "Reason code: " + reason;
+		};
 		String resourceName = GoodsUtil.getGood(missingResourceId).getName();
-		return new MissionStatus("mission.status.noResources", HistoricalEventType.MISSION_NOT_ENOUGH_RESOURCES, resourceName);
+		return new MissionStatus(reasonKey, HistoricalEventType.MISSION_NOT_ENOUGH_RESOURCES, resourceName);
 	}
 
 	/**

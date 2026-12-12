@@ -47,6 +47,16 @@ public class LoadingController implements Serializable {
 	public static final String LOAD_EVENT = "Load Controller";
 
 	/**
+	 * Reason for a load failure
+	 */
+	public static final record LoadFailure(int resourceID, int failureCode) implements Serializable {
+		private static final long serialVersionUID = 1L;
+		
+		public static final int SETTLEMENT_SHORTAGE = -1;
+		public static final int VEHICLE_CAPACITY = -2;
+	}
+
+	/**
 	 * This represents a single item that has to be loaded onto the vehicle.
 	 */
 	public static final class LoadItem implements Serializable {
@@ -145,7 +155,7 @@ public class LoadingController implements Serializable {
 
 	private final int totalItems;
 
-	private int failedResourceId = -1;
+	private LoadFailure failure = null;
 
 
 	/**
@@ -257,10 +267,10 @@ public class LoadingController implements Serializable {
 			vehicleInSettlement = true;
 			settlement.removeParkedNGaragedVehicle(vehicle);
 		}
-
+		
 		// Work through the loading process
 		LoadItem lastQuantity = null;
-		while(!toLoad.isEmpty() && (failedResourceId < 0)) {
+		while(!toLoad.isEmpty() && (failure == null)) {
 			var nextQuantity = toLoad.get(0);
 
 			// Check it's Ok to carry on. Must have an amount to load and
@@ -297,7 +307,8 @@ public class LoadingController implements Serializable {
 	 * Stop the loading process for the vehicle.
 	 */
 	private void stopLoading() {
-		if (failedResourceId < 0) {
+		if (failure == null) {
+			// This is wrong and should be triggered from the vehicle
 			vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
 		}
 		vehicle.setLoading(null);
@@ -328,24 +339,29 @@ public class LoadingController implements Serializable {
 	/**
 	 * Record a load operation being performed for a specific quantity.
 	 * @param amountLoaded the amount (kg) attempted to load.
-	 * @param loadFailed whether the load operation failed.
+	 * @param failureCode reason the load operation failed.
 	 * @param quantity the load item being processed.
 	 */
-	private void recordLoad(double amountLoaded, boolean loadFailed, LoadItem quantity) {
+	private void recordLoad(double amountLoaded, int failureCode, LoadItem quantity) {
 		boolean loadComplete = false;
 		if (quantity.addLoaded(amountLoaded)) {
 			loadComplete = true;
 			logger.fine(vehicle, "Completed full loading " + ResourceType.getName(quantity.getResourceID()));
 		}
-		else if (loadFailed) {
+		else if (failureCode != 0) {
+			var failText = switch(failureCode) {
+				case LoadFailure.SETTLEMENT_SHORTAGE -> "Settlement shortage";
+				case LoadFailure.VEHICLE_CAPACITY -> "Vehicle capacity reached";
+				default -> "Unknown failure";
+			};
 			var resourceName = ResourceType.getName(quantity.getResourceID());
 			if (quantity.isMandatory()) {
-				logger.severe(vehicle, "Failed to fully load mandatory " + resourceName);
-				failedResourceId = quantity.getResourceID();
+				failure = new LoadFailure(quantity.getResourceID(), failureCode);
+				logger.severe(vehicle, "Failed to fully load mandatory " + resourceName + " due to " + failText);
 				stopLoading();
 			}
 			else {
-				logger.warning(vehicle, "Failed to fully load optional " + resourceName);
+				logger.warning(vehicle, "Failed to fully load optional " + resourceName + " due to " + failText);
 				loadComplete = true;
 			}
 			quantity.setFailed(true);
@@ -373,7 +389,7 @@ public class LoadingController implements Serializable {
 		int id = quantity.getResourceID();
 
 		// Determine amount to load.
-		boolean loadFailed = false;
+		var loadFailed = 0;
 		double amountNeeded = quantity.getRemaining();
 		double amountToLoad = Math.min(amountNeeded, amountLoading);
 
@@ -383,14 +399,14 @@ public class LoadingController implements Serializable {
 
 			// Does the settlement have enough stored resource ?
 			if (settlementStored < amountToLoad) {
-				loadFailed = true;
+				loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
 				amountToLoad = settlementStored;
 			}
 
 			// Check remaining capacity in vehicle inventory.
 			double remainingCapacity = vehicleStores.getRemainingSpecificCapacity(id);
 			if (remainingCapacity < amountToLoad) {
-				loadFailed = true;
+				loadFailed = LoadFailure.VEHICLE_CAPACITY;
 				amountToLoad = remainingCapacity;
 			}
 
@@ -423,7 +439,7 @@ public class LoadingController implements Serializable {
 
 		int id = quantity.getResourceID();
 		Part p = ItemResourceUtil.findItemResource(id);
-		boolean loadFailed = false;
+		int loadFailed = 0;
 		
 		// Determine number to load. Could load at least one
 		// Part if needed
@@ -437,7 +453,7 @@ public class LoadingController implements Serializable {
 			// Settlement has enough stored resource?
 			if (settlementStored < amountToLoad) {
 				amountToLoad = settlementStored;
-				loadFailed = true;
+				loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
 			}
 
 			// Check remaining capacity in vehicle inventory.
@@ -448,7 +464,7 @@ public class LoadingController implements Serializable {
 			double loadingMass = amountToLoad * p.getMassPerItem();
 			if (remainingMassCapacity < loadingMass) {
 				amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
-				loadFailed = true;
+				loadFailed = LoadFailure.VEHICLE_CAPACITY;
 			}
 
 			// Take resource from the settlement
@@ -473,6 +489,7 @@ public class LoadingController implements Serializable {
 	 */
 	private double loadEquipment(double amountLoading, LoadItem quantity) {
 
+		var loadFailed = 0;
 		int eqmLoaded = 0;
 		int eqmNeeded = (int)quantity.getRemaining();
 		if (eqmNeeded > 0) {
@@ -490,6 +507,7 @@ public class LoadingController implements Serializable {
 
 				if (!done) {
 					logger.warning(vehicle, "Cannot store Equipment " + eq.getName());
+					loadFailed = LoadFailure.VEHICLE_CAPACITY;
 					break;
 				}
 				else {
@@ -506,9 +524,8 @@ public class LoadingController implements Serializable {
 
 		// If worker had capacity left then mark load as failed otherwise they would have exhausted
 		// their capacity
-		var loadFailed = false;
-		if ((eqmLoaded != eqmNeeded) && amountLoading > 0D) {
-			loadFailed = true;
+		if ((loadFailed == 0) && (eqmLoaded != eqmNeeded) && amountLoading > 0D) {
+			loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
 		}
 		recordLoad(eqmLoaded, loadFailed, quantity);
 
@@ -525,7 +542,7 @@ public class LoadingController implements Serializable {
 	 */
 	public void backgroundLoad(double amountLoading) {
 
-		if (failedResourceId >= 0) {
+		if (failure != null) {
 			return;
 		}
 
@@ -545,7 +562,7 @@ public class LoadingController implements Serializable {
 	 */
 	public boolean isSucessfullyCompleted() {
 		// Manifest is empty so complete
-		return failedResourceId < 0 && (toLoad.isEmpty() || vehicleFull);
+		return failure == null && (toLoad.isEmpty() || vehicleFull);
 	}
 
 	/**
@@ -563,12 +580,10 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Get the resource id of the first failed mandatory resource
-	 * 
-	 * @return Return -1 if no failure has occurred
+	 * Get the first failed mandatory resource.
 	 */
-	public int getFailedResource() {
-		return failedResourceId;
+	public LoadFailure getFailure() {
+		return failure;
 	}
 
 	/**

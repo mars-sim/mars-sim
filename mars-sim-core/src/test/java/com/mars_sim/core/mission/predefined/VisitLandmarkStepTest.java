@@ -29,7 +29,7 @@ class VisitLandmarkStepTest extends MarsSimUnitTest{
         var roster = MissionTestHelper.buildEVACrew(getContext(), s, 1, true, null, 0, CARGO_ROVER);
         
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, roster);
-        var st = new VisitLandmarkStep(project, landmark);
+        var st = new VisitLandmarkStep(project, landmark, LandmarkMetaMission.SITE_TIME);
         project.addStep(st);
 
         var w = roster.members().get(0);

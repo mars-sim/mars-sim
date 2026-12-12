@@ -82,11 +82,12 @@ public class MissionLoadVehicleStep extends MissionStep {
     protected boolean execute(Worker worker) {
         // Loading still active
         boolean workOn = false;
-        int missingRes = loadingPlan.getFailedResource();
-        if (missingRes >= 0) {
+        var missingRes = loadingPlan.getFailure();
+        if (missingRes != null) {
             Vehicle vehicle = loadingPlan.getVehicle();
             vehicle.removeSecondaryStatus(StatusType.LOADING);
-            getMission().abortMission(MissionStatus.createResourceStatus(missingRes), getLeader());
+            getMission().abortMission(MissionStatus.createResourceStatus(missingRes.failureCode(),
+                                                    missingRes.resourceID()), getLeader());
         }
         else if (!loadingPlan.isSucessfullyCompleted()) {
 			// Load vehicle if not fully loaded.
