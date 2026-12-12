@@ -6,16 +6,13 @@
  */
 package com.mars_sim.ui.swing.entitywindow.building;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableModel;
 
 import com.mars_sim.core.building.Building;
 import com.mars_sim.core.building.function.cooking.Cooking;
@@ -29,20 +26,20 @@ import com.mars_sim.ui.swing.TemporalComponent;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.components.JIntegerLabel;
-import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
+import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 
 /**
  * This class is a building function panel representing
  * the cooking and food prepation info of a settlement building.
  */
 @SuppressWarnings("serial")
-public class BuildingPanelCooking extends EntityTabPanel<Building>
+public class BuildingPanelCooking extends EntityTableTabPanel<Building>
 	implements TemporalComponent {
 
 	private static final String COOKING_ICON = "cooking";
 	
 	// Domain members
-	private Cooking kitchen;
+	private final Cooking kitchen;
 	private JIntegerLabel numCooksLabel;
 	private JIntegerLabel numMealsTodayLabel;
 	private JLabel mealGradeLabel;
@@ -70,10 +67,9 @@ public class BuildingPanelCooking extends EntityTabPanel<Building>
 	}
 	
 	@Override
-	protected void buildUI(JPanel center) {
+	protected JPanel createInfoPanel() {
 		// Prepare label panel
 		AttributePanel labelPanel = new AttributePanel();
-		center.add(labelPanel, BorderLayout.NORTH);
 
 		// Prepare cook number label
 		numCooksLabel = new JIntegerLabel(kitchen.getNumCooks());
@@ -90,27 +86,7 @@ public class BuildingPanelCooking extends EntityTabPanel<Building>
 		String grade = DishRecipe.qualityToString(kitchen.getBestMealQuality());
 		mealGradeLabel = labelPanel.addTextField(Msg.getString("BuildingPanelCooking.bestQualityOfMeals"),
 									grade, null); //-NLS-1$
-
-		
-		// Create scroll panel for the outer table panel.
-		JScrollPane scrollPane = new JScrollPane();
-		// increase vertical mousewheel scrolling speed for this one
-		scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-		center.add(scrollPane, BorderLayout.CENTER);
-
-		// Prepare cooking table model.
-		dishTableModel = new DishTableModel(kitchen);
-
-		// Prepare cooking table.
-		var table = new JTable(dishTableModel);
-
-		scrollPane.setViewportView(table);
-
-		// Add the two methods below to make all heatTable columns
-		// resizable automatically when its Panel resizes
-		table.setPreferredScrollableViewportSize(new Dimension(225, -1));
-		table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-		table.setAutoCreateRowSorter(true);							
+		return labelPanel;
 	}
 
 	/**
@@ -136,12 +112,21 @@ public class BuildingPanelCooking extends EntityTabPanel<Building>
 		dishTableModel.update();
 	}
 
+	
+	@Override
+	protected TableModel createModel() {
+		if (dishTableModel == null) {
+			dishTableModel = new DishTableModel(kitchen);
+		}
+		return dishTableModel;
+	}
+
 	/**
 	 * Internal class used as model for the cooking table.
 	 */
 	private static class DishTableModel extends AbstractTableModel {
 
-		private Cooking kitchen;
+		private final Cooking kitchen;
 
 		private List<PreparedDish> dishes;
 		

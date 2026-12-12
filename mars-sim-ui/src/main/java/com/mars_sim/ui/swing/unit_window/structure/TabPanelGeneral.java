@@ -7,8 +7,6 @@
 package com.mars_sim.ui.swing.unit_window.structure;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,6 +16,7 @@ import java.util.Optional;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
 import com.mars_sim.core.building.Building;
 import com.mars_sim.core.structure.Settlement;
@@ -44,7 +43,7 @@ class TabPanelGeneral extends EntityTabPanel<Settlement> implements TemporalComp
 	private JLabel populationCapacityLabel;
 	private JLabel totalBuildingValuelabel;
 
-	private Map<String, JLabel> labels = new HashMap<>();
+	private final Map<String, JLabel> labels = new HashMap<>();
 
 	private AttributePanel valuePanel;
 	
@@ -53,7 +52,7 @@ class TabPanelGeneral extends EntityTabPanel<Settlement> implements TemporalComp
 			GENERAL_TITLE,
 			ImageLoader.getIconByName(GENERAL_ICON),
 			GENERAL_TOOLTIP,
-			context, settlement);
+			context, settlement, false);
     }
 
     @Override
@@ -88,10 +87,8 @@ class TabPanelGeneral extends EntityTabPanel<Settlement> implements TemporalComp
 		// Prepare attribute panel for building values
 		valuePanel = new AttributePanel();
 		valuePanel.updateUI();
-		JPanel listPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-		listPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		listPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
-		listPanel.add(valuePanel, BorderLayout.CENTER);
+
+		var listPanel = new JScrollPane(valuePanel);
 		contentPanel.add(listPanel, BorderLayout.CENTER);
 		
 		listPanel.setBorder(SwingHelper.createLabelBorder(Msg.getString("settlement.listOfBuildingValues")));
@@ -99,13 +96,7 @@ class TabPanelGeneral extends EntityTabPanel<Settlement> implements TemporalComp
 		Map<Building, Double> buildingTypeMap = settlement.getBuildingManager().getAllBuildingTypeValues();
 		
 		List<Building> buildingList = new ArrayList<>(buildingTypeMap.keySet());
-		
-		Collections.sort(buildingList);
-		
-//		List<String> buildingList = buildings.stream()
-//			    .map(obj -> obj.getName()) 	// Extract the name string
-//			    .sorted()                  	// Sort strings alphabetically (natural order)
-//			    .toList(); 					// Collect into a new List
+		buildingList.sort(null);
 
 		int rows =  buildingList.size();
 		for (int i = 0; i < rows; i++) {

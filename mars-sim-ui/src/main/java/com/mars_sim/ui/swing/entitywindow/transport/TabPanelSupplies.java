@@ -29,20 +29,18 @@ class TabPanelSupplies extends EntityTabPanel<Transportable> {
 
 	private static final String SUPPLIES_TITLE = Msg.getString("transportable.supplies");
 
-	private SettlementSuppliesPanel suppliesPanel;
-
 	public TabPanelSupplies(Transportable entity, UIContext context) {
 		super(
 			SUPPLIES_TITLE,
 			ImageLoader.getIconByName("inventory"),
 			null,
-			context, entity
+			context, entity, false
 		);
 	}
 
 	@Override
 	protected void buildUI(JPanel centerContentPanel) {
-		suppliesPanel = new SettlementSuppliesPanel();
+		var suppliesPanel = new SettlementSuppliesPanel();
 
 		var entity = getEntity();
         int persons = 0;

@@ -2,11 +2,11 @@ package com.mars_sim.ui.swing.entitywindow.science;
 
 import java.awt.BorderLayout;
 
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
 
 import com.mars_sim.core.EntityEvent;
 import com.mars_sim.core.EntityListener;
@@ -33,23 +33,19 @@ class TabPanelGeneral extends EntityTabPanel<ScientificStudy> implements EntityL
 			GENERAL_TITLE,
 			ImageLoader.getIconByName(GENERAL_ICON),		
 			GENERAL_TOOLTIP,
-			context, study
+			context, study, false
 		);
     }
 
     @Override
-	protected void buildUI(JPanel pane) {
+	protected void buildUI(JPanel content) {
 
         var study = getEntity();
-
-		var content = new JPanel();
-		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-		pane.add(content, BorderLayout.CENTER);
 
 		// Prepare spring layout info panel.
 		AttributePanel infoPane = new AttributePanel();
 		
-		content.add(infoPane);
+		content.add(infoPane, BorderLayout.NORTH);
 		infoPane.addTextField(Msg.getString("entity.name"), study.getName(), null);
 		infoPane.addTextField(Msg.getString("scientificstudy.science"), study.getScience().getName(), null);
 		infoPane.addTextField(Msg.getString("scientificstudy.level"), Integer.toString(study.getDifficultyLevel()), null);
@@ -65,10 +61,10 @@ class TabPanelGeneral extends EntityTabPanel<ScientificStudy> implements EntityL
 		// Topics block
 		var topicsPanel = new JPanel(new BorderLayout());
 		topicsPanel.setBorder(SwingHelper.createLabelBorder(Msg.getString("scientificstudy.topics")));
-		content.add(topicsPanel);
+		content.add(topicsPanel, BorderLayout.CENTER);
 		topics = new DefaultListModel<>();
 		var topicsList = new JList<>(topics);
-		topicsPanel.add(topicsList, BorderLayout.CENTER);
+		topicsPanel.add(new JScrollPane(topicsList), BorderLayout.CENTER);
 
 		updateProgress();
 		updateTopics();

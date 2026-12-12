@@ -6,10 +6,8 @@
  */
 package com.mars_sim.ui.swing.entitywindow.building;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-
 import javax.swing.JPanel;
+import javax.swing.table.TableModel;
 
 import com.mars_sim.core.building.Building;
 import com.mars_sim.core.building.function.LifeSupport;
@@ -20,8 +18,7 @@ import com.mars_sim.ui.swing.TemporalComponent;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.components.JIntegerLabel;
-import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
-import com.mars_sim.ui.swing.utils.SwingHelper;
+import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.model.BasePersonModel;
 
 /**
@@ -29,12 +26,12 @@ import com.mars_sim.ui.swing.utils.model.BasePersonModel;
  * the inhabitants of a building.
  */
 @SuppressWarnings("serial")
-public class BuildingPanelInhabitable extends EntityTabPanel<Building> implements TemporalComponent {
+public class BuildingPanelInhabitable extends EntityTableTabPanel<Building> implements TemporalComponent {
 
 	private static final String PEOPLE_ICON = "people";
 	
 	/** The inhabitable building. */
-	private LifeSupport inhabitable;
+	private final LifeSupport inhabitable;
 	private JIntegerLabel numberLabel;
 	private InhabitantModel inhabitants;
 
@@ -61,10 +58,9 @@ public class BuildingPanelInhabitable extends EntityTabPanel<Building> implement
 	 * Builds the UI.
 	 */
 	@Override
-	protected void buildUI(JPanel center) {
+	protected JPanel createInfoPanel() {
 		// Create label panel
 		AttributePanel labelPanel = new AttributePanel();
-		center.add(labelPanel, BorderLayout.NORTH);
 
 		// Create number label
 		numberLabel = new JIntegerLabel(inhabitable.getOccupantNumber());
@@ -74,12 +70,7 @@ public class BuildingPanelInhabitable extends EntityTabPanel<Building> implement
 		// Create capacity label
 		labelPanel.addTextField(Msg.getString("BuildingPanelInhabitable.capacity"),
 					 Integer.toString(inhabitable.getOccupantCapacity()), null);
-
-		// Create inhabitant list panel
-		inhabitants = new InhabitantModel();
-		center.add(SwingHelper.createScrolledTable(inhabitants, getContext(), "Inhabitants",
-				new Dimension(200, 250)),
-					BorderLayout.CENTER);
+		return labelPanel;
 	}
 
 	@Override
@@ -88,15 +79,12 @@ public class BuildingPanelInhabitable extends EntityTabPanel<Building> implement
 		numberLabel.setValue(inhabitants.update());
 	}
 
-	/**
-	 * Clean up listeners when destroyed.
-	 */
 	@Override
-	public void destroy() {
-		if (inhabitants != null) {
-			inhabitants.release();
+	protected TableModel createModel() {
+		if (inhabitants == null) {
+			inhabitants = new InhabitantModel();
 		}
-		super.destroy();
+		return inhabitants;
 	}
 
 	/**

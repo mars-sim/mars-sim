@@ -16,6 +16,7 @@ import javax.swing.ButtonGroup;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
+import javax.swing.table.TableModel;
 
 import com.mars_sim.core.air.AirComposition;
 import com.mars_sim.core.building.Building;
@@ -32,14 +33,14 @@ import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.components.JDoubleLabel;
-import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
+import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.SwingHelper;
 import com.mars_sim.ui.swing.utils.model.BaseBuildingModel;
 
 /**
  * This is a tab panel for displaying the composition of air of each inhabitable building in a settlement.
  */
-class TabPanelAirComposition extends EntityTabPanel<Settlement> implements TemporalComponent {
+class TabPanelAirComposition extends EntityTableTabPanel<Settlement> implements TemporalComponent {
 
 	private static final String O2_NAME = Msg.getString("TabPanelAirComposition.o2"); //$NON-NLS-1$
 	private static final String H2O_NAME = Msg.getString("TabPanelAirComposition.h2o"); //$NON-NLS-1$
@@ -95,7 +96,15 @@ class TabPanelAirComposition extends EntityTabPanel<Settlement> implements Tempo
 	}
 
 	@Override
-	protected void buildUI(JPanel content) {
+	protected TableModel createModel() {
+		if (airTableModel == null) {
+			airTableModel = new AirTableModel(getEntity());
+		}
+		return airTableModel;
+	}
+
+	@Override
+	protected JPanel createInfoPanel() {
 		
 		var settlement = getEntity();
 		manager = settlement.getBuildingManager();
@@ -105,7 +114,6 @@ class TabPanelAirComposition extends EntityTabPanel<Settlement> implements Tempo
 
 		JPanel topContentPanel = new JPanel();
 		topContentPanel.setLayout(new BoxLayout(topContentPanel, BoxLayout.Y_AXIS));
-		content.add(topContentPanel, BorderLayout.NORTH);
 		
 		// Prepare the top panel using spring layout.
 		AttributePanel topPanel = new AttributePanel();
@@ -135,14 +143,11 @@ class TabPanelAirComposition extends EntityTabPanel<Settlement> implements Tempo
 
 		// Create override check box panel.
 		topContentPanel.add(createSelectionPanel(), BorderLayout.SOUTH);
- 
-		// Create scroll panel for the outer table panel.
-		airTableModel = new AirTableModel(settlement);
-		var table = SwingHelper.createScrolledTable(airTableModel, getContext(), null, null);
-		content.add(table ,BorderLayout.CENTER);
 
 		//Force an update to load
 		clockUpdate(null);
+
+		return topContentPanel;
 	}
 
 	private JPanel createSelectionPanel() {
@@ -248,8 +253,6 @@ class TabPanelAirComposition extends EntityTabPanel<Settlement> implements Tempo
 			}
 
 		}
-
-		airTableModel.update();
 	}
 
 	/**
