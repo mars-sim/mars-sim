@@ -1501,49 +1501,4 @@ public abstract class RoverMission extends AbstractVehicleMission {
 		}
 		return (availableVehicleNum >= 2);
 	}
-
-	/**
-	 * Gets the time limit of the trip based on life support capacity.
-	 *
-	 * @param useBuffer use time buffer in estimation if true.
-	 * @return time (millisols) limit.
-	 * @throws MissionException if error determining time limit.
-	 */
-	public static double getTotalTripTimeLimit(Rover rover, int memberNum, boolean useBuffer) {
-
-		double timeLimit = Double.MAX_VALUE;
-		var roverRH = rover.getEquipmentInventory();
-
-		// Check food capacity as time limit.
-		double foodConsumptionRate = personConfig.getFoodConsumptionRate();
-		double foodCapacity = roverRH.getSpecificCapacity(ResourceUtil.FOOD_ID);
-		double foodTimeLimit = foodCapacity / (foodConsumptionRate * memberNum);
-		if (foodTimeLimit < timeLimit) {
-			timeLimit = foodTimeLimit;
-		}
-
-		// Check water capacity as time limit.
-		double waterConsumptionRate = personConfig.getWaterConsumptionRate();
-		double waterCapacity = roverRH.getSpecificCapacity(ResourceUtil.WATER_ID);
-		double waterTimeLimit = waterCapacity / (waterConsumptionRate * memberNum);
-		if (waterTimeLimit < timeLimit) {
-			timeLimit = waterTimeLimit;
-		}
-
-		// Check oxygen capacity as time limit.
-		double oxygenConsumptionRate = personConfig.getNominalO2ConsumptionRate();
-		double oxygenCapacity = roverRH.getSpecificCapacity(ResourceUtil.OXYGEN_ID);
-		double oxygenTimeLimit = oxygenCapacity / (oxygenConsumptionRate * memberNum);
-		if (oxygenTimeLimit < timeLimit) {
-			timeLimit = oxygenTimeLimit;
-		}
-
-		// Convert timeLimit into millisols and use error margin.
-		timeLimit = (timeLimit * 1000D);
-		if (useBuffer) {
-			timeLimit /= Vehicle.getLifeSupportRangeErrorMargin();
-		}
-		
-		return timeLimit;
-	}
 }

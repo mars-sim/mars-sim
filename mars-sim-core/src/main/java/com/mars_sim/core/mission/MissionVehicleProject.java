@@ -26,6 +26,7 @@ import com.mars_sim.core.person.ai.mission.VehicleMission;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.project.ProjectStep;
 import com.mars_sim.core.time.MarsTime;
+import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
 
 /**
@@ -259,12 +260,20 @@ public class MissionVehicleProject extends MissionProject
      * @return Duration in mSols
      */
     public double getEstimateTravelTime(double distance) {
-        double result = 0D;
-        double averageSpeed = vehicle.getVehicleSpec().getBaseSpeed() * 0.8D;
+        double averageSpeed;
+
+        var v = getVehicle();
+        if (v instanceof Rover rover) {
+            averageSpeed = MissionHelper.getCrewAverageSpeed(rover, getMembers());
+        }
+        else {
+            averageSpeed = v.getVehicleSpec().getBaseSpeed();
+        }
+        
 		if (averageSpeed > 0) {
-			result = distance / averageSpeed * MarsTime.MILLISOLS_PER_HOUR;
+			return distance / (averageSpeed * 0.8) * MarsTime.MILLISOLS_PER_HOUR;
 		}
-        return result;
+        return 0D;
     }
 
 	@Override
