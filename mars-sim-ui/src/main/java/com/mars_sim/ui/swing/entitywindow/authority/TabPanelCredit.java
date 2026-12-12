@@ -5,9 +5,16 @@
  */
 package com.mars_sim.ui.swing.entitywindow.authority;
 
+import java.awt.FlowLayout;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.table.TableModel;
 
 import com.mars_sim.core.authority.Authority;
@@ -20,6 +27,7 @@ import com.mars_sim.ui.swing.components.AbstractEnhancedTableModel;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.entitywindow.EntityTableTabPanel;
 import com.mars_sim.ui.swing.utils.EntityModel;
+import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
 import com.mars_sim.ui.swing.utils.StatefulComponent;
 import com.mars_sim.ui.swing.utils.SwingHelper;
 
@@ -34,6 +42,41 @@ class TabPanelCredit extends EntityTableTabPanel<Authority> {
 			ImageLoader.getIconByName(CREDIT_ICON), null,
 			authority, context
 		);
+	}
+
+	/**
+	 * Build a panel provides control to add or reduce the credit for another authority
+	 */
+	@Override
+	protected JPanel createInfoPanel() {
+		var panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		panel.setBorder(SwingHelper.createLabelBorder("Change Credit"));
+		var thisAuthority = getEntity();
+
+		var factory = getContext().getSimulation().getConfig().getReportingAuthorityFactory();
+		var others = factory.getKnownItems().stream()
+				.filter(a -> !a.equals(thisAuthority))
+				.sorted(Comparator.comparing(Authority::getName))
+				.toArray(Authority[]::new);
+		var authorityCB = new JComboBox<Authority>(others);
+		authorityCB.setRenderer(new NamedListCellRenderer());
+		panel.add(authorityCB);
+
+		var amountSpinner = new JSpinner(new SpinnerNumberModel(0, -500, 500,10));
+		panel.add(amountSpinner);
+
+		var applyButton = new JButton("Apply");
+		applyButton.setToolTipText("Add the amount to, or subtract it from, the credit with the selected authority");
+		applyButton.addActionListener(e -> {
+			var selected = (Authority) authorityCB.getSelectedItem();
+			if (selected != null) {
+				var amount = ((Number) amountSpinner.getValue()).doubleValue();
+				var credit = thisAuthority.getCreditManager();
+				credit.setCredit(selected, credit.getCredit(selected) + amount);
+			}
+		});
+		panel.add(applyButton);
+		return panel;
 	}
 
 	@Override
