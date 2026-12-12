@@ -67,7 +67,7 @@ public class Mining extends EVAMission
 	static final double AVERAGE_RESERVE_GOOD_VALUE = 50_000;
 
 	/** Amount of time(millisols) to spend at the mining site. */
-	private static final double MINING_SITE_TIME = 4000D;
+	public static final double MINING_SITE_TIME = 4000D;
 
 	/** Minimum amount (kg) of an excavated mineral that can be collected. */
 	private static final double MINIMUM_COLLECT_AMOUNT = .01;

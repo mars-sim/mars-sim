@@ -12,6 +12,8 @@ import java.util.List;
 import com.mars_sim.core.SimulationConfig;
 import com.mars_sim.core.environment.Landmark;
 import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.mission.MissionHelper;
+import com.mars_sim.core.mission.predefined.LandmarkMetaMission;
 import com.mars_sim.core.tool.Msg;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.utils.wizard.AbstractWizardItemModel;
@@ -67,7 +69,7 @@ class LandmarkPanel extends WizardItemStep<MissionDataBean, Landmark> {
 				new ColumnSpec(Msg.getString("entity.description"), String.class),
 				new ColumnSpec(Msg.getString("entity.coordinates"), String.class),
 				new ColumnSpec("Distance", Double.class, ColumnSpec.STYLE_DIGIT1));
-		private Coordinates startPoint;
+		private final Coordinates startPoint;
 				
 		/**
 		 * Constructor
@@ -76,7 +78,7 @@ class LandmarkPanel extends WizardItemStep<MissionDataBean, Landmark> {
 			super(COLUMNS);
 		
 			startPoint = state.getStartingSettlement().getLocation();
-			var range = state.getVehicle().getEstimatedRange();
+			var range = MissionHelper.getCrewRange(state.getRoster(), 1, LandmarkMetaMission.SITE_TIME);
 			var rangeAsDegree = (range*1.1)/Coordinates.KM_PER_RADIAN_AT_EQUATOR;
 
 			var surfaceFeatures = SimulationConfig.instance().getLandmarkConfiguration();

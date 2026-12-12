@@ -45,6 +45,9 @@ public class MiningMeta extends AbstractMetaMission {
 	/** Starting sol for this mission to commence. */
 	private static final int MIN_STARTING_SOL = 4;
 	public static final int MINING_REQUIRED_PART_FACTOR = 5;
+
+	// Will become the definative source for site time in the meta mission once converted
+	public static final double SITE_TIME = Mining.MINING_SITE_TIME;
 	
 	/** The multiplier factor. */
 	private static final double FACTOR = 5.0;
