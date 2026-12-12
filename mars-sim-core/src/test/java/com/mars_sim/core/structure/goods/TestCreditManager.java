@@ -1,19 +1,19 @@
 package com.mars_sim.core.structure.goods;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collection;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.SimulationConfig;
-import com.mars_sim.core.goods.CreditManager;
-import com.mars_sim.core.structure.MockSettlement;
-import com.mars_sim.core.structure.Settlement;
+import com.mars_sim.core.authority.Authority;
+import com.mars_sim.core.goods.CreditEvent;
 
 class TestCreditManager {
 
@@ -23,33 +23,43 @@ class TestCreditManager {
         Simulation.createTestRun();
     }
 
-    @Test
-    void testSetCredit() {
-        Collection<Settlement> settlements = new ConcurrentLinkedQueue<Settlement>();
-        Settlement settlement1 = new MockSettlement();
-        settlements.add(settlement1);
-        Settlement settlement2 = new MockSettlement();
-        settlements.add(settlement2);
- 
-        // Need to manually initialize them
-        settlement1.setCreditManager(new CreditManager(settlement1, settlements));
-        settlement2.setCreditManager(new CreditManager(settlement2, settlements));
-        
-        // Sleeping the thread for a short time to allow the credit manager to finish loading.
-        try {
-            Thread.sleep(100L);
-        }
-        catch (InterruptedException _) {
-            fail();
-        }
-        
-        CreditManager.setCredit(settlement1, settlement2, 100D);
-        assertEquals(100D, CreditManager.getCredit(settlement1, settlement2));
+	@Test
+	void testSetCredit() {
+	    var authorities = SimulationConfig.instance().getReportingAuthorityFactory()
+	                    .getKnownItems().iterator();
+	    Authority authority1 = authorities.next();
+	    Authority authority2 = authorities.next();
 
-        CreditManager.setCredit(settlement1, settlement2, -100D);
-        assertEquals(-100D, CreditManager.getCredit(settlement1, settlement2));
+	    authority1.getCreditManager().setCredit(authority2, 100D);
+	    assertEquals(100D, authority1.getCreditManager().getCredit(authority2));
+	    assertEquals(100D, authority1.getCreditManager().getCreditMap().get(authority2));
 
-        CreditManager.setCredit(settlement2, settlement1, 100D);
-        assertEquals(-100D, CreditManager.getCredit(settlement1, settlement2));
+	    authority1.getCreditManager().setCredit(authority2, -100D);
+	    assertEquals(-100D, authority1.getCreditManager().getCredit(authority2));
+
+	    authority2.getCreditManager().setCredit(authority1, 100D);
+	    assertEquals(-100D, authority1.getCreditManager().getCredit(authority2));
+	}
+
+	@Test
+	void testCreditEventAndSameAuthority() {
+	    Authority owner = new Authority("OWNER", "Owner", false, false, 0.5, null, List.of());
+	    Authority equalOwner = new Authority("OWNER", "Owner", false, false, 0.5, null, List.of());
+	    Authority other = new Authority("OTHER", "Other", false, false, 0.5, null, List.of());
+	    var manager = owner.getCreditManager();
+	    List<CreditEvent> events = new ArrayList<>();
+	    manager.addListener(events::add);
+
+	    manager.setCredit(equalOwner, 10D);
+	    assertTrue(manager.getCreditMap().isEmpty());
+	    assertTrue(events.isEmpty());
+
+	    manager.setCredit(other, 25D);
+	    assertEquals(1, events.size());
+	    CreditEvent event = events.get(0);
+	    assertSame(owner, event.getAuthority1());
+	    assertSame(owner, event.getSource());
+	    assertSame(other, event.getAuthority2());
+	    assertEquals(25D, event.getCredit());
 	}
 }
