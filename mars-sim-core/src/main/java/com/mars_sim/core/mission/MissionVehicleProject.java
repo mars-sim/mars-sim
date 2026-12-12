@@ -260,20 +260,7 @@ public class MissionVehicleProject extends MissionProject
      * @return Duration in mSols
      */
     public double getEstimateTravelTime(double distance) {
-        double averageSpeed;
-
-        var v = getVehicle();
-        if (v instanceof Rover rover) {
-            averageSpeed = MissionHelper.getCrewAverageSpeed(rover, getMembers());
-        }
-        else {
-            averageSpeed = v.getVehicleSpec().getBaseSpeed();
-        }
-        
-		if (averageSpeed > 0) {
-			return distance / (averageSpeed * 0.8) * MarsTime.MILLISOLS_PER_HOUR;
-		}
-        return 0D;
+        return MissionHelper.getTimeToTravel(getVehicle(), getMembers(), distance);
     }
 
 	@Override

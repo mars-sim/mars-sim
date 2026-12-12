@@ -57,7 +57,7 @@ public class LandmarkMetaMission extends AbstractMetaMission {
 		Settlement base = crew.leader().getAssociatedSettlement();
         Coordinates startingPlace = base.getCoordinates();
 
-        var range = MissionHelper.getCrewRange(crew, 1, SITE_TIME);
+        var range = MissionHelper.getCrewRange(crew, 1, SITE_TIME)/2;
 
         LandmarkConfig config = getLandmarkConfig();
         var inScope = config.getLandmarks().getFeatures(startingPlace, 1);

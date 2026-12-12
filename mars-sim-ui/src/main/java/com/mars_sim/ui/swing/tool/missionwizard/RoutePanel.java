@@ -79,7 +79,7 @@ class RoutePanel extends WizardStep<MissionDataBean> {
 
         // Thes eneed deriving from mission parameters, e.g., site time and max leg count.
         this.maxLeg = 3;
-        int siteTime = 200;
+        int siteTime = 500;
 
         var mType = state.getMissionType();
         if (mType == MissionType.AREOLOGY || mType == MissionType.BIOLOGY

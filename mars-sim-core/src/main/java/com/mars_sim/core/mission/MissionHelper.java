@@ -25,7 +25,10 @@ import com.mars_sim.core.vehicle.task.OperateVehicle;
  * Static helper class to provide methods for mission-related calculations and operations.
  */
 public class MissionHelper {
-    private MissionHelper() {
+	// This the factor to adjust the crew's average speed for mission planning purposes.
+    private static final double SPEED_FACTOR = 0.8;
+
+	private MissionHelper() {
     /* This utility class should not be instantiated */
     }
 
@@ -37,22 +40,22 @@ public class MissionHelper {
 	 * @param crew Crew undertaking the mission.
 	 * @param numSites Number of visited sites.
 	 * @param timePerSite Time allocated per site.
-	 * @return Maximum range the crew can travel.
+	 * @return Maximum range the crew can travel in KM
 	 */
 	public static double getCrewRange(Roster crew, int numSites, double timePerSite) {
 		Rover rover = (Rover)crew.vehicle();	
 		double theorticalMaxRange = rover.getEstimatedRange();
 
 		// Get the maximum travel time this rover can support this crew
-		double maxRoverTime = getMaxTripTime(rover, crew.members().size() + 1, true);
+		double maxTripMSols = getMaxTripTime(rover, crew.members().size() + 1, true);
 
 		// What is the average speed of this crew and vehicle
-		double totalDriveSpeed = getCrewAverageSpeed(crew);
+		double aveKMPH = getCrewAverageSpeed(crew) * SPEED_FACTOR;
 
 		// Determining the actual traveling range.
-		double tripTimeTravellingLimit = maxRoverTime - (numSites * timePerSite);
-		double averageSpeedMillisol = totalDriveSpeed / MarsTime.MILLISOLS_PER_HOUR;
-		double possibleRange = tripTimeTravellingLimit * averageSpeedMillisol;
+		double maxDriveMSols = maxTripMSols - (numSites * timePerSite);
+		double aveKMPerMSol = aveKMPH / MarsTime.MILLISOLS_PER_HOUR;
+		double possibleRange = maxDriveMSols * aveKMPerMSol;
 		return Math.min(theorticalMaxRange, possibleRange);
 	}
 
@@ -71,9 +74,9 @@ public class MissionHelper {
 	 * Get the average speed of the crew based on the vehicle and its members.
 	 * @param rover The vehicle used by the crew.
 	 * @param members The members of the crew.
-	 * @return The average speed of the crew.
+	 * @return The average speed of the crew in km/h
 	 */
-	public static double getCrewAverageSpeed(Rover rover, Collection<? extends Worker> members) {
+	private static double getCrewAverageSpeed(Rover rover, Collection<? extends Worker> members) {
 		return members.stream()
 			.mapToDouble(member -> OperateVehicle.getAverageVehicleSpeed(rover, member))
 			.average().orElse(0D);
@@ -170,4 +173,27 @@ public class MissionHelper {
 
 		return orderedSites;
     }
+
+	/**
+	 * How log does it take this crew to travel a given distance
+	 * @param vehicle The vehicle being used for travel.
+	 * @param members The crew members traveling in the vehicle.
+	 * @param distance The distance to be traveled in Km
+	 * @return The estimated travel time in mSols.
+	 */
+	public static double getTimeToTravel(Vehicle vehicle, Collection<Worker> members, double distance) {
+		double aveKMPH;
+
+        if (vehicle instanceof Rover rover) {
+            aveKMPH = getCrewAverageSpeed(rover, members);
+        }
+        else {
+            aveKMPH = vehicle.getVehicleSpec().getBaseSpeed();
+        }
+        
+		if (aveKMPH > 0) {
+			return (distance / (aveKMPH * SPEED_FACTOR)) * MarsTime.MILLISOLS_PER_HOUR;
+		}
+        return 0D;
+	}
 }
