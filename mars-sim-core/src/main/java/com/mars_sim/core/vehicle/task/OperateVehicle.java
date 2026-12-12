@@ -346,7 +346,7 @@ public abstract class OperateVehicle extends Task {
 	private void turnOnBeacon(int resource) {
         	
     	if (!vehicle.isBeaconOn() && (vehicle.getMission() instanceof VehicleMission vm)) {
-			MissionStatus status = MissionStatus.createResourceStatus(resource);
+			MissionStatus status = MissionStatus.createResourceStatus(0, resource);
 			vm.getHelp(status);
     	}
 	}

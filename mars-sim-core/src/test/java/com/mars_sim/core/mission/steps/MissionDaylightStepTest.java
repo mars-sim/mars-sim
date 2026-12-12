@@ -27,7 +27,7 @@ class MissionDaylightStepTest extends MarsSimUnitTest {
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, r);
 
         project.addStep(new MissionDaylightStep(project));
-        project.addStep(new TestMissionStep(project, 10));
+        project.addStep(new MockMissionStep(project, 10));
 
         return project;
     }
@@ -95,7 +95,7 @@ class MissionDaylightStepTest extends MarsSimUnitTest {
         var r = MissionTestHelper.buildRoster(getContext(), s, 2, EXPLORER_ROVER, false);
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, r);
 
-        var testStep = new TestMissionStep(project, 10);
+        var testStep = new MockMissionStep(project, 10);
         List<MissionStep> steps = List.of(testStep);
 
         var param = new CreateParameters(false, true);
