@@ -27,7 +27,7 @@ import org.apache.batik.gvt.GraphicsNode;
 public final class SVGMapUtil {
 
     // Static members.
-	private static final String fileName = SVGLoader.SVG_DIR + "svg_image_mapping.properties";
+	private static final String PROPS_FILENAME = SVGLoader.SVG_DIR + "svg_image_mapping.properties";
 	private static final Logger logger = Logger.getLogger(SVGMapUtil.class.getName());
 	
 	private static final String ONE_WHITESPACE = " ";
@@ -48,7 +48,7 @@ public final class SVGMapUtil {
 
         svgMapProperties = new Properties();
 
-        URL resource = SVGLoader.class.getResource(fileName);
+        URL resource = SVGLoader.class.getResource(PROPS_FILENAME);
         try (InputStream inputStream = resource.openStream();) {
             svgMapProperties.load(inputStream);
         }
@@ -62,10 +62,11 @@ public final class SVGMapUtil {
      * 
      * @param prefix the property key prefix (ex: building)
      * @param name the name of the map item.
+     * @param fileSuffix the suffix to append to the SVG file name (ex: "_const.svg").
      * @param optional Finding an image is optional
      * @return the SVG graphics node.
      */
-    private static GraphicsNode getSVGGraphicsNode(String prefix, String name, boolean optional) {
+    private static GraphicsNode getSVGGraphicsNode(String prefix, String name, String fileSuffix, boolean optional) {
         GraphicsNode result = null;
 
         // Load svgMapProperties from file if necessary.
@@ -81,18 +82,19 @@ public final class SVGMapUtil {
         }
 
         // Append name.
-        if (name != null) {
-            String prepName = name.trim().toLowerCase().replace(ONE_WHITESPACE, ONE_UNDERSCORE);
-            propertyNameBuff.append(prepName);
-        }
+        String prepName = name.trim().toLowerCase().replace(ONE_WHITESPACE, ONE_UNDERSCORE);
+        propertyNameBuff.append(prepName);
 
         String propertyName = propertyNameBuff.toString();
 
         String svgFileName = svgMapProperties.getProperty(propertyName);
-        if (svgFileName != null) {
-            result = SVGLoader.getSVGImage(prefix, svgFileName);
+        if (svgFileName == null) {
+            // Nop override so deduce the SVG file name from the property name.
+            svgFileName = prepName + (fileSuffix != null ? fileSuffix : "") + ".svg";
         }
-        else if (!optional) {
+        
+        result = SVGLoader.getSVGImage(prefix, svgFileName);
+        if (result == null && !optional) {
             logger.warning("No SVGImage found for property " + propertyNameBuff.toString());
         }
 
@@ -107,7 +109,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getBuildingSVG(String buildingName) {
 
-        return getSVGGraphicsNode("building", buildingName, false);
+        return getSVGGraphicsNode("building", buildingName, null, false);
     }
 
     /**
@@ -118,7 +120,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getBuildingPatternSVG(String buildingName) {
 
-        return getSVGGraphicsNode("building.pattern", buildingName, true);
+        return getSVGGraphicsNode("building.pattern", buildingName, "_pattern", true);
     }
 
     /**
@@ -129,7 +131,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getConstructionSiteSVG(String constructionSiteStageName) {
 
-        return getSVGGraphicsNode("construction_stage", constructionSiteStageName, false);
+        return getSVGGraphicsNode("construction_stage", constructionSiteStageName, "_const", false);
     }
 
     /**
@@ -140,7 +142,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getConstructionSitePatternSVG(String constructionSiteStageName) {
 
-        return getSVGGraphicsNode("construction_stage.pattern", constructionSiteStageName, true);
+        return getSVGGraphicsNode("construction_stage.pattern", constructionSiteStageName, "_pattern", true);
     }
 
 
@@ -152,7 +154,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getUnitSVG(String type) {
 
-        return getSVGGraphicsNode("unit", type, true);
+        return getSVGGraphicsNode("unit", type, null, true);
     }
 
     
@@ -164,7 +166,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getVehicleSVG(String vehicleType) {
 
-        return getSVGGraphicsNode("vehicle", vehicleType, false);
+        return getSVGGraphicsNode("vehicle", vehicleType, null, false);
     }
 
     /**
@@ -175,7 +177,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getMaintenanceOverlaySVG(String vehicleType) {
 
-        return getSVGGraphicsNode("vehicle.maintenance", vehicleType, false);
+        return getSVGGraphicsNode("vehicle.maintenance", vehicleType, "_maint", false);
     }
 
     /**
@@ -186,7 +188,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getLoadingOverlaySVG(String vehicleType) {
 
-        return getSVGGraphicsNode("vehicle.loading", vehicleType, false);
+        return getSVGGraphicsNode("vehicle.loading", vehicleType, "_load", false);
     }
 
     /**
@@ -197,7 +199,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getAttachmentPartSVG(String partType) {
 
-        return getSVGGraphicsNode("vehicle.attachment_part", partType, false);
+        return getSVGGraphicsNode("vehicle.attachment_part", partType, null, false);
     }
 
     /**
@@ -208,7 +210,7 @@ public final class SVGMapUtil {
      */
     public static GraphicsNode getBuildingConnectorSVG(String connectorType) {
 
-        return getSVGGraphicsNode("building_connector", connectorType, false);
+        return getSVGGraphicsNode("building_connector", connectorType, null,  false);
     }
 
     /**
