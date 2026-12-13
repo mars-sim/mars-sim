@@ -1029,7 +1029,8 @@
 		<input resource="hydraulic fluid" rate="0.32" />			
 		<input resource="rock salt" rate="32.0" />
 		
-		<output resource="ice" rate="6400.0" core="true" waste="false" />		
+		<output resource="ice" rate="6400.0" core="true" waste="false" />	
+		<output resource="Carbon dioxide" rate="300.0" core="true" waste="false" />			
 	</process> <!-- "Excavate Ice" -->
 	
 	<process name="Melt Ice" kW-required="1.8" defaultOn="true" >

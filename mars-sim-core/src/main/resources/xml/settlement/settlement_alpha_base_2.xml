@@ -59,7 +59,7 @@
 
     <!-- row 3 -->  
 
-    <building id="B3" type="Brickcore3x3" xloc="-6.0"
+    <building id="B3" type="Core3x3" xloc="-6.0"
         yloc="38" facing="270.0">
         <connection-list>
             <connection id="LONG_H" hatch-facing="east" />
@@ -189,7 +189,7 @@
         </connection-list>
     </building> 
         
-    <building id="B0" type="Brickcore3x3" length="3.0" xloc="-6.0"
+    <building id="B0" type="Core3x3" length="3.0" xloc="-6.0"
         yloc="0.0" facing="270.0">
         <connection-list>
             <connection id="LH0" hatch-facing="west" />
@@ -208,7 +208,7 @@
         </connection-list>
     </building>
 
-    <building id="B1" type="Brickcore3x3" length="3.0" xloc="-6.0"
+    <building id="B1" type="Core3x3" length="3.0" xloc="-6.0"
         yloc="13.0" facing="270.0">
         <connection-list>
             <connection id="LH1" hatch-facing="west"  />
@@ -227,7 +227,7 @@
         </connection-list>
     </building>
 
-    <building id="B2" type="Brickcore3x3" length="3.0" xloc="-6.0"
+    <building id="B2" type="Core3x3" length="3.0" xloc="-6.0"
         yloc="26.0" facing="270.0">
         <connection-list>
             <connection id="LH2" hatch-facing="west"  />

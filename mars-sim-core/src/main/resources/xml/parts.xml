@@ -776,7 +776,7 @@
 	<description> 
 		15 kW, ~235 kWh. ~200 mi range. 
 		Can store 100 kg (or 120L) methanol.
-		empty tank mass: 15 kg.
+		empty tank mass: 25 kg.
 		need 5 kg aerogel or foam for insulation to prevent ice/freeze on exterior.
 		need a 5 kg fuel pre-heater to bring -40C to 200 C for RMFC. 
 		IRMFC Consumption: ~0.8–0.9 L/(kW·h) → ~12–13.5 L/hour (or ~10–11 kg/hour).
@@ -789,7 +789,7 @@
 	<part name="Fuel tank medium methanol" type="utility" mass="15.0" >
 	<description> 
 		Can store 60 kg (or 72L) methanol.
-		Empty tank mass: 10 kg.
+		Empty tank mass: 15 kg.
 		need 2.5 kg aerogel or foam for insulation to prevent ice/freeze on exterior.
 		need a 2.5 kg fuel pre-heater to bring -40C to 200 C for RMFC. 
 	</description>
@@ -801,7 +801,7 @@
 	<part name="Fuel tank small methanol" type="utility" mass="6.0" >
 	<description> 
 		Can store 20 kg (or 24 L) methanol.
-		Empty tank mass: 4 kg.	
+		Empty tank mass: 6 kg.	
 		need 1 kg aerogel or foam for insulation to prevent ice/freeze on exterior.
 		need a 1 kg fuel pre-heater to bring -40C to 200 C for RMFC. 
 	</description>

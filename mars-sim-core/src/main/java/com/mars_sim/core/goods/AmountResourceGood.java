@@ -84,8 +84,9 @@ class AmountResourceGood extends Good {
 	private static final double LIFE_SUPPORT_COST = 0.5;
 	
 	// Water related flattening factors
-	private static final double ICE_FLATTENING_FACTOR = 0.5;
+	private static final double ICE_FLATTENING_FACTOR = 0.7;
 	private static final double WATER_FLATTENING_FACTOR = 0.3;
+	private static final double BRINE_WATER_FLATTENING_FACTOR = 0.7;
 	
 	// Gases flattening factors
 	private static final double METHANOL_FLATTENING_FACTOR = 1.1;
@@ -157,9 +158,9 @@ class AmountResourceGood extends Good {
 	private static final double REGOLITH_VALUE_MODIFIER = 0.02;
 	
 	// Demand Modifiers
-    private static final double ICE_VALUE_MODIFIER = 1.0;
+    private static final double ICE_VALUE_MODIFIER = 0.9;
 	private static final double WATER_VALUE_MODIFIER = 0.5;
-	private static final double BRINE_WATER_VALUE_MODIFIER  = 1.5;
+	private static final double BRINE_WATER_VALUE_MODIFIER  = 0.9;
 	
 	private static final double SOIL_VALUE_MODIFIER = 0.05;
 	private static final double SAND_VALUE_MODIFIER = 2.5;
@@ -328,6 +329,7 @@ class AmountResourceGood extends Good {
 			mod = COMPOUND_FLATTENING_FACTOR;
 	
 			mod *= switch(id) {
+				case ResourceUtil.BRINE_WATER_ID -> BRINE_WATER_FLATTENING_FACTOR;
 				case ResourceUtil.ICE_ID -> ICE_FLATTENING_FACTOR;
 				case ResourceUtil.CO_ID -> CO_FLATTENING_FACTOR;
 				case ResourceUtil.CO2_ID -> CO2_FLATTENING_FACTOR;

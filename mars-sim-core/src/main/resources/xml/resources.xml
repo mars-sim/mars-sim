@@ -30,7 +30,7 @@
 	<resource name="Water" type="compound" phase="liquid" life-support="true" demand="0.95" >Potable water</resource>
 	<resource name="Oxygen" type="element" phase="gas" life-support="true" demand="0.75" />
 	<resource name="Carbon dioxide" type="compound" phase="gas" life-support="true"/>
-	<resource name="Ice" type="compound" phase="solid">Extracted from ice-rich underground permafrost</resource>
+	<resource name="Ice" type="compound" phase="solid" demand="1.0">Extracted from ice-rich underground permafrost</resource>
 
 	<resource name="Brine Water" type="compound" phase="liquid">
 		Brine water comes from melted mineral ice or from underground water reserve.</resource>

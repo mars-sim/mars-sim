@@ -32,7 +32,7 @@
         </connection-list>
     </building>
       
-    <building id="B001" type="Brickcore3x3" xloc="-61.5" yloc="0.0" facing="0.0">
+    <building id="B001" type="Core3x3" xloc="-61.5" yloc="0.0" facing="0.0">
         <connection-list>
             <connection id="W001" hatch-facing="west" />
 			<connection id="W302" hatch-facing="north" />
@@ -57,7 +57,7 @@
         </connection-list>
     </building>
 
-    <building id="B201" type="Brickcore3x3" xloc="0.0" yloc="-61.5" facing="0.0">
+    <building id="B201" type="Core3x3" xloc="0.0" yloc="-61.5" facing="0.0">
         <connection-list>
             <connection id="W201" hatch-facing="north" />
          	<connection id="W002" hatch-facing="east" />
@@ -72,7 +72,7 @@
         </connection-list>
     </building>
     
-   <building id="BSE" type="Brickcore3x3" xloc="-61.5" yloc="-61.5" facing="0.0">
+   <building id="BSE" type="Core3x3" xloc="-61.5" yloc="-61.5" facing="0.0">
         <connection-list>
             <connection id="W002" hatch-facing="west" />
 			<connection id="W202" hatch-facing="north" />
@@ -88,7 +88,7 @@
         </connection-list>
     </building>
       
-    <building id="B101" type="Brickcore3x3" xloc="61.5" yloc="0.0" facing="0.0">
+    <building id="B101" type="Core3x3" xloc="61.5" yloc="0.0" facing="0.0">
         <connection-list>
             <connection id="W101" hatch-facing="east" />
 
@@ -104,7 +104,7 @@
         </connection-list>
     </building>
     
-    <building id="B301" type="Brickcore3x3" xloc="0.0" yloc="61.5" facing="0.0">
+    <building id="B301" type="Core3x3" xloc="0.0" yloc="61.5" facing="0.0">
         <connection-list>
             <connection id="W301" hatch-facing="south" />
 			<connection id="W000" hatch-facing="east" />
@@ -118,7 +118,7 @@
         </connection-list>
     </building>
     
-   <building id="BNE" type="Brickcore3x3" xloc="-61.5" yloc="61.5" facing="0.0">
+   <building id="BNE" type="Core3x3" xloc="-61.5" yloc="61.5" facing="0.0">
         <connection-list>
             <connection id="W000" hatch-facing="west" />
 			<connection id="W302" hatch-facing="south" />

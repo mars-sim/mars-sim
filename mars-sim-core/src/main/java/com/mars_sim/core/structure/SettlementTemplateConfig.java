@@ -92,12 +92,14 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
 	private static final String B3 = "B3.";
 	private static final String BRICKCORE9 = "Brickcore3x9";
 	private static final String B9 = "B9.";
-	private static final String CORE_A = "Core A";
-	private static final String C1 = "C1.";
-	private static final String CORE_B = "Core B";
-	private static final String C2 = "C2.";
-	private static final String CORE_C = "Core C";
+	private static final String CORE3 = "Core3x3";
 	private static final String C3 = "C3.";
+	private static final String CORE_A = "Core A";
+	private static final String CA = "CA.";
+	private static final String CORE_B = "Core B";
+	private static final String CB = "CB.";
+	private static final String CORE_C = "Core C";
+	private static final String CC = "CC.";
     
     private final PartPackageConfig partPackageConfig;
     private final BuildingPackageConfig buildingPackageConfig;
@@ -214,12 +216,14 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
             	uniqueName = B3 + last;
             else if (buildingType.equals(BRICKCORE9))
             	uniqueName = B9 + last;
-            else if (buildingType.equals(CORE_A))
-            	uniqueName = C1 + last;
-            else if (buildingType.equals(CORE_B))
-            	uniqueName = C2 + last;
-            else if (buildingType.equals(CORE_C))
+            else if (buildingType.equals(CORE3))
             	uniqueName = C3 + last;
+            else if (buildingType.equals(CORE_A))
+            	uniqueName = CA + last;
+            else if (buildingType.equals(CORE_B))
+            	uniqueName = CB + last;
+            else if (buildingType.equals(CORE_C))
+            	uniqueName = CC + last;
             else
     			uniqueName = buildingType + " " + last;
   
