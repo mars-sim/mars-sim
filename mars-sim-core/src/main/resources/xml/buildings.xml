@@ -9,6 +9,7 @@
 	<!ATTLIST building shape CDATA #IMPLIED>
 	<!ATTLIST building north-south-alignment (width|length) #REQUIRED>
 	<!ATTLIST building construction CDATA #IMPLIED>
+	<!ATTLIST building naming-prefix CDATA #IMPLIED>
 	<!ATTLIST building base-level CDATA #REQUIRED>
 	<!ATTLIST building wear-lifetime CDATA #REQUIRED>
 	<!ATTLIST building maintenance-time CDATA #REQUIRED>
@@ -176,7 +177,6 @@ c. Structural
 2. Design of a Martian Habitat, a First Cut
 http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
  -->
-
 
 <!-- List of buildings that can be used in a settlement template (see settlements.xml) -->
 <building-list>
@@ -965,7 +965,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- end for Central Dome Type A -->
 
 	<building type="Core3x3" width="3.0" length="3.0" north-south-alignment="length" 
-			base-level="0"
+			base-level="0" naming-prefix="C3."
 			wear-lifetime="3340000" maintenance-time="18" room-temperature="20.5" base-mass="180">
 		<description> Core3x3 is a 3m by 3m utility hub that primarily connects
 		  other modules together
@@ -1011,7 +1011,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- end of Core3x3 -->
 	
 	<building type="Core A" width="6.0" length="6.0" north-south-alignment="length" base-level="0"
-			wear-lifetime="3340000" maintenance-time="72" room-temperature="20.5" base-mass="720">
+			wear-lifetime="3340000" maintenance-time="72" room-temperature="20.5" base-mass="720"
+			naming-prefix="CA.">
 		<description> Core A is a 3m by 6m utility hub that primarily connects
 		  other modules together
 		</description>
@@ -1067,7 +1068,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- end of Core A -->
 
 	<building type="Core B" width="3.0" length="6.0" north-south-alignment="length" base-level="0"
-			wear-lifetime="3340000" maintenance-time="36" room-temperature="20.5" base-mass="360">
+			wear-lifetime="3340000" maintenance-time="36" room-temperature="20.5" base-mass="360"
+			naming-prefix="CB.">
 		<description> Core B is a 3m by 6m utility hub that primarily connects
 		  other modules together
 		</description>
@@ -1118,7 +1120,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- end of Core B -->
 
 	<building type="Core C" width="3.0" length="7.0" north-south-alignment="length" base-level="0"
-			wear-lifetime="3340000" maintenance-time="42" room-temperature="20.5" base-mass="420">
+			wear-lifetime="3340000" maintenance-time="42" room-temperature="20.5" base-mass="420"
+			naming-prefix="CC.">
 		<description> Core C is a 3m by 7m utility hub that primarily connects
 		  other modules together
 		</description>
@@ -1171,7 +1174,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 
 	<building type="Brickcore3x9" width="3.0" length="9.0" north-south-alignment="length" 
 			construction="CONCRETE" base-level="0"
-			wear-lifetime="3340000" maintenance-time="54" room-temperature="20.5" base-mass="540">
+			wear-lifetime="3340000" maintenance-time="54" room-temperature="20.5" base-mass="540"
+			naming-prefix="B9.">
 		<description> Brickcore3x9 is a 3m by 9m utility tube that primarily connects
 		  other modules together
 		</description>
@@ -1226,7 +1230,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	
 	<building type="Brickcore3x3" width="3.0" length="3.0" north-south-alignment="length" 
 			construction="CONCRETE" base-level="0"
-			wear-lifetime="3340000" maintenance-time="18" room-temperature="20.5" base-mass="180">
+			wear-lifetime="3340000" maintenance-time="18" room-temperature="20.5" base-mass="180"
+			naming-prefix="B3.">
 		<description> Brickcore3x3 is a 3m by 3m access tube that primarily connects
 		  other modules together
 		</description>
@@ -4371,7 +4376,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- A hallway's length is variable and determined in templates or during construction. -->
 	<building type="Hallway" width="2.0" length="-1.0" north-south-alignment="length" base-level="0"
 			wear-lifetime="3340000" maintenance-time="10" room-temperature="18.0" base-mass="100"
-			category="CONNECTION">
+			category="CONNECTION" naming-prefix="H">
 		<description> The Hallway is a 2m wide pressurized access tube connecting inhabitable buildings.
 		</description>
 		<base-power power-priority="2" base-full-power="0.1" base-low-power="0.01" />
@@ -4404,7 +4409,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<!-- A Walkway's length is variable and determined in templates or during construction. -->
 	<building type="Walkway" width="3.0" length="-1.0" north-south-alignment="length" base-level="0"
 			wear-lifetime="3340000" maintenance-time="15" room-temperature="18.0" base-mass="150"
-			category="CONNECTION">
+			category="CONNECTION" naming-prefix="W">
 		<description> The Walkway is a 3m wide pressurized access tube connecting inhabitable buildings.
 		</description>
 		<base-power power-priority="2" base-full-power="0.1" base-low-power="0.01" />
@@ -4437,7 +4442,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<building type="Brickway" width="6.0" length="-1.0" north-south-alignment="length" 
 			construction="CONCRETE" base-level="0"
 			wear-lifetime="3340000" maintenance-time="25" room-temperature="18.0" base-mass="100"
-			category="CONNECTION">
+			category="CONNECTION" naming-prefix="B">
 		<description> The Brickway is a 6m wide pressurized corridor connecting inhabitable buildings.
 		</description>
 		<base-power power-priority="2" base-full-power="0.1" base-low-power="0.01" />
@@ -5220,7 +5225,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	<building type="Tunnel" width="3.0" length="-1.0" north-south-alignment="length" 
 			construction="CONCRETE" base-level="-1"
 			wear-lifetime="3340000" maintenance-time="20" room-temperature="18.0" base-mass="200"
-			category="CONNECTION">
+			category="CONNECTION" naming-prefix="T">
 		<description> The Tunnel is an underground pressurized access tube connecting
 			two inhabitable buildings.
 		</description>

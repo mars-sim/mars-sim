@@ -29,36 +29,37 @@ public class BuildingSpec {
 	private boolean isInhabitable = true;
 	private boolean isCircular = false;
 	
-	private int baseLevel;
-	private int maintenanceTime;
-	private int wearLifeTime;
+	private final int baseLevel;
+	private final int maintenanceTime;
+	private final int wearLifeTime;
 	
-	private int powerPriority;
-	private double baseFullPowerLoad;
-	private double baseLowPowerLoad;
-	private double presetTemperature;
+	private final int powerPriority;
+	private final double baseFullPowerLoad;
+	private final double baseLowPowerLoad;
+	private final double presetTemperature;
 
-	private double length;
-	private double width;
+	private final double length;
+	private final double width;
 	private double area;
 	private String shape;
 	
-	private String alignment;
-	private String buildingType;
-	private String description;
+	private final String alignment;
+	private final String buildingType;
+	private final String description;
 	
 	/** A set of system scopes affected by malfunction incidents. */
-	private Set<String> systemScopes = new HashSet<>();
+	private final Set<String> systemScopes = new HashSet<>();
 
 	/**
 	 * The type of material use for the construction of the wall of a building.
 	 * Solid by default 
 	 */
-	private ConstructionType constructionType;
+	private final ConstructionType constructionType;
 
-	private Map<FunctionType, FunctionSpec> supportedFunctions;
+	private final Map<FunctionType, FunctionSpec> supportedFunctions;
 
-	private BuildingCategory category;
+	private final BuildingCategory category;
+	private final String buildingPrefix;
 	
 	/**
 	 * The constructor for BuildingSpecs.
@@ -86,7 +87,7 @@ public class BuildingSpec {
 			Set<String> scopeNames, int baseLevel,
 			double presetTemperature, int maintenanceTime, int wearLifeTime, 
 			int powerPriority, double baseFullPower, double baseLowPower,
-			Map<FunctionType, FunctionSpec> supportedFunctions) {
+			Map<FunctionType, FunctionSpec> supportedFunctions, String buildingPrefix) {
 		
 		super();
 		
@@ -106,6 +107,7 @@ public class BuildingSpec {
 		this.baseFullPowerLoad = baseFullPower;
 		this.baseLowPowerLoad = baseLowPower;
 		this.supportedFunctions = supportedFunctions;
+		this.buildingPrefix = buildingPrefix;
 		
 		if (supportedFunctions.containsKey(FunctionType.LIFE_SUPPORT)) {
 			isInhabitable = false;
@@ -264,5 +266,13 @@ public class BuildingSpec {
 		}
 		
         return new BoundedObject(bound.getPosition(), bound.isCircular(), newWidth, newLength, bound.getFacing());
+    }
+
+	/**
+	 * Get the prefix for the name of any Building of this spec
+	 * @return
+	 */
+    public String getBuildingPrefix() {
+       return buildingPrefix != null ? buildingPrefix : (buildingType + " ");
     }
 }

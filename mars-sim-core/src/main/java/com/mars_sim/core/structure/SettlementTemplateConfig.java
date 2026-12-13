@@ -12,6 +12,7 @@ import com.mars_sim.core.authority.Authority;
 import com.mars_sim.core.authority.AuthorityFactory;
 import com.mars_sim.core.building.BuildingPackageConfig;
 import com.mars_sim.core.building.BuildingTemplate;
+import com.mars_sim.core.building.config.BuildingConfig;
 import com.mars_sim.core.configuration.ConfigHelper;
 import com.mars_sim.core.configuration.UserConfigurableConfig;
 import com.mars_sim.core.interplanetary.transport.resupply.ResupplyConfig;
@@ -74,38 +75,17 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
 
     private static final String INITIAL_SUPPLIES = "initial-supplies";
 
-    private static final String EVA = "EVA";
     private static final String ROBOT = "robot";
     private static final String BUILDING_PLAN = "building-plan";
     private static final String BUILDING_TYPE = "building-type";
     private static final String DELAY_SOLS = "delay-sols";
-
-	private static final String HALLWAY = "Hallway";
-	private static final String H = "H";
-	private static final String TUNNEL = "Tunnel";
-	private static final String T = "T";
-	private static final String WALKWAY = "Walkway";
-	private static final String W = "W";
-	private static final String BRICKWAY = "Brickway";
-	private static final String B = "B";
-	private static final String BRICKCORE3 = "Brickcore3x3";
-	private static final String B3 = "B3.";
-	private static final String BRICKCORE9 = "Brickcore3x9";
-	private static final String B9 = "B9.";
-	private static final String CORE3 = "Core3x3";
-	private static final String C3 = "C3.";
-	private static final String CORE_A = "Core A";
-	private static final String CA = "CA.";
-	private static final String CORE_B = "Core B";
-	private static final String CB = "CB.";
-	private static final String CORE_C = "Core C";
-	private static final String CC = "CC.";
     
     private final PartPackageConfig partPackageConfig;
     private final BuildingPackageConfig buildingPackageConfig;
     private final ResupplyConfig resupplyConfig;
     private final AuthorityFactory authorityConfig;
     private final SettlementConfig settlementConfig;
+    private final BuildingConfig buildingConfig;
    
     /**
      * Constructor.
@@ -125,6 +105,7 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
         this.resupplyConfig = resupplyConfig;
         this.settlementConfig = config.getSettlementConfiguration();
         this.authorityConfig = config.getReportingAuthorityFactory();
+        this.buildingConfig = config.getBuildingConfiguration();
         setXSDName("settlement.xsd", config);
 
         loadDefaults(loadSettlementTemplates(settlementDoc));
@@ -200,32 +181,12 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
             // Get the building type
             String buildingType = buildingElement.getAttributeValue(TYPE);
 
+            // Check the building type is recognized
+            var buildingSpec = buildingConfig.getBuildingSpec(buildingType);
+
             int last = getNextBuildingTypeID(buildingType, buildingTypeNumMap);
 
-            String uniqueName = null;
-            
-            if (buildingType.equals(HALLWAY))
-            	uniqueName = H + last;
-            else if (buildingType.equals(WALKWAY))
-            	uniqueName = W + last;
-            else if (buildingType.equals(BRICKWAY))
-           		uniqueName = B + last;
-    		else if (buildingType.equals(TUNNEL))
-    			uniqueName = T + last;
-    		else if (buildingType.equals(BRICKCORE3))
-            	uniqueName = B3 + last;
-            else if (buildingType.equals(BRICKCORE9))
-            	uniqueName = B9 + last;
-            else if (buildingType.equals(CORE3))
-            	uniqueName = C3 + last;
-            else if (buildingType.equals(CORE_A))
-            	uniqueName = CA + last;
-            else if (buildingType.equals(CORE_B))
-            	uniqueName = CB + last;
-            else if (buildingType.equals(CORE_C))
-            	uniqueName = CC + last;
-            else
-    			uniqueName = buildingType + " " + last;
+            String uniqueName = buildingSpec.getBuildingPrefix() + last;
   
             BuildingTemplate buildingTemplate = new BuildingTemplate(id, zone,
                     buildingType, uniqueName, bounds);
@@ -248,11 +209,7 @@ public class SettlementTemplateConfig extends UserConfigurableConfig<SettlementT
                 List<Element> connectionNodes = connectionListElement.getChildren(CONNECTION);
                 for (Element connectionElement : connectionNodes) {
                     String connectionID = connectionElement.getAttributeValue(ID);
-
-//                    if (buildingType.equalsIgnoreCase(EVA)) {
-//                        buildingTemplate.addEVAAttachedBuildingID(connectionID);
-//                    }
-
+                    
                     // Check that connection ID is not the same as the building ID.
                     if (connectionID.equalsIgnoreCase(id)) {
                         throw new IllegalStateException(

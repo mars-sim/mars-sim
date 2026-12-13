@@ -47,6 +47,8 @@ public class BuildingConfig {
 	private static final String LENGTH = "length";
 	private static final String SHAPE = "shape";
 	private static final String CIRCULAR = "circular";
+	private static final String BUILDING_PREFIX = "naming-prefix";
+
 	
 	private static final String N_S_ALIGNMENT = "north-south-alignment";
 	private static final String CONSTRUCTION = "construction";
@@ -95,12 +97,7 @@ public class BuildingConfig {
 	
 	private static final Set<String> DEFAULT_SOURCE_ATTR = Set.of(TYPE, MODULES, CONVERSION, PERCENT_LOADING);
 
-	public final static String BAY = "Bay";
-	
-	private static final String _N = "\n";
-	private static final String _R = "\r";
-	private static final String _T_PLUS = "\t+";
-	private static final String _S_PLUS = "\s+";
+	public static final String BAY = "Bay";
 
 	private static final String UNDERSCORE = "_";
 	private static final String TWO_WHITESPACES = "  ";
@@ -108,9 +105,8 @@ public class BuildingConfig {
 	private static final String FOUR_WHITESPACES = TWO_WHITESPACES + TWO_WHITESPACES;
 	private static final String THREE_WHITESPACES = "   ";
 	
-	private Map<String, BuildingSpec> buildSpecMap = new HashMap<>();
-	
-	private Set<FunctionType> activityFunctions  = new HashSet<>();
+	private final Map<String, BuildingSpec> buildSpecMap = new HashMap<>();
+	private final Set<FunctionType> activityFunctions  = new HashSet<>();
 	
 	/**
 	 * Constructor.
@@ -174,6 +170,8 @@ public class BuildingConfig {
 		double presetTemp = Double.parseDouble(buildingElement.getAttributeValue(ROOM_TEMPERATURE));
 		int maintenanceTime = Integer.parseInt(buildingElement.getAttributeValue(MAINTENANCE_TIME));
 		int wearLifeTime = Integer.parseInt(buildingElement.getAttributeValue(WEAR_LIFETIME));
+		String buildingPrefix = buildingElement.getAttributeValue(BUILDING_PREFIX);
+		
 
 		Element basePowerElement = buildingElement.getChild(BASE_POWER);
 		int powerPriority = Integer.parseInt(basePowerElement.getAttributeValue(PRIORITY));
@@ -189,8 +187,8 @@ public class BuildingConfig {
 		// Process description
 		Element descElement = buildingElement.getChild(DESCRIPTION);
 		String desc = descElement.getValue().trim();
-		desc = desc.replaceAll(_N, WHITESPACE).replaceAll(_R , WHITESPACE)
-				.replaceAll(_T_PLUS, WHITESPACE).replaceAll(_S_PLUS, WHITESPACE)
+		desc = desc.replace("\n", WHITESPACE).replace("\r" , WHITESPACE)
+				.replace("\t+", WHITESPACE).replace("\s+", WHITESPACE)
 				.replace(FOUR_WHITESPACES, WHITESPACE).replace(THREE_WHITESPACES, WHITESPACE)
 				.replace(TWO_WHITESPACES, WHITESPACE);
 		
@@ -227,7 +225,7 @@ public class BuildingConfig {
 				width, length, alignment, constructionType, scopeNames, baseLevel,
 			 	presetTemp, maintenanceTime, wearLifeTime,
 			 	powerPriority, baseFullPowerLoad, baseLowPowerLoad,
-			 	supportedFunctions);
+			 	supportedFunctions, buildingPrefix);
 		
 		newSpec.setArea(area);
 		if (shape != null) {
