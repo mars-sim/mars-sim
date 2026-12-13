@@ -496,10 +496,11 @@ public class LoadingController implements Serializable {
 			// How many available ?
 			EquipmentType eType = EquipmentType.convertID2Type(quantity.getResourceID());
 
-			// Take only empty equipment from the settlement
+			// Take equipment from the settlement with empty ones prioritized
 			List<Equipment> list = getEquipmentSet(stores, eType).stream()
-								.filter(eq -> eq.isEmpty(true))
+								.sorted((a,b) -> compareEmptyEquipment(a, b))
 								.toList();
+
 			// Load as much as possible
 			for (Equipment eq : list) {
 				// Put this equipment into a vehicle
@@ -531,6 +532,20 @@ public class LoadingController implements Serializable {
 
 		// Return remaining amount that can be loaded by person this time period.
 		return amountLoading;
+	}
+
+	/**
+	 * Compares two pieces of equipment based on whether they are empty.
+	 * Empty equipment comes before non-empty equipment.
+	 */
+	private static int compareEmptyEquipment(Equipment a, Equipment b) {
+		var emptyA = a.isEmpty(true);
+		var emptyB = b.isEmpty(true);
+		if (emptyA == emptyB) {
+			return 0;
+		}
+		// Is A is empty then it comes before B because the latter mhst be full
+		return emptyA ? -1 : 1;
 	}
 
 	/**

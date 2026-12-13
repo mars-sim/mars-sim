@@ -17,7 +17,7 @@ public abstract class ProjectStep implements Serializable {
 
     private static final long serialVersionUID = 1L;
 	private Project parent;
-    private Stage stage;
+    private final Stage stage;
     private String description;
     private boolean completed = false;
 
@@ -46,7 +46,14 @@ public abstract class ProjectStep implements Serializable {
     public String getDescription() {
         return description;
     }
-    
+
+    /**
+     * Allow the description to be updated
+     */
+    protected void setDescription(String description) {
+        this.description = description;
+    }
+
     /**
      * The stage that this step represents
      * @return
