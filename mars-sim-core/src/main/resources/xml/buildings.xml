@@ -327,6 +327,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				</activity>
 				<tooling name="3D printer" number="2" />
 				<tooling name="soldering" number="2"/>
+				<tooling name="chemical" number="1"/>
+				<tooling name="metalwork" number="1"/>		
 			</manufacture>
 
 			<!-- The building has a medical infirmary. -->
@@ -3446,6 +3448,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				<tooling name="metalwork" number="1"/>
 				<tooling name="3D printer" number="2" />
 				<tooling name="soldering" number="2"/>
+				<tooling name="fabrication" number="1"/>				
 			</manufacture>
 			<power-generation>
 				<power-source type="Solar Power Source" power="5.0" />
@@ -4312,12 +4315,13 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 					<activity-spot xloc="2.35" yloc="0.0" />
 					<activity-spot xloc="-1.5" yloc="3.45" />
 				</activity>
-				<tooling name="furnace" number="3"/>
+				<tooling name="furnace" number="2"/>
 				<tooling name="lifting" number="1"/>
 				<tooling name="chemical" number="3"/>
-				<tooling name="metalwork" number="3"/>
+				<tooling name="metalwork" number="2"/>
 				<tooling name="3D printer" number="3" />
-				<tooling name="soldering" number="2"/>
+				<tooling name="soldering" number="3"/>
+				<tooling name="fabrication" number="1"/>
 			</manufacture>
 			
 			<power-generation>
@@ -4529,6 +4533,8 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				</activity>
 				<tooling name="3D printer" number="1" />
 				<tooling name="soldering" number="1"/>
+				<tooling name="chemical" number="1"/>
+				<tooling name="metalwork" number="1"/>
 			</manufacture>
 
 			<medical-care tech-level="2" bed="1">
