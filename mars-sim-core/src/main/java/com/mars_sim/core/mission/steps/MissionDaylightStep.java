@@ -13,6 +13,7 @@ import com.mars_sim.core.mission.MissionStep;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.project.Stage;
 import com.mars_sim.core.time.MarsTime;
+import com.mars_sim.core.time.MarsTimeFormat;
 import com.mars_sim.core.time.TimeWindow;
 import com.mars_sim.core.tool.RandomUtil;
 
@@ -50,6 +51,9 @@ public class MissionDaylightStep extends MissionStep
             var startMSol = timeRange.startMSol() + RandomUtil.getRandomInt(START_SPREAD);
             var readyToStart = currentTime.advanceToNextMSol(startMSol);
             s.getFutureManager().addEvent(readyToStart, this);
+
+            // Update description with wake up time
+            setDescription("Await daylight @ " + MarsTimeFormat.getTruncatedDateTimeStamp(readyToStart));
         }
 
         super.start();
