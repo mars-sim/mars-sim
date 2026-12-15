@@ -161,7 +161,7 @@ public class Building extends FixedUnit implements Malfunctionable,
 	public static Building createBuilding(BuildingTemplate template, Settlement owner) {
 		var spec = BuildingManager.getBuildingConfig().getBuildingSpec(template.getBuildingType());
 
-		return new Building(owner, template.getStreetNum(), template.getZone(), template.getBuildingName(),
+		return new Building(owner, template.getIDString(), template.getZone(), template.getBuildingName(),
 							template.getBounds(), spec);
 	}
 

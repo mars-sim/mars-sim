@@ -166,10 +166,21 @@ public class BuildingManager implements Serializable {
 
 				// Check for possibility of collision
 				if (!Resupply.isTemplatePositionClear(spec, bt, this)) {
-					throw new IllegalArgumentException(settlement.getName() + " - Type: " + bt.getBuildingType() 
-						+ ". ID: " + bt.getStreetNum() + ". Name: " + bt.getBuildingName() + ". This buildingTemplate collides with an existing BuildingTemplate.");
+					
+					BuildingTemplate newBT = Resupply.clearCollision(spec, bt, 20, this);
+					
+					// throw new IllegalArgumentException
+					logger.severe(settlement, "This BuildingTemplate ("
+						+ "ID:" + bt.getIDString() 
+						+ "  Type:" + bt.getBuildingType() 
+						+ "  Name:" + bt.getBuildingName() + ") collided with an existing one. "
+						+ "Suggest moving it from " + bt.getBounds().getPosition() 
+						+ " to " + newBT.getBounds().getPosition() + ".");
+					
 					// May relocate with bt = Resupply.clearCollision(spec, bt,
 					// Resupply.MAX_COUNTDOWN, this);
+					
+					bt = newBT;
 				}
 
 				addBuilding(Building.createBuilding(bt, settlement), bt, false);

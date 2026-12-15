@@ -8,14 +8,14 @@
     <building id="LH0" type="Lander Hab" xloc="0.0" yloc="0.0"
         facing="180.0">
         <connection-list>
-            <connection id="B0" hatch-facing="east" />
+            <connection id="C0" hatch-facing="east" />
         </connection-list>
     </building>
 
     <building id="IG0" type="Inflatable Greenhouse" xloc="-12.0"
         yloc="0.0" facing="270.0">
         <connection-list>
-            <connection id="B0" hatch-facing="west" />
+            <connection id="C0" hatch-facing="west" />
             <connection id="IG1" hatch-facing="east" />
         </connection-list>
     </building>
@@ -31,14 +31,14 @@
     <building id="LH1" type="Lander Hab" xloc="0.0" yloc="13.0"
         facing="180.0">
         <connection-list>
-            <connection id="B1" hatch-facing="east" />
+            <connection id="C1" hatch-facing="east" />
         </connection-list>
     </building>
     
     <building id="AP0" type="Algae Pond" xloc="-12.0"
         yloc="13.0" facing="270.0">
         <connection-list>
-            <connection id="B1" hatch-facing="west" />
+            <connection id="C1" hatch-facing="west" />
         </connection-list>
     </building>
     
@@ -46,131 +46,172 @@
     <building id="LH2" type="Lander Hab" xloc="0.0" yloc="26.0"
         facing="180.0">
         <connection-list>
-            <connection id="B2" hatch-facing="east"  />
+            <connection id="C2" hatch-facing="east"  />
         </connection-list>
     </building>
 
     <building id="F0" type="Fish Farm" xloc="-12.0"
         yloc="26.0" facing="270.0">
         <connection-list>
-            <connection id="B2" hatch-facing="west" />
+            <connection id="C2" hatch-facing="west" />
         </connection-list>
     </building>
 
     <!-- row 3 -->  
 
-    <building id="B3" type="Core3x3" xloc="-6.0"
-        yloc="38" facing="270.0">
+    <building id="C3" type="Core3x3" xloc="-6.0"
+        yloc="38" facing="0.0">
         <connection-list>
-            <connection id="LONG_H" hatch-facing="east" />
+            <connection id="LONG_H0" hatch-facing="east" />
             <connection id="H5" hatch-facing="south" />
         </connection-list>
     </building>
     
-    <building id="RQ0" type="Residential Quarters" xloc="-12.5" 
-    	yloc="42.5" facing="270.0">
-        <connection-list>
-            <connection id="LONG_H" hatch-facing="south" />
-        </connection-list>
-    </building>
-    
-       
-    <building id="RQ1" type="Residential Quarters" xloc="-21.5"
-        yloc="42.5" facing="270.0">
-        <connection-list>
-            <connection id="LONG_H" hatch-facing="south" />
-        </connection-list>
-    </building>
-       
-    <building id="IN" type="Infirmary" xloc="-30.5" yloc="42.5"
-        facing="270.0">
-        <connection-list>
-            <connection id="LONG_H" hatch-facing="south" />
-        </connection-list>
-    </building>  
-    
-    <building id="LOU" type="Lounge" xloc="-41.5" yloc="42.5"
-        facing="270.0">
-        <connection-list>
-            <connection id="LONG_H" hatch-facing="south" />
-        </connection-list>
-    </building>  
-    
-    <building id="LONG_H" type="Hallway" length="57.0" xloc="-36.0"
-        yloc="38" facing="270.0">
-        <connection-list>
-            <connection id="B3" hatch-facing="west" />
-            <connection id="RQ0" hatch-facing="north" />
-            <connection id="RQ1" hatch-facing="north" />
-            <connection id="H9" hatch-facing="north" />
-            <connection id="H10" hatch-facing="north" />
-            <connection id="IN" hatch-facing="north" />
-            <connection id="LOU" hatch-facing="north" />
-            <connection id="COM" hatch-facing="south" />       
-            <connection id="LAB" hatch-facing="south" />
-            <connection id="SF" hatch-facing="south" />
-            <connection id="WS" hatch-facing="south" />
-        </connection-list>
-    </building>
-    
-   <building id="LAB" type="Laboratory" xloc="-12.5"
+   <building id="LAB" type="Laboratory" xloc="-12.0"
         yloc="33.5" facing="90.0">
         <connection-list>
-            <connection id="LONG_H" hatch-facing="north" />
+            <connection id="LONG_H0" hatch-facing="north" />
         </connection-list>
     </building>
     
-    <building id="WS" type="Workshop" xloc="-21.5" 
+    <building id="WS0" type="Workshop" xloc="-30.0" 
     	yloc="33.5" facing="270.0">
         <connection-list>
-            <connection id="LONG_H" hatch-facing="north" />
-        </connection-list>
-    </building>
-
-    <building id="COM" type="Command Center" xloc="-30.5" 
-    	yloc="33.5" facing="270.0">
-        <connection-list>
-            <connection id="LONG_H" hatch-facing="north" />
+            <connection id="LONG_H0" hatch-facing="north" />
         </connection-list>
     </building>
     
-     <building id="SF" type="Server Farm" xloc="-41.5" yloc="33.5"
-        facing="0.0">
+    <building id="WS1" type="Fabrication Lab" xloc="-21.0" 
+    	yloc="33.5" facing="270.0">
         <connection-list>
-            <connection id="LONG_H" hatch-facing="north" />
+            <connection id="LONG_H0" hatch-facing="north" />
+        </connection-list>
+    </building>
+    
+    <building id="RQ0" type="Residential Quarters" xloc="-12.0" 
+    	yloc="42.5" facing="270.0">
+        <connection-list>
+            <connection id="LONG_H0" hatch-facing="south" />
+        </connection-list>
+    </building>
+    
+    <building id="RQ1" type="Residential Quarters" xloc="-21.0" yloc="42.5" 
+    	facing="270.0">
+        <connection-list>
+            <connection id="LONG_H0" hatch-facing="south" />
         </connection-list>
     </building>
 
-    <building id="H9" type="Hallway" length="7.0" xloc="-36.0"
-        yloc="42.5" facing="0.0">
+    <building id="RQ2" type="Residential Quarters" xloc="-30.0" yloc="42.5" 
+    	facing="270.0">
+        <connection-list>
+            <connection id="LONG_H0" hatch-facing="south" />
+        </connection-list>
+    </building>
+    
+    <building id="LONG_H0" type="Hallway" length="27.0" xloc="-21.0"
+        yloc="38" facing="270.0">
+        <connection-list>
+            <connection id="C3" hatch-facing="west" />
+            <connection id="RQ0" hatch-facing="north" />
+            <connection id="RQ1" hatch-facing="north" />
+            <connection id="RQ2" hatch-facing="north" />
+            <connection id="LAB" hatch-facing="south" />
+            <connection id="WS0" hatch-facing="south" />
+            <connection id="WS1" hatch-facing="south" />
+            <connection id="CC" hatch-facing="east" />
+        </connection-list>
+    </building>
+    
+    <building id="CC" type="Core3x3" xloc="-36.0" yloc="38" 
+    	facing="0.0">
+        <connection-list>
+            <connection id="LONG_H0" hatch-facing="west" />
+            <connection id="H_LGH" hatch-facing="north" />
+            <connection id="LONG_H1" hatch-facing="east" />
+        </connection-list>
+    </building>
+    
+    <building id="H_LGH" type="Hallway" length="6.5" xloc="-36.0"
+        yloc="42.75" facing="0.0">
         <connection-list>
             <connection id="LGH" hatch-facing="north"/>
-            <connection id="LONG_H" hatch-facing="south" />
+            <connection id="CC" hatch-facing="south" />
         </connection-list>
     </building>
     
     <building id="LGH" type="Large Greenhouse" xloc="-36.0"
         yloc="55.0" facing="0.0">
         <connection-list>
-            <connection id="H9" hatch-facing="south" />
+            <connection id="H_LGH" hatch-facing="south" />
         </connection-list>
     </building>
     
-    <building id="H10" type="Hallway" length="6.5" xloc="-63.0"
-        yloc="42.25" facing="0.0">
+    <building id="LONG_H1" type="Hallway" length="27.0" xloc="-51.0"
+        yloc="38" facing="270.0">
         <connection-list>
-            <connection id="G0" hatch-facing="north" />
-            <connection id="LONG_H" hatch-facing="south" />
-        </connection-list>
-    </building>
-    
-    <building id="G0" type="Garage" xloc="-63.0" yloc="53.5"
-        facing="0.0">
-        <connection-list>
-            <connection id="H10" hatch-facing="south" />
+            <connection id="CC" hatch-facing="west" />
+            <connection id="IN" hatch-facing="north" />
+            <connection id="LOU" hatch-facing="north" />
+            <connection id="COM" hatch-facing="south" />
+            <connection id="SF" hatch-facing="south" />
+            <connection id="C4" hatch-facing="east" />
         </connection-list>
     </building>
 
+    <building id="IN" type="Infirmary" xloc="-42.0" yloc="42.5"
+        facing="270.0">
+        <connection-list>
+            <connection id="LONG_H1" hatch-facing="south" />
+        </connection-list>
+    </building>  
+  
+    <building id="LOU" type="Lounge" xloc="-51.0" yloc="42.5"
+        facing="270.0">
+        <connection-list>
+            <connection id="LONG_H1" hatch-facing="south" />
+        </connection-list>
+    </building>  
+
+    <building id="COM" type="Command Center" xloc="-42.0" yloc="33.5" 
+    	facing="270.0">
+        <connection-list>
+            <connection id="LONG_H1" hatch-facing="north" />
+        </connection-list>
+    </building>
+    
+     <building id="SF" type="Server Farm" xloc="-51.0" yloc="33.5"
+        facing="0.0">
+        <connection-list>
+            <connection id="LONG_H1" hatch-facing="north" />
+        </connection-list>
+    </building>
+    
+    <building id="H_G0" type="Hallway" length="6.5" xloc="-66.0"
+        yloc="42.75" facing="0.0">
+        <connection-list>
+            <connection id="G0" hatch-facing="north" />
+            <connection id="C4" hatch-facing="south" />
+        </connection-list>
+    </building>
+        
+    <building id="G0" type="Garage" xloc="-66.0" yloc="54.0"
+        facing="0.0">
+        <connection-list>
+            <connection id="H_G0" hatch-facing="south" />
+        </connection-list>
+    </building>
+
+    <building id="C4" type="Core3x3" xloc="-66.0"
+        yloc="38" facing="0.0">
+        <connection-list>
+            <connection id="LONG_H1" hatch-facing="east" />
+            <connection id="H_G0" hatch-facing="north" />
+        </connection-list>
+    </building>
+    
+    <!-- Column 0 & Column 1 -->
+    
     <building id="EVA0" type="EVA Airlock" xloc="-2.0" yloc="6.5" facing="0.0">
         <connection-list>
             <connection id="H1" hatch-facing="east" />
@@ -189,8 +230,8 @@
         </connection-list>
     </building> 
         
-    <building id="B0" type="Core3x3" length="3.0" xloc="-6.0"
-        yloc="0.0" facing="270.0">
+    <building id="C0" type="Core3x3" length="3.0" xloc="-6.0"
+        yloc="0.0" facing="0.0">
         <connection-list>
             <connection id="LH0" hatch-facing="west" />
             <connection id="IG0" hatch-facing="east" />
@@ -203,13 +244,13 @@
         yloc="6.5" facing="0.0">
         <connection-list>
             <connection id="EVA0" hatch-facing="west" />
-            <connection id="B0" hatch-facing="south" />
-            <connection id="B1" hatch-facing="north" />
+            <connection id="C0" hatch-facing="south" />
+            <connection id="C1" hatch-facing="north" />
         </connection-list>
     </building>
 
-    <building id="B1" type="Core3x3" length="3.0" xloc="-6.0"
-        yloc="13.0" facing="270.0">
+    <building id="C1" type="Core3x3" length="3.0" xloc="-6.0"
+        yloc="13.0" facing="0.0">
         <connection-list>
             <connection id="LH1" hatch-facing="west"  />
             <connection id="AP0" hatch-facing="east"  />
@@ -222,13 +263,13 @@
         yloc="19.5" facing="0.0">
         <connection-list>
             <connection id="EVA1" hatch-facing="west" />
-            <connection id="B1" hatch-facing="south" />
-            <connection id="B2" hatch-facing="north" />
+            <connection id="C1" hatch-facing="south" />
+            <connection id="C2" hatch-facing="north" />
         </connection-list>
     </building>
 
-    <building id="B2" type="Core3x3" length="3.0" xloc="-6.0"
-        yloc="26.0" facing="270.0">
+    <building id="C2" type="Core3x3" length="3.0" xloc="-6.0"
+        yloc="26.0" facing="0.0">
         <connection-list>
             <connection id="LH2" hatch-facing="west"  />
             <connection id="F0" hatch-facing="east"  />
@@ -241,8 +282,8 @@
         yloc="32.0" facing="0.0">
         <connection-list>
             <connection id="EVA2" hatch-facing="west" />
-            <connection id="B2" hatch-facing="south" />
-            <connection id="B3" hatch-facing="north" />
+            <connection id="C2" hatch-facing="south" />
+            <connection id="C3" hatch-facing="north" />
         </connection-list>
     </building>        
     
@@ -250,7 +291,7 @@
         yloc="-6.5" facing="0.0">
         <connection-list>
             <connection id="AO1" hatch-facing="south" />
-            <connection id="B0" hatch-facing="north" />
+            <connection id="C0" hatch-facing="north" />
         </connection-list>
     </building>
     
@@ -260,8 +301,6 @@
             <connection id="T0" hatch-facing="north" />
         </connection-list>
     </building>
-
-   
  
 	<!-- Building Packages -->
     <building-package name="Storage Set 1"/>

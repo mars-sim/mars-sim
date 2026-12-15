@@ -253,7 +253,7 @@ public class BuildingConnectorManager implements Serializable {
 			BuildingManager buildingManager) {
 		Set<PartialBuildingConnector> partialBuildingConnectorList = new HashSet<>();
 
-		String buildingID = buildingTemplate.getStreetNum();
+		String buildingID = buildingTemplate.getIDString();
 		Building building = buildingManager.getBuildingByTemplateID(buildingID);
 		if (building == null) {
 			throw new IllegalStateException(

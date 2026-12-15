@@ -3266,6 +3266,13 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				</activity>
 			</computation>			
 			<life-support capacity="16" />
+			<manufacture tech-level="4" concurrent-processes="2">
+				<activity>
+					<activity-spot xloc="-1.01" yloc="3.28" />
+					<activity-spot xloc="-.51" yloc="1.55" />
+				</activity>
+				<tooling name="chemical" number="1"/>
+			</manufacture>
 			<power-generation>
 				<power-source type="Solar Power Source" power="5.0" />
 				<power-source type="Fuel Power Source" toggle="false" power="5.0"
@@ -3287,8 +3294,6 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 					<activity-spot xloc=".3" yloc="2.42" />
 					<activity-spot xloc=".3" yloc="1.11" />
 
-					<activity-spot xloc="-1.01" yloc="3.28" />
-					<activity-spot xloc="-.51" yloc="1.55" />
 					<activity-spot xloc="-1.71" yloc="2.63" />
 					<activity-spot xloc="-1.72" yloc="1.1" />
 
@@ -3419,9 +3424,9 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 
 	<building type="Workshop" width="7.0" length="9.0" north-south-alignment="length" base-level="0"
 			wear-lifetime="3340000" maintenance-time="200" room-temperature="22.5"  base-mass="4000">
-		<description> The Workshop is practically a machine shop furnished with
-			3-D printers and additive manufacturing machines for processing resources,
-			synthesizing parts and items for use.
+		<description> The Workshop is a jack-of-all-trade machine shop furnished with
+			3-D printers and additive manufacturing machines for processing resources and
+			synthesizing parts.
 		</description>
 		<base-power power-priority="4" base-full-power="2.0" base-low-power="0.2" />
 
@@ -3466,11 +3471,13 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 			</robotic-station>
 
 			<storage stock-capacity="10000">
-				<resource-capacity type="regolith" amount="2000.0" />
+				<resource-capacity type="Regolith" amount="2000.0" />
+				<resource-capacity type="Sand" amount="1000.0" />
+				<resource-capacity type="cement" amount="500.0" />
+				<resource-capacity type="concrete" amount="500.0" />
 				<resource-capacity type="carbon" amount="500.0" />
 				<resource-capacity type="iron oxide" amount="500.0" />
 				<resource-capacity type="aluminum oxide" amount="50.0" />
-				<resource-capacity type="Sand" amount="1000.0" />
 				<resource-capacity type="iron powder" amount="200.0" />
 				<resource-capacity type="ethylene" amount="500.0" />
 				<resource-capacity type="polyethylene" amount="500.0" />
@@ -3479,8 +3486,6 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				<resource-capacity type="lime" amount="100.0" />
 				<resource-capacity type="styrene" amount="500.0" />
 				<resource-capacity type="polyester resin" amount="100.0" />
-				<resource-capacity type="cement" amount="500.0" />
-				<resource-capacity type="concrete" amount="500.0" />
 			</storage>
 			<thermal-generation>
 				<heat-source type="Solar Heating" capacity="5.0" />
@@ -3492,6 +3497,68 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 	</building>
 <!-- end of Workshop -->
 
+	<building type="Fabrication Shop" width="7.0" length="9.0" north-south-alignment="length" base-level="0"
+			wear-lifetime="3340000" maintenance-time="200" room-temperature="22.5"  base-mass="4000">
+		<description> The Fabrication Shop is light-weight semiconductor facility for fabricating electronic components
+			and parts for daily use.
+		</description>
+		<base-power power-priority="4" base-full-power="2.0" base-low-power="0.2" />
+
+		<functions>
+			<computation computing-unit="4.0" power-demand="1.0">
+				<activity>
+					<activity-spot xloc="-2.3" yloc="2.5" />
+				</activity>
+			</computation>			
+			<life-support capacity="16" />
+			<manufacture tech-level="4" concurrent-processes="4">
+				<activity>
+					<activity-spot xloc=".6" yloc="3.2" />
+					<activity-spot xloc="-2.45" yloc="-1.7" />
+					<activity-spot xloc="-.6" yloc="-3.05" />
+					<activity-spot xloc="1.7" yloc="0.0" />
+					<activity-spot xloc="-.5" yloc="1.41" />
+					<activity-spot xloc="-.2" yloc="-0.9" />
+					<activity-spot xloc=".65" yloc=".4" />
+				</activity>
+				<tooling name="3D printer" number="2" />
+				<tooling name="soldering" number="1"/>
+				<tooling name="metalwork" number="1"/>
+				<tooling name="fabrication" number="2"/>				
+			</manufacture>
+			<power-generation>
+				<power-source type="Solar Power Source" power="5.0" />
+				<power-source type="Fuel Power Source" toggle="false" power="5.0"
+				    fuel-type="methane"	/>
+			</power-generation>
+			<power-storage capacity="40" discharge-rate="1.2"/>
+			<robotic-station capacity="4">
+				<activity>
+					<activity-spot xloc="1.7" yloc="-4" />
+					<activity-spot xloc="1.7" yloc="4" />
+					<activity-spot xloc="-1.7" yloc="-4" />
+					<activity-spot xloc="-1.7" yloc="4" />
+				</activity>
+			</robotic-station>
+
+			<storage stock-capacity="10000">
+				<resource-capacity type="Sand" amount="1000.0" />
+				<resource-capacity type="Iron powder" amount="200.0" />
+				<resource-capacity type="Iron oxide" amount="200.0" />
+				<resource-capacity type="Glass" amount="100.0" />
+				<resource-capacity type="Quartz" amount="100.0" />
+				<resource-capacity type="silica" amount="300.0" />
+				<resource-capacity type="silicon" amount="300.0" />
+			</storage>
+			<thermal-generation>
+				<heat-source type="Solar Heating" capacity="5.0" />
+				<heat-source type="Electric Heating" capacity="25.0" />
+				<heat-source type="Fuel Heating" toggle="true"
+					fuel-type="methane"	capacity="20.0" />
+			</thermal-generation>
+		</functions>
+	</building>
+<!-- end of Fabrication Shop -->
 
 	<building type="Methane Power Generator" width="5.0" length="5.0" north-south-alignment="length" 
 			base-level="0"

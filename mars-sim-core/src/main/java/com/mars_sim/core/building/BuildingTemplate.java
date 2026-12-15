@@ -26,7 +26,7 @@ public class BuildingTemplate implements Serializable, Comparable<BuildingTempla
 	private int zone;
 	
 	private String eVAAttachedStreetNum;
-	private String streetNum;
+	private String idString;
 	private String buildingType;
 	private String buildingName;
 
@@ -40,7 +40,7 @@ public class BuildingTemplate implements Serializable, Comparable<BuildingTempla
 	public BuildingTemplate(String id, int zone, String buildingType, String buildingName,
 			BoundedObject bounds) {
 
-		this.streetNum = id;
+		this.idString = id;
 		this.zone = zone;
 		this.buildingType = buildingType;
 		this.buildingName = buildingName;
@@ -55,7 +55,7 @@ public class BuildingTemplate implements Serializable, Comparable<BuildingTempla
 	 * @param source
 	 */
 	public BuildingTemplate(String newName, BuildingTemplate source) {
-		this.streetNum = source.streetNum;
+		this.idString = source.idString;
 		this.zone = source.zone;
 		this.buildingType = source.buildingType;
 		this.buildingName = newName;
@@ -64,12 +64,12 @@ public class BuildingTemplate implements Serializable, Comparable<BuildingTempla
 	}
 
 	/**
-	 * Gets the building street num.
+	 * Gets the building ID String.
 	 * 
 	 * @return id.
 	 */
-	public String getStreetNum() {
-		return streetNum;
+	public String getIDString() {
+		return idString;
 	}
 
 
@@ -161,8 +161,8 @@ public class BuildingTemplate implements Serializable, Comparable<BuildingTempla
 	 */
 	@Override
 	public int compareTo(BuildingTemplate o) {
-		String compareId = o.streetNum;
-		if (this.streetNum.equalsIgnoreCase(compareId)) 
+		String compareId = o.idString;
+		if (this.idString.equalsIgnoreCase(compareId)) 
 			return 0;
 		else
 			return -1;
