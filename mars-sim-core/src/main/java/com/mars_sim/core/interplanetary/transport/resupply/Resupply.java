@@ -316,23 +316,25 @@ public class Resupply extends Transportable implements SettlementSupplies {
 		if (count < 1) {
 			return null;
 		} else {
-			// check if a vehicle is the obstacle and move it
-			noVehicle = isCollisionFreeVehicle(bt, buildingManager.getSettlement());
+			BuildingTemplate repositioned = bt;
+			
+			// Check if a vehicle is the obstacle and move it
+			noVehicle = isCollisionFreeVehicle(repositioned, buildingManager.getSettlement());
 
 			if (noVehicle) {
-				noImmovable = isCollisionFreeImmovable(bt, buildingManager.getSettlement());
+				// Check if an immovable structure is the obstacle and move it
+				noImmovable = isCollisionFreeImmovable(repositioned, buildingManager.getSettlement());
 			}
 
 			if (noConflictResupply) {
-				inZone = isWithinZone(spec, bt, buildingManager);
+				inZone = isWithinZone(spec, repositioned, buildingManager);
 			}
 
-			if (!noImmovable || !noConflictResupply || !inZone) {// if there are obstacles
-				// get a new template
-				BuildingTemplate repositioned = positionNewResupplyBuilding(spec, buildingManager);
-
+			if (!noImmovable || !noConflictResupply || !inZone) {
+				// If there are obstacles, get a new template
+				repositioned = positionNewResupplyBuilding(spec, buildingManager);
 				// Call again recursively to check for any collision
-				bt = clearCollision(spec, repositioned, count, buildingManager);
+				return clearCollision(spec, repositioned, count, buildingManager);
 			}
 		}
 
@@ -437,7 +439,7 @@ public class Resupply extends Transportable implements SettlementSupplies {
 		List<BuildingTemplate> result = new ArrayList<>();
 		
 		List<BuildingTemplate> list = getBuildings().stream()
-				.sorted(Comparator.comparing(bt -> bt.getStreetNum()))
+				.sorted(Comparator.comparing(bt -> bt.getIDString()))
 				.collect(Collectors.toList());
 		
 		Iterator<BuildingTemplate> i = list.iterator();
@@ -463,16 +465,14 @@ public class Resupply extends Transportable implements SettlementSupplies {
 	 * 
 	 * @param spec
 	 * @param template the building template.
-	 * @param buildingConfig 
+	 * @param buildingManager 
 	 * @return true if building template position is clear.
 	 */
 	public static boolean isTemplatePositionClear(BuildingSpec spec, BuildingTemplate template, 
 			BuildingManager buildingManager) {
 
 		boolean result = true;
-		
-		// Replace width and length defaults to deal with variable width and length
-		// buildings.
+		// Replace width and length defaults to deal with variable width and length buildings.
 		BoundedObject correctedBounds = getCorrectedBounds(spec, template.getBounds());
 
 		result = buildingManager.isBuildingLocationOpen(correctedBounds);
