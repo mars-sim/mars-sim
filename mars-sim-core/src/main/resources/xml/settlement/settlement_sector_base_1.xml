@@ -626,11 +626,11 @@
    <building id="W905" type="Workshop" xloc="-36.0" yloc="58.5" facing="90.0">
         <connection-list>
             <connection id="MCC904" hatch-facing="west" />
-            <connection id="W906" hatch-facing="east" />
+            <connection id="Fab906" hatch-facing="east" />
         </connection-list>
     </building>
     
-    <building id="W906" type="Workshop" xloc="-45.0" yloc="58.5" facing="90.0">
+    <building id="Fab906" type="Fabrication Shop" xloc="-45.0" yloc="58.5" facing="90.0">
         <connection-list>
             <connection id="MCC907" hatch-facing="east" />
             <connection id="W905" hatch-facing="west" />
@@ -640,7 +640,7 @@
     <building id="MCC907" type="Core C" xloc="-51.0" yloc="58.5" facing="0.0">
         <connection-list>
             <connection id="MCC807" hatch-facing="south" />
-            <connection id="W906" hatch-facing="west" />
+            <connection id="Fab906" hatch-facing="west" />
         </connection-list>
     </building>
   

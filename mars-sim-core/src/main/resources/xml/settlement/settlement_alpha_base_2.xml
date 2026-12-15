@@ -81,7 +81,7 @@
         </connection-list>
     </building>
     
-    <building id="WS1" type="Fabrication Lab" xloc="-21.0" 
+    <building id="WS1" type="Fabrication Shop" xloc="-21.0" 
     	yloc="33.5" facing="270.0">
         <connection-list>
             <connection id="LONG_H0" hatch-facing="north" />

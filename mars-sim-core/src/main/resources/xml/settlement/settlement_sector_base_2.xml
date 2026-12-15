@@ -490,7 +490,7 @@
             <connection id="CC806" hatch-facing="west" />
             
     		<!-- Row 9 : 905 to 999 -->              
-            <connection id="W906" hatch-facing="west" />
+            <connection id="Fab906" hatch-facing="west" />
                    
    			<!-- Row 10 : 1005 to 1099 -->
             <connection id="LAB1006" hatch-facing="west" />
@@ -559,11 +559,11 @@
    <building id="W905" type="Workshop" xloc="-36.0" yloc="58.5" facing="90.0">
         <connection-list>
             <connection id="W3" hatch-facing="west" />
-            <connection id="W906" hatch-facing="east" />
+            <connection id="Fab906" hatch-facing="east" />
         </connection-list>
     </building>
     
-    <building id="W906" type="Workshop" xloc="-45.0" yloc="58.5" facing="90.0">
+    <building id="Fab906" type="Fabrication Shop" xloc="-45.0" yloc="58.5" facing="90.0">
         <connection-list>
             <connection id="W4" hatch-facing="east" />
             <connection id="W905" hatch-facing="west" />
