@@ -31,6 +31,8 @@ public class ResourceProcessSpec implements Serializable{
 	private int workTime = 10;
 	
 	private double kWRequired;
+	
+	private double weight;
 
 	private String name;
 	
@@ -52,7 +54,7 @@ public class ResourceProcessSpec implements Serializable{
 	 * @param workTime
 	 * @param defaultOn
 	 */
-	ResourceProcessSpec(String name, double kWRequired, int processTime, int workTime, boolean defaultOn) {
+	ResourceProcessSpec(String name, double kWRequired, double weight, int processTime, int workTime, boolean defaultOn) {
 		this.defaultOn = defaultOn;
 		this.name = name;
 		this.baseInputRates = new HashMap<>();
@@ -64,6 +66,7 @@ public class ResourceProcessSpec implements Serializable{
 		this.coreResources = new HashSet<>();
 		
 		this.kWRequired = kWRequired;
+		this.weight = weight;
 		this.processTime = processTime;
 		this.workTime = workTime;
 	}
@@ -134,7 +137,7 @@ public class ResourceProcessSpec implements Serializable{
 	public double getBaseInputRate(Integer resource) {
 		return baseInputRates.get(resource);
 	}
-
+	
 	/**
 	 * Gets the minimum input resource rate for a given resource.
 	 *
@@ -206,6 +209,27 @@ public class ResourceProcessSpec implements Serializable{
 	}
 
 	/**
+	 * Gets the weight for this process.
+	 * 
+	 * @return
+	 */
+	public double getWeight() {
+		return weight;
+	}
+	
+    /**
+     * Sets the weight of this process.
+     * 
+     * @param newWeight
+     */
+    public void setWeight(double newWeight) {
+    	if (weight > 1)
+    		weight = 1.0;
+    	else 
+    		weight = newWeight;
+    }
+    
+	/**
 	 * Gets the time to complete this process.
 	 * 
 	 * @return Number of msol
@@ -223,10 +247,20 @@ public class ResourceProcessSpec implements Serializable{
 		return workTime;
 	}
 
+	/**
+	 * Is this process on by default ?
+	 * 
+	 * @return
+	 */
 	public boolean getDefaultOn() {
 		return defaultOn;
 	}
 	
+	/**
+	 * Set this process to be on by default.
+	 * 
+	 * @param value
+	 */
 	public void setDefault(boolean value) {
 		defaultOn = value;
 	}

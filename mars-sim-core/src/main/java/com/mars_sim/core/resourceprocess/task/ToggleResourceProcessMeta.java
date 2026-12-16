@@ -461,6 +461,8 @@ public class ToggleResourceProcessMeta extends MetaTask implements SettlementMet
 		// Note: beware of not reseting score inside the for loop, 
 		// or else losing the carryover from previous calculation
 
+		double weight = processSpec.getWeight();
+		
 		Set<Integer> set = null;
 		if (input)
 			set = processSpec.getInputResources();
@@ -577,6 +579,8 @@ public class ToggleResourceProcessMeta extends MetaTask implements SettlementMet
 					score += value * 4;
 				} else
 					score += value;
+				
+				score *= weight;
 			}
 		}
 		

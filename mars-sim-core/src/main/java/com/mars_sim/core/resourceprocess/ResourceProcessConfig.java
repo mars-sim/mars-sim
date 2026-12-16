@@ -38,6 +38,7 @@ public class ResourceProcessConfig {
 	private static final String CORE = "core";
 	private static final String WASTE = "waste";
 	private static final String RESOURCE = "resource";
+	private static final String WEIGHT = "weight";
 
 	private Map<String, ResourceProcessSpec> processSpecMap = new HashMap<>();
 
@@ -100,9 +101,10 @@ public class ResourceProcessConfig {
 		double kWRequired = Double.parseDouble(processElement.getAttributeValue(KW_REQUIRED));
 		int processTime = ConfigHelper.getOptionalAttributeInt(processElement, PROCESS_TIME, 200);
 		int workTime = ConfigHelper.getOptionalAttributeInt(processElement, WORK_TIME, 10);
+		double weight = ConfigHelper.getOptionalAttributeDouble(processElement, WEIGHT, 0.5);
 		boolean defaultOn = ConfigHelper.getOptionalAttributeBool(processElement, DEFAULT, false);
 	
-		ResourceProcessSpec process =  new ResourceProcessSpec(name, kWRequired, processTime, workTime, defaultOn);
+		ResourceProcessSpec process =  new ResourceProcessSpec(name, kWRequired, weight, processTime, workTime, defaultOn);
 
 		// Get input resources.
 		List<Element> inputNodes = processElement.getChildren(INPUT);

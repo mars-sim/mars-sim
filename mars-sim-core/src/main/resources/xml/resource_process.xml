@@ -4,6 +4,7 @@
 	<!ELEMENT process (description?, input+, output+)>
 	<!ATTLIST process name CDATA #REQUIRED>
 	<!ATTLIST process kW-required CDATA #REQUIRED>
+	<!ATTLIST process weight CDATA #IMPLIED>
 	<!ATTLIST process defaultOn (true|false) #IMPLIED>
 	
 	<!ELEMENT description (#PCDATA)>
@@ -339,7 +340,7 @@
 		<output resource="Methanol" rate="128.0" core="true" />
 	</process> <!-- "Oxidation of Methane into Methanol by Methanotrophs" -->
 		
-	<process name="Sabatier RWGS Reactor" kW-required="0.0" >
+	<process name="Sabatier RWGS Reactor" kW-required="0.0" weight="0.75" >
 	<description> 
 	 A. Sabatier process :
 
@@ -398,7 +399,7 @@
 		<output resource="water" rate="360" core="true" />
 	</process> <!-- "Sabatier RWGS Reactor" -->
 
-	<process name="CO Methanation" kW-required="0.0" >
+	<process name="CO Methanation" kW-required="0.0" weight="0.75" >
 		<description> A related variant is CO methanation, which proceeds according to:
 	
 		CO + 3H2 -> CH4 + 2H2O; exothermic heat = -165 kJ/mol
@@ -787,9 +788,9 @@
 		<input resource="Carbon monoxide" rate="280.0" />
 		<input resource="water" rate="180.0" />
 		<input resource="Zeolite" rate="0.25" />
+		
 		<!-- Zeolite membranes is used for hydrogen purification and CO₂ capture -->
 		<output resource="Zeolite" rate="0.24" />
-		
 		<output resource="Carbon dioxide" rate="440.0" waste="true" />
 		<output resource="hydrogen" rate="20.0" core="true" />
 	</process> <!-- "Water-Gas Shift Reaction (WGSR)" -->
@@ -906,10 +907,9 @@
 		<input resource="oxygen" rate="256" />
 		
 		<output resource="water" rate="288" />
-
 	</process> <!-- Catalytic Recombination into Water -->
 		
-	<process name="Low Temperature Plasma CO2 Decomposition" kW-required="0.02" defaultOn="true" >
+	<process name="Low Temperature Plasma CO2 Decomposition" kW-required="0.02" weight="1.0" defaultOn="true" >
 		<description> 
 			CO₂ (reactant): 12.01 + 2(16.00) = 44.01 g/mol
 			CO: 12.01 + 16.00 = 28.01 g/mol
@@ -935,7 +935,7 @@
 	</process> <!-- "Low Temperature Plasma CO2 Decomposition" -->
 	
 	     
-	<process name="Microwave Plasma Conversion of Air" kW-required="0.005" defaultOn="true" >
+	<process name="Microwave Plasma Conversion of Air" kW-required="0.005" weight="0.75" defaultOn="true" >
 		<description> 	 
 		 Microwave (MW)-plasma-based conversion of Martian air involves using 
 		 high-frequency electromagnetic waves to ionize atmospheric gases, 
@@ -1011,7 +1011,7 @@
 		<output resource="methanol" rate="64.0" core="true" />
 	</process> <!-- "Methanol Synthesis with Syngas" -->
 
-	<process name="Excavate Ice" kW-required="0.5" defaultOn="true" >
+	<process name="Excavate Ice" kW-required="0.5" weight="1.0" defaultOn="true" >
 	<description>
 		This process works hand in hand with theresource process of melting the ice.
 		
@@ -1033,7 +1033,8 @@
 		<output resource="Carbon dioxide" rate="300.0" core="true" waste="false" />			
 	</process> <!-- "Excavate Ice" -->
 	
-	<process name="Melt Ice" kW-required="1.8" defaultOn="true" >
+	
+	<process name="Melt Ice" kW-required="1.8" weight="1.0" defaultOn="true" >
 		<description> This process melts permafrost ice into brine water.
 		
 		a.	Specific heat capacity of ice is 2.09 (or 2.108) J/g/C			
@@ -1076,7 +1077,7 @@
 	</process>
 
 
-	<process name="Filter Brine Water" kW-required="0.1" defaultOn="true" >
+	<process name="Filter Brine Water" kW-required="0.1" weight="1.0" defaultOn="true" >
 		<description> 
 			Removing perchlorate from a Martian settlement's water supply can be done 
 			in a number of ways. Methods to remove perchlorates from water include 
@@ -1157,7 +1158,7 @@
 	</process>
 
 
-	<process name="Process Ores from Regolith" kW-required="0.02" defaultOn="false" >
+	<process name="Process Ores from Regolith" kW-required="0.02" weight="0.75" defaultOn="false" >
 		<description> A Mars Aqueous Regolith Extract (MARE) was prepared from the Phoenix
 		analogue regolith and analyzed by ion chromatography. The MARE contained (mg/L) 
 		Nitrogen-containing species NO3- has 773 and NO2- has 6.9 

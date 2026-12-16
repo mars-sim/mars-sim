@@ -430,6 +430,15 @@ public class ResourceProcess implements ScheduledEventHandler {
     	modules = value;
     }
     
+    /**
+     * Sets the weight of this resource process engine.
+     * 
+     * @param newWeight
+     */
+    public void setWeight(double newWeight) {
+    	processSpec.setWeight(newWeight);
+    }
+    
 	/**
 	 * Gets the base single input resource rate for a given resource.
 	 *
@@ -531,6 +540,15 @@ public class ResourceProcess implements ScheduledEventHandler {
 		return currentProductionLevel;
 	}
 
+	/**
+	 * Gets the weight of the process.
+	 *
+	 * @return
+	 */
+	public double getWeight() {
+		return processSpec.getWeight();
+	}
+	
 	/**
 	 * Checks if the process is running or not.
 	 *

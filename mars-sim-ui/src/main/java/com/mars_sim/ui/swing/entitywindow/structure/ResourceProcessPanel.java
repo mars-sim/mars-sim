@@ -69,6 +69,7 @@ public class ResourceProcessPanel extends JPanel {
 	
 	private static final String PROCESS = TWO_EM_SPACE + NON_BREAKING_SPACE + "Process:" + EM_SPACE;
 //	private static final String BUILDING_HEADER = TWO_EM_SPACE + NON_BREAKING_SPACE + "Building:" + EM_SPACE;
+	private static final String WEIGHT = EM_SPACE + "Weight:" + EM_SPACE;
 	private static final String MAX_NUM_MODULES = "Max Modules:" + EM_SPACE;
 	private static final String POWER_REQ   = EM_SPACE + "Power Req:" + EM_SPACE;
 	private static final String INPUTS = EM_SPACE + TWO_EM_SPACE + NON_BREAKING_SPACE + NON_BREAKING_SPACE + "Inputs:" + EM_SPACE;
@@ -79,7 +80,9 @@ public class ResourceProcessPanel extends JPanel {
 	
     private ResourceProcessTableModel resourceProcessTableModel;
 
-	private JSpinner topSpinner;
+	private JSpinner moduleSpinner;
+	
+	private JSpinner weightSpinner;
 	
 	protected JTable pTable;
 
@@ -146,33 +149,57 @@ public class ResourceProcessPanel extends JPanel {
         columnModel.getColumn(ResourceProcessTableModel.RUNNING_STATE).setCellEditor(new RunningCellEditor());
         columnModel.getColumn(ResourceProcessTableModel.RUNNING_STATE).setPreferredWidth(15);
 
-        // Initialize with min 1, max 100, step 1
-        SpinnerNumberModel spinnerModel = new SpinnerNumberModel(1, 1, 200, 1);
         
-        topSpinner = new JSpinner(spinnerModel);	
+        // Initialize the weight spinner with min 0.1, max 1.0, step 0.1
+        SpinnerNumberModel weightSpinnerModel = new SpinnerNumberModel(0.5, 0.1, 1.0, 0.1);
+        
+        weightSpinner = new JSpinner(weightSpinnerModel);	
 		
      // In the renderer's constructor or setup:
         pTable.addPropertyChangeListener("tableCellEditor", e -> {
-        	topSpinner.setEnabled(!pTable.isEditing());
+        	weightSpinner.setEnabled(!pTable.isEditing());
         });
         
-        topSpinner.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
+        weightSpinner.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
 
-		int spinnerHeight = topSpinner.getPreferredSize().height + 2;  // +2 for cell border/margin
-        pTable.setRowHeight(spinnerHeight);
+		int weightSpinnerHeight = weightSpinner.getPreferredSize().height + 2;  // +2 for cell border/margin
+        pTable.setRowHeight(weightSpinnerHeight);
         
 		// 1. Get the editor component of your spinner:
-		Component spinnerEditor = topSpinner.getEditor();
+		Component weightSpinnerEditor = weightSpinner.getEditor();
 		// 2. Get the text field of your spinner's editor:
-		JFormattedTextField jftf = ((JSpinner.DefaultEditor) spinnerEditor).getTextField();
+		JFormattedTextField jftf0 = ((JSpinner.DefaultEditor) weightSpinnerEditor).getTextField();
 		// 3. Set a default size to the text field:
 //		jftf.setColumns(1);
 		// 4. Set the horizontal alignment
-		jftf.setHorizontalAlignment(SwingConstants.CENTER);
-		jftf.setAlignmentY(TOP_ALIGNMENT);
+		jftf0.setHorizontalAlignment(SwingConstants.CENTER);
+		jftf0.setAlignmentY(TOP_ALIGNMENT);
 		
-		columnModel.getColumn(ResourceProcessTableModel.NUM_MODULE).setCellRenderer(new SpinnerRenderer(topSpinner));
-        columnModel.getColumn(ResourceProcessTableModel.NUM_MODULE).setCellEditor(new SpinnerEditor());
+        
+        // Initialize the module spinner with min 1, max 200, step 1
+        SpinnerNumberModel moduleSpinnerModel = new SpinnerNumberModel(1, 1, 200, 1);
+        
+        moduleSpinner = new JSpinner(moduleSpinnerModel);	
+		
+     // In the renderer's constructor or setup:
+        pTable.addPropertyChangeListener("tableCellEditor", e -> {
+        	moduleSpinner.setEnabled(!pTable.isEditing());
+        });
+        
+        moduleSpinner.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
+
+		int spinnerHeight = moduleSpinner.getPreferredSize().height + 2;  // +2 for cell border/margin
+        pTable.setRowHeight(spinnerHeight);
+        
+		// 1. Get the editor component of your spinner:
+		Component spinnerEditor = moduleSpinner.getEditor();
+		// 2. Get the text field of your spinner's editor:
+		JFormattedTextField jftf1 = ((JSpinner.DefaultEditor) spinnerEditor).getTextField();
+		// 3. Set a default size to the text field:
+//		jftf.setColumns(1);
+		// 4. Set the horizontal alignment
+		jftf1.setHorizontalAlignment(SwingConstants.CENTER);
+		jftf1.setAlignmentY(TOP_ALIGNMENT);
         
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer() {
             @Override
@@ -186,12 +213,22 @@ public class ResourceProcessPanel extends JPanel {
                 return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             }
         };
+        
+		columnModel.getColumn(ResourceProcessTableModel.WEIGHT).setCellRenderer(new SpinnerRenderer(weightSpinner));
+        columnModel.getColumn(ResourceProcessTableModel.WEIGHT).setCellEditor(new SpinnerEditor());
+        
+        // Center the weight in this column
+        pTable.getColumnModel().getColumn(ResourceProcessTableModel.WEIGHT).setCellRenderer(centerRenderer);
+        columnModel.getColumn(ResourceProcessTableModel.WEIGHT).setPreferredWidth(25); 
+		
+		columnModel.getColumn(ResourceProcessTableModel.NUM_MODULE).setCellRenderer(new SpinnerRenderer(moduleSpinner));
+        columnModel.getColumn(ResourceProcessTableModel.NUM_MODULE).setCellEditor(new SpinnerEditor());
 
-        // Center the component in this column
+        // Center the number of modules in this column
         pTable.getColumnModel().getColumn(ResourceProcessTableModel.NUM_MODULE).setCellRenderer(centerRenderer);
         columnModel.getColumn(ResourceProcessTableModel.NUM_MODULE).setPreferredWidth(25);
 
-     // Center the component in this column
+        // Center the max num of modules in this column
         pTable.getColumnModel().getColumn(ResourceProcessTableModel.MAX_MODULE).setCellRenderer(centerRenderer);
         columnModel.getColumn(ResourceProcessTableModel.MAX_MODULE).setPreferredWidth(25); 
         
@@ -225,7 +262,7 @@ public class ResourceProcessPanel extends JPanel {
     	int numRow = resourceProcessTableModel.getRowCount();
     	for (int i=0; i< numRow; i++) {	
     		resourceProcessTableModel.fireTableCellUpdated(i, ResourceProcessTableModel.RUNNING_STATE);
-    		
+    		resourceProcessTableModel.fireTableCellUpdated(i, ResourceProcessTableModel.WEIGHT);
     		resourceProcessTableModel.fireTableCellUpdated(i, ResourceProcessTableModel.NUM_MODULE);
 
     		resourceProcessTableModel.fireTableCellUpdated(i, ResourceProcessTableModel.DUTY_PERCENT);
@@ -244,7 +281,8 @@ public class ResourceProcessPanel extends JPanel {
                 implements EntityModel, ToolTipTableModel {
 		public static final int RUNNING_STATE = 0;
 //        private static final int BUILDING_NAME = 1;		
-        private static final int NUM_MODULE = RUNNING_STATE + 1;
+		public static final int WEIGHT = RUNNING_STATE + 1;
+        private static final int NUM_MODULE = WEIGHT + 1;
         private static final int MAX_MODULE = NUM_MODULE + 1;
         public static final int PROCESS_NAME = MAX_MODULE + 1;
         private static final int DUTY_PERCENT = PROCESS_NAME + 1;
@@ -315,7 +353,7 @@ public class ResourceProcessPanel extends JPanel {
 
         @Override
         public boolean isCellEditable(int rowIndex, int columnIndex) {
-            return (columnIndex == RUNNING_STATE || columnIndex == NUM_MODULE);
+            return (columnIndex == RUNNING_STATE || columnIndex == WEIGHT || columnIndex == NUM_MODULE);
         }
 
         @Override
@@ -323,13 +361,14 @@ public class ResourceProcessPanel extends JPanel {
             switch(columnIndex) {
                 case RUNNING_STATE: return ResourceProcess.ProcessState.class;
 //                case BUILDING_NAME: return Building.class;
-                case NUM_MODULE: return JSpinner.class;
-                case MAX_MODULE: return Integer.class;
-                case PROCESS_NAME: return ResourceProcess.class;
-                case DUTY_PERCENT: return Double.class; 
-                case INPUT_SCORE: return Double.class;
-                case OUTPUT_SCORE: return Double.class;
-                case SCORE: return Double.class;
+                case WEIGHT: 		return Double.class;
+                case NUM_MODULE: 	return JSpinner.class;
+                case MAX_MODULE: 	return Integer.class;
+                case PROCESS_NAME: 	return ResourceProcess.class;
+                case DUTY_PERCENT: 	return Double.class; 
+                case INPUT_SCORE: 	return Double.class;
+                case OUTPUT_SCORE: 	return Double.class;
+                case SCORE: 		return Double.class;
                 default:
                     throw new IllegalArgumentException("Column unknown " + columnIndex);
             }
@@ -340,13 +379,14 @@ public class ResourceProcessPanel extends JPanel {
             switch(columnIndex) {
                 case RUNNING_STATE: return "S";
 //                case BUILDING_NAME: return BUILDING;
-                case NUM_MODULE: return "# M";
-                case MAX_MODULE: return "Max M";
-                case PROCESS_NAME: return "Process";
-                case DUTY_PERCENT: return "% Duty";
-                case INPUT_SCORE: return "In";
-                case OUTPUT_SCORE: return "Out";
-                case SCORE: return "Score";
+                case WEIGHT: 		return "Weight";
+                case NUM_MODULE: 	return "# Mods";
+                case MAX_MODULE: 	return "Max Mods";
+                case PROCESS_NAME: 	return "Process";
+                case DUTY_PERCENT: 	return "% Duty";
+                case INPUT_SCORE: 	return "In";
+                case OUTPUT_SCORE: 	return "Out";
+                case SCORE: 		return "Score";
                 default:
                     throw new IllegalArgumentException("Column unknown " + columnIndex);
             }
@@ -359,6 +399,10 @@ public class ResourceProcessPanel extends JPanel {
             if (columnIndex == RUNNING_STATE) {
 	            ProcessState s = (ProcessState) aValue;
 	            p.setProcessState(s);
+            }
+            else if (columnIndex == WEIGHT) {
+            	double newWeight = (Double) aValue;
+            	p.setWeight(newWeight); 
             }
             
             else if (columnIndex == NUM_MODULE) {
@@ -374,13 +418,14 @@ public class ResourceProcessPanel extends JPanel {
             switch(column) {
                 case RUNNING_STATE: return p.getState();
 //                case BUILDING_NAME: return getBuilding(row);
-                case NUM_MODULE: return p.getNumModules();
-                case MAX_MODULE: return p.getMaxModules();
-                case PROCESS_NAME: return p;
-                case DUTY_PERCENT: return getFormattedScore(p.getPercentDuty());
-                case INPUT_SCORE: return getFormattedScore(p.getInputScore());
-                case OUTPUT_SCORE: return getFormattedScore(p.getOutputScore());
-                case SCORE: return getFormattedScore(p.getOverallScore());
+                case WEIGHT: 		return p.getWeight();
+                case NUM_MODULE: 	return p.getNumModules();
+                case MAX_MODULE: 	return p.getMaxModules();
+                case PROCESS_NAME: 	return p;
+                case DUTY_PERCENT: 	return getFormattedScore(p.getPercentDuty());
+                case INPUT_SCORE: 	return getFormattedScore(p.getInputScore());
+                case OUTPUT_SCORE: 	return getFormattedScore(p.getOutputScore());
+                case SCORE: 		return getFormattedScore(p.getOverallScore());
                 default:
                     throw new IllegalArgumentException("Column unknown " + column);
             }
@@ -443,6 +488,9 @@ public class ResourceProcessPanel extends JPanel {
                     case INPUTS_UNAVAILABLE -> "Input Resource Unavailable";
                 };
             }
+            else if (col == WEIGHT) {
+                return "The weight for this resource process in this building";
+            }
             else if (col == NUM_MODULE) {
                 return "The number of running modules currently activated";
             }
@@ -485,6 +533,7 @@ public class ResourceProcessPanel extends JPanel {
             // Future: Use another tool tip manager to align text to improve tooltip readability			
             result.append(PROCESS).append(process.getProcessName()).append(BR);
 //            result.append(BUILDING_HEADER).append(building.getName()).append(BR);
+            result.append(WEIGHT).append(process.getWeight()).append(BR);
             result.append(MAX_NUM_MODULES).append(process.getMaxModules()).append(BR);
             result.append(POWER_REQ).append(StyleManager.DECIMAL2_KW.format
             		(process.getkWRequired())).append(BR);
@@ -587,18 +636,34 @@ public class ResourceProcessPanel extends JPanel {
                 boolean isSelected, int row, int column) {
         	
         	ResourceProcess rp = getProcess(row);
-        	int maxModules = rp.getMaxModules();
-        	int modules = (Integer) value;
         	
-        	logger.info("Selecting '" + rp + "': " + modules + " modules activated ( " + maxModules + " max)");
+        	if (column == 2) {
         	
-            spinnerModel = new SpinnerNumberModel(modules, 1, maxModules, 1);
+	        	int maxModules = rp.getMaxModules();
+	        	int modules = (Integer) value;
+	        	
+	        	logger.info("Selecting '" + rp + "'. Activating " + modules + " modules (max: " + maxModules + ")");
+	        	
+	            spinnerModel = new SpinnerNumberModel(modules, 1, maxModules, 1);
+	            
+	            spinner = new JSpinner(spinnerModel);
+	        	
+	            spinner.setValue(modules);
+        	}
+        	else if (column == 1) {
+            	
+	        	double weight = Math.round((Double) value * 100.0)/100.0;
+	        	
+	        	logger.info("Selecting '" + rp + "'. Activating " + weight + " weight");
+	        	
+	            spinnerModel = new SpinnerNumberModel(weight, 0.1, 1.0, 0.1);
+	            
+	            spinner = new JSpinner(spinnerModel);
+	        	
+	            spinner.setValue(weight); 
+        	}
             
-            spinner = new JSpinner(spinnerModel);	
-        	
-            spinner.setValue(modules); // Set initial value from cell
-            
-            return spinner;          // Return the spinner component
+            return spinner;
         }
 
         @Override
