@@ -7,8 +7,6 @@
 package com.mars_sim.ui.swing.tool.svg;
 
 import java.net.URL;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -25,7 +23,7 @@ import org.apache.batik.util.XMLResourceDescriptor;
 /**
  * This is a static utility class that acts as a helper to load SVG images for use in the UI.
  */
-public class SVGLoader {
+class SVGLoader {
 
 	// Static members
 	private static final Logger logger = Logger.getLogger(SVGLoader.class.getName());
@@ -34,7 +32,6 @@ public class SVGLoader {
 	public static final String SLASH = "/";
 	public static final String DOT = ".";
 	
-	private static Map<String, GraphicsNode> svgCache;
 	private static SAXSVGDocumentFactory svgFactory;
 	
 	/**
@@ -50,13 +47,7 @@ public class SVGLoader {
 	 * @return GraphicsNode containing SVG image or null if none found.
 	 */
 	public static GraphicsNode getSVGImage(String prefix, String name) {
-		if (svgCache == null) 
-			svgCache = new HashMap<>();
-
 		String fileName = SVG_DIR + prefix.replace(DOT, SLASH) + SLASH + name;
-		if (svgCache.containsKey(fileName)) {
-			return svgCache.get(fileName);
-		}
 
 		// Go ahead and find an image
 		GraphicsNode found = null;
@@ -79,10 +70,6 @@ public class SVGLoader {
 								+ resource + "'");
 			}
 		}
-
-		// All push the result even if null to avoid repeatedly searchign for non-existent images.
-		svgCache.put(fileName, found);
-
 		return found;
 	}
 
