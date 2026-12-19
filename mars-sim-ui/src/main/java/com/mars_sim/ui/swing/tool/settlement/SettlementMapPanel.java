@@ -166,7 +166,7 @@ public class SettlementMapPanel extends JPanel
 			mapLayers.add(new BuildingMapLayer(this, new Properties()));
 		}
 
-		if (settlement == null) {
+		if (settlement == null && !settlements.isEmpty()) {
 			settlement = settlements.get(0);
 		}
 		setLayout(new BorderLayout());
@@ -336,6 +336,7 @@ public class SettlementMapPanel extends JPanel
 		if (!newSettlement.equals(settlement)) {
 			this.settlement = newSettlement;
 			selectedEntity = null;
+			listener.selectedEntity(null);
 
 			center = new LocalPosition(0D, 0D);
 			SwingHelper.runInEDT(() -> {

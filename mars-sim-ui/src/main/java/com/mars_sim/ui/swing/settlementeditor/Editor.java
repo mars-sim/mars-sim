@@ -130,6 +130,7 @@ public class Editor
             SettlementTemplate selectedTemplate = (SettlementTemplate) templateSelector.getSelectedItem();
             if (selectedTemplate != null) {
                 loadTemplate(selectedTemplate);
+                map.setSettlement(renderedSettlement);
             }
         });
         selectorPanel.add(templateSelector);
@@ -185,9 +186,6 @@ public class Editor
         var spec = new InitialSettlement("Editor", "NASA", template.getName(), 0,
                                         Coordinates.getRandomLocation(), null);
         renderedSettlement = settlementBuilder.createSettlement(template, spec, null);
-
-        if (map != null)
-            map.setSettlement(renderedSettlement);
     }
 
     /**

@@ -50,7 +50,7 @@ class SettlementBanner {
     private String wsString;
     private String odString;
     private String zaString;
-    private String resourceCache;
+    private String resourceCache = "";
 
     public SettlementBanner(Weather weather, SurfaceFeatures surfaceFeatures, OrbitInfo orbitInfo) {
         this.weather = weather;
@@ -106,21 +106,25 @@ class SettlementBanner {
         }
 
         if (cacheChanged) {
-            StringBuilder sb = new StringBuilder();
-            var ds = s.getDustStorm();
-            if (ds != null) {
-                sb.append(ds.getDescription());
-            }
-            sb.append(TEMPERATURE).append(tString);
-            sb.append(WINDSPEED).append(wsString);
-            sb.append(ZENITH_ANGLE).append(zaString);
-            sb.append(OPTICAL_DEPTH).append(odString);
-            sb.append(resourceCache);
-
-            // Must do via EDT to get scrolling to work ???
-            var text = sb.toString();
-            SwingHelper.runInEDT(() -> banner.setLcdText(text));
+            updateText(s);
         }
+    }
+
+    private void updateText(Settlement s) {
+        StringBuilder sb = new StringBuilder();
+        var ds = s.getDustStorm();
+        if (ds != null) {
+            sb.append(ds.getDescription());
+        }
+        sb.append(TEMPERATURE).append(tString);
+        sb.append(WINDSPEED).append(wsString);
+        sb.append(ZENITH_ANGLE).append(zaString);
+        sb.append(OPTICAL_DEPTH).append(odString);
+        sb.append(resourceCache);
+
+        // Must do via EDT to get scrolling to work ???
+        var text = sb.toString();
+        SwingHelper.runInEDT(() -> banner.setLcdText(text));
     }
 
     
@@ -136,6 +140,7 @@ class SettlementBanner {
                 yestersolResources.entrySet().stream()
             .map(e -> e.getValue() + " kg " + ResourceUtil.findAmountResourceName(e.getKey()))
             .collect(Collectors.joining(", ", "(", ")"));
+        updateText(s);
     }
 
     /**
