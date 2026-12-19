@@ -3,6 +3,7 @@ package com.mars_sim.core.mission.predefined;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.stream.Stream;
@@ -22,12 +23,11 @@ import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.job.util.JobType;
 import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.core.person.ai.mission.VehicleMission;
-import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
-import com.mars_sim.core.person.ai.mission.meta.MeteorologyFieldStudyMeta;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.science.ScienceType;
 import com.mars_sim.core.science.ScientificStudy;
+import com.mars_sim.core.science.StudyStatus;
 import com.mars_sim.core.test.MarsSimUnitTest;
 
 class FieldStudyMetaTest extends MarsSimUnitTest {
@@ -40,7 +40,7 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
         var site = s.getCoordinates().getNewLocation(new Direction(0), 10);
         var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
 
-        ScientificStudy study = createStudy(crew.leader(), ScienceType.ASTROBIOLOGY);
+        ScientificStudy study = createStudy(crew.leader(), ScienceType.ASTROBIOLOGY, true);
         var m = (MissionVehicleProject) mt.constructInstance(crew, new CreateParameters(), study, site);
 
         assertNotNull(m, "Field Study mission instance should not be null");
@@ -57,8 +57,19 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
         assertEquals(FieldStudyStep.class, steps.get(3).getClass(), "Fourth step should be a FieldStudyStep");
     }
 
-    private ScientificStudy createStudy(Person leader, ScienceType science) {
-        return getSim().getScientificStudyManager().createScientificStudy(leader, science, 1);
+    private ScientificStudy createStudy(Person leader, ScienceType science, boolean active) {
+        var study = getSim().getScientificStudyManager().createScientificStudy(leader, science, 1);
+
+        if (active) {
+            // Activate the study if it should be active
+            study.addProposalWorkTime(study.getTotalProposalWorkTimeRequired() + 1);
+            study.timePassing(createPulse(1000));
+
+            // Advance through Invite stage
+            study.timePassing(createPulse(1000));
+            assertEquals(StudyStatus.RESEARCH_PHASE, study.getPhase(), "Study should be ready for Mission");
+        }
+        return study;
     }
 
     @Test 
@@ -70,7 +81,7 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
 
         var p = new MissionVehicleProject("Test", MissionType.BIOLOGY, 0, crew);
 
-        var study = createStudy(crew.leader(), ScienceType.ASTROBIOLOGY);
+        var study = createStudy(crew.leader(), ScienceType.ASTROBIOLOGY, true);
         var step = new FieldStudyStep(p, study, 200);
 
         SuppliesManifest manifest = new SuppliesManifest();
@@ -96,7 +107,7 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
 
         var p = new MissionVehicleProject("Test", MissionType.METEOROLOGY, 0, crew);
 
-        var study = createStudy(crew.leader(), ScienceType.METEOROLOGY);
+        var study = createStudy(crew.leader(), ScienceType.METEOROLOGY, true);
         var step = new FieldStudyStep(p, study, 200);
 
         SuppliesManifest manifest = new SuppliesManifest();
@@ -115,13 +126,25 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
     }
     
     @Test
+    void testConstructSearchFailure() throws MissionCreationException {
+        var mt = FieldStudyMeta.createBiology();
+
+        var s = buildSettlement("Test");
+
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
+        createStudy(crew.leader(), ScienceType.ASTROBIOLOGY, false);
+
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+    }
+
+    @Test
     void testConstructSearch() throws MissionCreationException {
         var mt = FieldStudyMeta.createBiology();
 
         var s = buildSettlement("Test");
 
         var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
-        createStudy(crew.leader(), ScienceType.ASTROBIOLOGY);
+        createStudy(crew.leader(), ScienceType.ASTROBIOLOGY, true);
 
         var m = (VehicleMission) mt.constructInstance(crew, new CreateParameters());
 
@@ -133,9 +156,9 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
 
     static Stream<FieldStudyMeta> fieldStudyMetaSubclasses() {
         return Stream.of(
-            new AreologyFieldStudyMeta(),
+            FieldStudyMeta.createAreology(),
             FieldStudyMeta.createBiology(),
-            new MeteorologyFieldStudyMeta()
+            FieldStudyMeta.createMeteorology()
         );
     }
     
