@@ -48,8 +48,9 @@ import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
 
 
-@SuppressWarnings({ "serial" })
-
+/**
+ * This class provides the control overlay for the settlement map. It has the Weather Panel and the Settlement Banner.
+ */
 class SettlementControlLayer {
 
     private static final Color BACKGROUND_COLOR = new Color(0,0,0,128);
@@ -83,7 +84,7 @@ class SettlementControlLayer {
      * @param weatherVisible whether the weather panel should be visible.
      * @param bannerVisible whether the banner bar should be visible.
      */
-    public SettlementControlLayer(UIContext context, SettlementMapPanel mapPanel,
+    public SettlementControlLayer(UIContext context, SettlementMapPanel mapPanel, boolean activeMode,
         boolean bannerVisible, boolean weatherVisible) {
         this.mapPanel = mapPanel;
         this.context = context;
@@ -92,7 +93,7 @@ class SettlementControlLayer {
         this.unitManager = sim.getUnitManager();
         
         var masterClock = sim.getMasterClock();
-        var  weather = sim.getWeather();
+        var weather = sim.getWeather();
         var surfaceFeatures = sim.getSurfaceFeatures();
         var orbitInfo = sim.getOrbitInfo();
 
@@ -109,31 +110,34 @@ class SettlementControlLayer {
             }
         };
 
-        buildSettlementNameComboBox();
-        bannerBar = new SettlementBanner(weather, surfaceFeatures, orbitInfo);
-        bannerBar.setVisible(bannerVisible);
-        weatherPanel = new WeatherPanel(mapPanel, weather, surfaceFeatures, orbitInfo, masterClock);
-        weatherPanel.setVisible(weatherVisible);
-
-        JPanel selectionPanel = new JPanel();
-        selectionPanel.setBackground(BACKGROUND_COLOR);
-        selectionPanel.setOpaque(false);
-        selectionPanel.add(settlementListBox, BorderLayout.NORTH);
-
+        JPanel overlayPanel = new JPanel(new BorderLayout(20, 20));
+        overlayPanel.setBackground(BACKGROUND_COLOR);
+        overlayPanel.setOpaque(false);
+        
         JPanel centerPanel = new JPanel(new BorderLayout(2, 2));
         centerPanel.setBackground(BACKGROUND_COLOR);
         centerPanel.setOpaque(false);
 
-        centerPanel.add(selectionPanel, BorderLayout.NORTH);
-        centerPanel.add(weatherPanel, BorderLayout.WEST);
+        if (activeMode) {
+            buildSettlementNameComboBox();
+            bannerBar = new SettlementBanner(weather, surfaceFeatures, orbitInfo);
+            bannerBar.setVisible(bannerVisible);
+            overlayPanel.add(bannerBar.getComponent(), BorderLayout.NORTH);
+
+            weatherPanel = new WeatherPanel(mapPanel, weather, surfaceFeatures, orbitInfo, masterClock);
+            weatherPanel.setVisible(weatherVisible);
+
+            JPanel selectionPanel = new JPanel();
+            selectionPanel.setBackground(BACKGROUND_COLOR);
+            selectionPanel.setOpaque(false);
+            selectionPanel.add(settlementListBox, BorderLayout.NORTH);
+
+            centerPanel.add(selectionPanel, BorderLayout.NORTH);
+            centerPanel.add(weatherPanel, BorderLayout.WEST);
+        }
         var controlPanel = buildControlPanel();
         centerPanel.add(controlPanel, BorderLayout.EAST);
-   
-        JPanel overlayPanel = new JPanel(new BorderLayout(20, 20));
-        overlayPanel.setBackground(BACKGROUND_COLOR);
-        overlayPanel.setOpaque(false);
         overlayPanel.add(centerPanel, BorderLayout.CENTER);
-        overlayPanel.add(bannerBar.getComponent(), BorderLayout.NORTH);
         
         mapPanel.add(overlayPanel, BorderLayout.CENTER);
     }
@@ -241,7 +245,7 @@ class SettlementControlLayer {
     private JSlider buildZoomSlider() {
         Color col = Color.lightGray;
 
-        var zoomSlider = new JSlider(SwingConstants.VERTICAL, 1, 150, 10);
+        var zoomSlider = new JSlider(SwingConstants.VERTICAL, 1, 100, 10);
         zoomSlider.setLayout(new FlowLayout(FlowLayout.RIGHT, 5, 75));
         zoomSlider.setPreferredSize(new Dimension(50, 400));
         zoomSlider.setSize(new Dimension(50, 400));
@@ -253,7 +257,7 @@ class SettlementControlLayer {
         zoomSlider.setBackground(col);
 
         Dictionary<Integer, JLabel> labelTable = new Hashtable<>();
-        for (int i : new int[]{150, 100, 75, 50, 30, 20, 10, 1}) {
+        for (int i : new int[]{100, 75, 50, 30, 20, 10, 1}) {
             var lb = new JLabel(String.valueOf(i));
             lb.setForeground(col);
             labelTable.put(Integer.valueOf(i), lb);

@@ -85,7 +85,7 @@ public class SettlementMapPanel extends JPanel
 
 	private Settlement settlement;
 
-	private SettlementControlLayer controlLayer;
+	private final SettlementControlLayer controlLayer;
 
 	private DayNightMapLayer dayNightMapLayer;
 
@@ -107,7 +107,11 @@ public class SettlementMapPanel extends JPanel
 	private final UIContext context;
 
 	/**
-	 * Constructor 1: A panel for displaying a settlement map.
+	 * A panel for displaying a settlement map.
+	 * If there is no userSettings the map uses passive mnode. This mode show shows the Buildings
+	 * @param context the UI context
+	 * @param settlementWindow the listener for settlement map events
+	 * @param userSettings the user settings for initializing the panel
 	 */
 	public SettlementMapPanel(UIContext context, final SettlementMapListener settlementWindow,
 							  Properties userSettings) {
@@ -120,10 +124,14 @@ public class SettlementMapPanel extends JPanel
 		List<Settlement> settlements = new ArrayList<>(unitManager.getSettlements());
 		Collections.sort(settlements);
 
-		if (!settlements.isEmpty()) {
+		var bannerVisible = false;
+		var weatherVisible = false;
+		boolean activeMode = true;
+		if (userSettings != null) {
+			// Active mode
 
 			// Search for matching settlement
-			String userChoice = ((userSettings != null) && userSettings.containsKey(SETTLEMENT_PROP) ?
+			String userChoice = (userSettings.containsKey(SETTLEMENT_PROP) ?
 					userSettings.getProperty(SETTLEMENT_PROP) : null);
 			if (userChoice != null) {
 				for (Settlement s : settlements) {
@@ -133,25 +141,40 @@ public class SettlementMapPanel extends JPanel
 				}
 			}
 
-			if (settlement == null) {
-				settlement = settlements.get(0);
-			}
+			// Initialize data members.
+			var xPos = UIConfig.extractDouble(userSettings, X_PROP, 0D);
+			var yPos = UIConfig.extractDouble(userSettings, Y_PROP, 0D);
+			center = new LocalPosition(xPos, yPos);
+			
+			rotation = UIConfig.extractDouble(userSettings, ROTATION_PROP, 0D);
+			// Always quantize stored scale
+			scale = UIConfig.extractDouble(userSettings, SCALE_PROP, DEFAULT_SCALE);
+			
+			bannerVisible = Boolean.parseBoolean(userSettings.getProperty(BANNER_PROP, "true"));
+			weatherVisible = Boolean.parseBoolean(userSettings.getProperty(WEATHER_PROP, "true"));
+
+			initUserLayers(context, userSettings);
+		}
+		else {
+			// Passive mode
+			activeMode = false;
+			center = new LocalPosition(0D, 0D);
+			rotation = 0D;
+			scale = DEFAULT_SCALE;
+
+			mapLayers = new ArrayList<>();
+			mapLayers.add(new BackgroundTileMapLayer(this));
+			mapLayers.add(new BuildingMapLayer(this, new Properties()));
 		}
 
+		if (settlement == null) {
+			settlement = settlements.get(0);
+		}
 		setLayout(new BorderLayout());
 
 		setDoubleBuffered(true);
-
-		// Initialize data members.
-		var xPos = UIConfig.extractDouble(userSettings, X_PROP, 0D);
-		var yPos = UIConfig.extractDouble(userSettings, Y_PROP, 0D);
-		center = new LocalPosition(xPos, yPos);
-		
-		rotation = UIConfig.extractDouble(userSettings, ROTATION_PROP, 0D);
-		// Always quantize stored scale
-		scale = UIConfig.extractDouble(userSettings, SCALE_PROP, DEFAULT_SCALE);
-		
-		initLayers(context, userSettings);
+				
+		controlLayer = new SettlementControlLayer(context, this, activeMode, bannerVisible, weatherVisible);
 
 		// Ensure all Swing mutations happen on EDT
 		SwingHelper.runInEDT(() -> {
@@ -185,7 +208,7 @@ public class SettlementMapPanel extends JPanel
 	 *
 	 * @param desktop
 	 */
-	private void initLayers(UIContext desktop, Properties userSettings) {
+	private void initUserLayers(UIContext desktop, Properties userSettings) {
 
 		// Set up the dayNightMapLayer layers
 		dayNightMapLayer = new DayNightMapLayer(this, desktop.getSimulation().getSurfaceFeatures(), userSettings);
@@ -200,10 +223,6 @@ public class SettlementMapPanel extends JPanel
 		mapLayers.add(new VehicleMapLayer(this, userSettings));
 		mapLayers.add(new PersonMapLayer(this, userSettings));
 		mapLayers.add(new RobotMapLayer(this, userSettings));
-		
-		var bannerVisible = Boolean.parseBoolean(userSettings.getProperty(BANNER_PROP, "true"));
-		var weatherVisible = Boolean.parseBoolean(userSettings.getProperty(WEATHER_PROP, "true"));
-		controlLayer = new SettlementControlLayer(desktop, this, bannerVisible, weatherVisible);
 	}
 
 	/**
@@ -328,9 +347,10 @@ public class SettlementMapPanel extends JPanel
 	 *
 	 * @param newSettlement the settlement.
 	 */
-	synchronized void setSettlement(Settlement newSettlement) {
+	public synchronized void setSettlement(Settlement newSettlement) {
 		if (!newSettlement.equals(settlement)) {
 			this.settlement = newSettlement;
+			center = new LocalPosition(0D, 0D);
 			SwingHelper.runInEDT(() -> {
 				controlLayer.setSelectedSettlement(newSettlement);
 				repaint();
