@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mars_sim.core.building.config.BuildingSpec;
+import com.mars_sim.core.building.config.GenerationSpec;
+import com.mars_sim.core.building.function.FunctionType;
 
 /**
  * Generators help files for a BuildingSpec showing the details of the Functions allocated
@@ -38,6 +40,13 @@ public class BuildingGenerator extends TypeGenerator<BuildingSpec>{
                         .getConstructionStageInfoByName(r.getName());
         if (stage != null) {
             scope.put("construction", stage);
+        }
+
+        if (r.getFunctionSpec(FunctionType.POWER_GENERATION) instanceof GenerationSpec gpg) {
+            scope.put("power_generation", gpg);
+        }
+        if (r.getFunctionSpec(FunctionType.THERMAL_GENERATION) instanceof GenerationSpec ght) {
+            scope.put("thermal_generation", ght);
         }
     }
 

@@ -25,20 +25,20 @@
 {{/building.functionSupported}}
 
 
-{{^building.powerSource.isEmpty}}
+{{#power_generation}}
 ## Power Sources
       
-{{#building.powerSource}}
+{{#power_generation.sources}}
 - {{type}}
-{{/building.powerSource}}
-{{/building.powerSource.isEmpty}}
+{{/power_generation.sources}}
+{{/power_generation}}
 
-{{^building.heatSource.isEmpty}}
+{{^thermal_generation}}
 ## Heating Sources
 
-{{#building.heatSource}}
+{{#thermal_generation.sources}}
 - {{type}}
-{{/building.heatSource}}
-{{/building.heatSource.isEmpty}}
+{{/thermal_generation.sources}}
+{{/thermal_generation}}
 
 {{>footer}}

@@ -24,27 +24,27 @@
       </ul>
     </div>
 
-    {{^building.powerSource.isEmpty}}
+    {{#power_generation}}
     <div id="powersources" class="detailsSection">
       <h3>Power Sources</h3>
       <ul>
-      {{#building.powerSource}}
+      {{#power_generation.sources}}
         <li>{{type}}</li>
-      {{/building.powerSource}}
+      {{/power_generation.sources}}
       </ul>
     </div>
-    {{/building.powerSource.isEmpty}}
+    {{/power_generation}}
 
-    {{^building.heatSource.isEmpty}}
+    {{#thermal_generation}}
     <div id="heatsources"  class="detailsSection">
       <h3>Heating Sources</h3>
       <ul>
-      {{#building.heatSource}}
+      {{#thermal_generation.sources}}
         <li>{{type}}</li>
-      {{/building.heatSource}}
+      {{/thermal_generation.sources}}
       </ul>
     </div>
-    {{/building.heatSource.isEmpty}}
+    {{/thermal_generation}}
 
     </br>
     <a href="index.html">Back to Building list</a>
