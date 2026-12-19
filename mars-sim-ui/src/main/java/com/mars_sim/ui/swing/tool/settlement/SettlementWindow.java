@@ -4,7 +4,6 @@
  * @date 2025-08-07
  * @author Lars Naesbye Christensen
  */
-
 package com.mars_sim.ui.swing.tool.settlement;
 
 import java.awt.BorderLayout;
@@ -37,7 +36,8 @@ import com.mars_sim.ui.swing.tool.SpotlightLayerUI;
  * The SettlementWindow is a tool window that displays the Settlement Map Tool.
  */
 @SuppressWarnings("serial")
-public class SettlementWindow extends ContentPanel implements ConfigurableWindow {
+public class SettlementWindow extends ContentPanel
+		implements ConfigurableWindow, SettlementMapListener {
 
 
 	private static final int HORIZONTAL = 800;
@@ -53,7 +53,6 @@ public class SettlementWindow extends ContentPanel implements ConfigurableWindow
 	private static final String SETTLEMENT_MAP = " Map: ";
 
 	private JLabel mapXYLabel;
-	private JLabel popLabel;
 	private JLabel hotspotLabel;
 	private JPanel subPanel;
 
@@ -100,11 +99,6 @@ public class SettlementWindow extends ContentPanel implements ConfigurableWindow
 		JStatusBar statusBar = new JStatusBar(3, 3, HEIGHT_STATUS_BAR);
         statusBar.setBorder(BorderFactory.createEmptyBorder(1, 0, 0, 0));
 
-        popLabel = new JLabel();
-        popLabel.setVerticalAlignment(SwingConstants.CENTER);
-        popLabel.setHorizontalAlignment(SwingConstants.LEFT);
-        popLabel.setFont(font);
-
 	    hotspotLabel = new JLabel();
 	    hotspotLabel.setVerticalAlignment(SwingConstants.CENTER);
 	    hotspotLabel.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -115,10 +109,6 @@ public class SettlementWindow extends ContentPanel implements ConfigurableWindow
 	    mapXYLabel.setVerticalAlignment(SwingConstants.CENTER);
 	    mapXYLabel.setHorizontalAlignment(SwingConstants.LEFT);
 	    mapXYLabel.setFont(font);
-    
-	    JPanel popPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 3));
-	    popPanel.add(popLabel);
-	    statusBar.addLeftComponent(popPanel, false);
 	    
 	    JPanel centerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 4));
 	    centerPanel.setAlignmentY(CENTER_ALIGNMENT);
@@ -136,25 +126,18 @@ public class SettlementWindow extends ContentPanel implements ConfigurableWindow
 	 *
 	 * @param point
 	 */
-	void setMapXYCoord(LocalPosition point) {
+	@Override
+	public void setMapXYCoord(LocalPosition point) {
 		mapXYLabel.setText(SETTLEMENT_MAP + point.getShortFormat());
-	}
-
-	/**
-	 * Sets the population label.
-	 *
-	 * @param pop
-	 */
-	void setPop(int pop) {
-        popLabel.setText(POPULATION + pop + WHITESPACES_2);
 	}
 
 	/**
 	 * Show how many hotspots are currently active.
 	 * @param hotspots
 	 */
-	void setHotspot(int hotspots) {
-        hotspotLabel.setText("Hotspots: " + hotspots + WHITESPACES_2);
+	@Override
+	public void setHotspot(int hotspotCount) {
+        hotspotLabel.setText("Hotspots: " + hotspotCount + WHITESPACES_2);
 	}
 
 	/**
@@ -165,7 +148,6 @@ public class SettlementWindow extends ContentPanel implements ConfigurableWindow
 	@Override
 	public void clockUpdate(ClockPulse pulse) {
 		mapPanel.update(pulse);
-		setPop(mapPanel.getSettlement().getNumCitizens());
 	}
 
 	/**
