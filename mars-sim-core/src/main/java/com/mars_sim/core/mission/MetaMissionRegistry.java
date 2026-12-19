@@ -12,15 +12,13 @@ import java.util.List;
 import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
+import com.mars_sim.core.mission.predefined.FieldStudyMeta;
 import com.mars_sim.core.mission.predefined.LandmarkMetaMission;
 import com.mars_sim.core.mission.predefined.TestDriveMetaMission;
 import com.mars_sim.core.person.ai.mission.MissionType;
-import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
-import com.mars_sim.core.person.ai.mission.meta.BiologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.ConstructionMissionMeta;
 import com.mars_sim.core.person.ai.mission.meta.DeliveryMeta;
 import com.mars_sim.core.person.ai.mission.meta.EmergencySupplyMeta;
-import com.mars_sim.core.person.ai.mission.meta.MeteorologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.MiningMeta;
 import com.mars_sim.core.person.ai.mission.meta.RescueSalvageVehicleMeta;
 import com.mars_sim.core.person.ai.mission.meta.TradeMeta;
@@ -56,15 +54,15 @@ public class MetaMissionRegistry {
 		List<MetaMission> newMissions = new ArrayList<>();
 
 		// Populate metaMissions list with all meta missions.
-		newMissions.add(new AreologyFieldStudyMeta());
-		newMissions.add(new BiologyFieldStudyMeta());
+		newMissions.add(FieldStudyMeta.createAreology());
+		newMissions.add(FieldStudyMeta.createBiology());
 		newMissions.add(new ConstructionMissionMeta());
 		newMissions.add(new CollectIceMeta());
 		newMissions.add(new CollectRegolithMeta());
 		newMissions.add(new DeliveryMeta());
 		newMissions.add(new ExplorationMeta());
 		newMissions.add(new EmergencySupplyMeta());
-		newMissions.add(new MeteorologyFieldStudyMeta());
+		newMissions.add(FieldStudyMeta.createMeteorology());
 		newMissions.add(new MiningMeta());
 		newMissions.add(new RescueSalvageVehicleMeta());
 		newMissions.add(new TradeMeta());

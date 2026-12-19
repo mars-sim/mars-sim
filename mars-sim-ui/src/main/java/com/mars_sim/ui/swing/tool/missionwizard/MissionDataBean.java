@@ -21,17 +21,15 @@ import com.mars_sim.core.mission.MetaMissionRegistry;
 import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
+import com.mars_sim.core.mission.predefined.FieldStudyMeta;
 import com.mars_sim.core.mission.predefined.LandmarkMetaMission;
 import com.mars_sim.core.mission.predefined.TestDriveMetaMission;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.mission.MissionType;
-import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
-import com.mars_sim.core.person.ai.mission.meta.BiologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.ConstructionMissionMeta;
 import com.mars_sim.core.person.ai.mission.meta.DeliveryMeta;
 import com.mars_sim.core.person.ai.mission.meta.EmergencySupplyMeta;
-import com.mars_sim.core.person.ai.mission.meta.MeteorologyFieldStudyMeta;
 import com.mars_sim.core.person.ai.mission.meta.MiningMeta;
 import com.mars_sim.core.person.ai.mission.meta.RescueSalvageVehicleMeta;
 import com.mars_sim.core.person.ai.mission.meta.TradeMeta;
@@ -89,12 +87,8 @@ class MissionDataBean {
 		// Create the mission roster;this is for the new single constructor per Mission pattern
 		var roster = getRoster();
 		Mission mission = switch (meta) {
-			case AreologyFieldStudyMeta m -> m
-					.constructInstance(roster, study, routePoints.get(0));
-			case BiologyFieldStudyMeta m -> m
-					.constructInstance(roster, study, routePoints.get(0));
-			case MeteorologyFieldStudyMeta m -> m
-					.constructInstance(roster, study, routePoints.get(0));
+			case FieldStudyMeta m -> m
+					.constructInstance(roster, createParameters, study, routePoints.get(0));
 			case ConstructionMissionMeta m -> m
 					.constructInstance(mixedMembers, startingSettlement, constructionSite, constructionVehicles);
 			case CollectIceMeta m -> m.constructInstance(roster, createParameters, routePoints);

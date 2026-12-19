@@ -99,7 +99,7 @@ abstract class CollectResourceMeta extends AbstractMetaMission {
 			throw new MissionCreationException("mission.collection.nosites");
 		}					
 
-		return createCollectionMission(crew, parameters, sites);
+		return constructInstance(crew, parameters, sites);
 	}
 
 	/**
@@ -198,10 +198,6 @@ abstract class CollectResourceMeta extends AbstractMetaMission {
 	 * @return a new instance of the collection mission.
 	 */
 	public Mission constructInstance(Roster crew, CreateParameters parameters, List<Coordinates> sites) {
-		return createCollectionMission(crew, parameters, sites);
-	}
-
-	protected Mission createCollectionMission(Roster crew, CreateParameters parameters, List<Coordinates> sites) {
 
         Settlement base = crew.leader().getAssociatedSettlement();
         Coordinates lastLocation = base.getCoordinates();

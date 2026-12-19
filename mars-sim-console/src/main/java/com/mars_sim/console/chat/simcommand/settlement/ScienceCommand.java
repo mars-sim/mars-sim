@@ -14,11 +14,17 @@ import java.util.List;
 
 import com.mars_sim.console.chat.ChatCommand;
 import com.mars_sim.console.chat.Conversation;
+import com.mars_sim.console.chat.ConversationRole;
+import com.mars_sim.console.chat.simcommand.CommandHelper;
 import com.mars_sim.console.chat.simcommand.StructuredResponse;
+import com.mars_sim.core.Named;
 import com.mars_sim.core.science.ScienceType;
 import com.mars_sim.core.science.ScientificStudyManager;
 import com.mars_sim.core.structure.Settlement;
 
+/**
+ * Display details about science achievmeents for a Settlement. In expert mode new studies can be created.
+ */
 public class ScienceCommand extends AbstractSettlementCommand {
 	public static final ChatCommand SCIENCE = new ScienceCommand();
 	private static final List<String> NOTES = Arrays.asList("Succ   : # of Successfully Completed Research",
@@ -86,7 +92,44 @@ public class ScienceCommand extends AbstractSettlementCommand {
 		response.appendNumberedList("Notes", NOTES);
 
 		context.println(response.getOutput());
+				
+		if (context.getRoles().contains(ConversationRole.EXPERT) && context.getBooleanInput("Add Study")) {
+			addStudy(context, settlement,scientificManager);
+		}
 		
 		return true;
+	}
+
+	/**
+	 * Create a new scientific study for the settlement.
+	 * @param context the conversation context
+	 * @param s the settlement for which the study is being created
+	 * @param scientificManager the scientific study manager used to create the study
+	 */
+	private void addStudy(Conversation context, Settlement s, ScientificStudyManager scientificManager) {
+
+		var scienceSelection = CommandHelper.getOptionInput(context,
+										Arrays.asList(ScienceType.values()).stream().map(ScienceType::getName).toList(),	
+										"Select Science");
+		if (scienceSelection < 0)
+			return;
+		
+		ScienceType scienceType = ScienceType.values()[scienceSelection];
+
+		// Select a leader who is not leading a study
+		var candidateResearchers = s.getAllAssociatedPeople().stream()
+									.filter(p -> p.getResearchStudy().getStudy() == null)
+									.toList();
+		var candidateLabels = candidateResearchers.stream()
+									.map(p -> p.getName() + " (" + p.getResearchStudy().getScientificAchievement(scienceType) + ")")
+									.toList();
+		var researcherSelection = CommandHelper.getOptionInput(context,
+										candidateLabels,
+										"Select Researcher");
+		if (researcherSelection < 0)
+			return;
+		var resaercher = candidateResearchers.get(researcherSelection);
+		var study =scientificManager.createScientificStudy(resaercher, scienceType, 1);
+		context.println("Scientific study created " + study.getName());
 	}
 }
