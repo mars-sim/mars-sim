@@ -11,6 +11,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.MouseEvent;
 import java.util.Properties;
 
 import javax.swing.BorderFactory;
@@ -39,7 +40,6 @@ import com.mars_sim.ui.swing.tool.SpotlightLayerUI;
 public class SettlementWindow extends ContentPanel
 		implements ConfigurableWindow, SettlementMapListener {
 
-
 	private static final int HORIZONTAL = 800;
 	private static final int VERTICAL = 800;
 	private static final int HEIGHT_STATUS_BAR = 18;
@@ -48,16 +48,16 @@ public class SettlementWindow extends ContentPanel
 	public static final String ICON = "settlement_map";
     public static final String TITLE = Msg.getString("SettlementWindow.title");
 
-	private static final String POPULATION = " Pop: ";
 	private static final String WHITESPACES_2 = " ";
 	private static final String SETTLEMENT_MAP = " Map: ";
 
 	private JLabel mapXYLabel;
 	private JLabel hotspotLabel;
-	private JPanel subPanel;
+	private JLabel selectedLabel;
 
 	/** Map panel. */
-	private SettlementMapPanel mapPanel;
+	private final SettlementMapPanel mapPanel;
+	private final UIContext context;
 
 	/**
 	 * Constructor.
@@ -68,6 +68,7 @@ public class SettlementWindow extends ContentPanel
 		// Use ToolWindow constructor
 		super(NAME, TITLE, Placement.CENTER);
 
+		this.context = context;
 		setBackground(Color.BLACK);
 		
 		JPanel mainPanel = new JPanel(new BorderLayout());
@@ -77,7 +78,7 @@ public class SettlementWindow extends ContentPanel
         mainPanel.add(statusBar, BorderLayout.SOUTH);
 
         // Create subPanel for housing the settlement map
-		subPanel = new JPanel(new BorderLayout());
+		var subPanel = new JPanel(new BorderLayout());
 		mainPanel.add(subPanel, BorderLayout.CENTER);
 		subPanel.setBackground(Color.BLACK);
 
@@ -118,6 +119,12 @@ public class SettlementWindow extends ContentPanel
 	    
 	    statusBar.addCenterComponent(centerPanel, false);
 
+		selectedLabel = new JLabel();
+		selectedLabel.setVerticalAlignment(SwingConstants.CENTER);
+		selectedLabel.setHorizontalAlignment(SwingConstants.LEFT);
+		selectedLabel.setFont(font);
+		statusBar.addLeftComponent(selectedLabel, false);
+
 	    return statusBar;
 	}
 
@@ -138,6 +145,31 @@ public class SettlementWindow extends ContentPanel
 	@Override
 	public void setHotspot(int hotspotCount) {
         hotspotLabel.setText("Hotspots: " + hotspotCount + WHITESPACES_2);
+	}
+
+	/**
+	 * Updates the label to show the currently selected entity.
+	 * @param selectedEntity The entity that has been selected, or null if none.
+	 */
+	@Override
+	public void selectedEntity(SettlementPOI selectedEntity) {
+		if (selectedEntity != null) {
+			selectedLabel.setText("Selected: " + selectedEntity.getName());
+		}
+		else {
+			selectedLabel.setText("Selected: None");
+		}
+	}
+
+	/**
+	 * A hotspot has been actioned so display a context menu for it.
+	 * @param evt Mouse event that triggered the action.
+	 * @param selected The selected hotspot.
+	 */
+	@Override
+	public void actionHotspot(MouseEvent evt, MapHotspot<?> selected) {
+		var menu = new PopUpUnitMenu(selected, context);
+		menu.show(evt.getComponent(), evt.getX(), evt.getY());
 	}
 
 	/**

@@ -6,7 +6,10 @@
  */
 package com.mars_sim.ui.swing.tool.settlement;
 
+import java.awt.event.MouseEvent;
+
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.map.location.SettlementPOI;
 
 /**
  * This interface defines the listener for settlement map events.
@@ -25,5 +28,18 @@ public interface SettlementMapListener {
      * @param hotspotCount the new number of hotspots in the map.
      */
     void setHotspot(int hotspotCount);
+
+    /**
+     * The selected entity has changed in the settlement map.
+     * @param selectedEntity the newly selected settlement POI.
+     */
+    void selectedEntity(SettlementPOI selectedEntity);
+
+    /**
+     * An action has been performed on a hotspot in the settlement map.
+     * @param evt the mouse event that triggered the action.
+     * @param selected the selected hotspot.
+     */
+    void actionHotspot(MouseEvent evt, MapHotspot<?> selected);
 
 }

@@ -9,6 +9,7 @@ package com.mars_sim.ui.swing.settlementeditor;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Properties;
@@ -26,9 +27,11 @@ import javax.swing.WindowConstants;
 import com.mars_sim.core.Entity;
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.SimulationConfig;
+import com.mars_sim.core.building.Building;
 import com.mars_sim.core.building.function.FunctionType;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.map.location.SettlementPOI;
 import com.mars_sim.core.structure.InitialSettlement;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.structure.SettlementBuilder;
@@ -38,6 +41,7 @@ import com.mars_sim.ui.swing.StyleManager;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.tool.settlement.BuildingMapLayer;
+import com.mars_sim.ui.swing.tool.settlement.MapHotspot;
 import com.mars_sim.ui.swing.tool.settlement.SettlementMapListener;
 import com.mars_sim.ui.swing.tool.settlement.SettlementMapPanel;
 import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
@@ -59,10 +63,13 @@ public class Editor
     private final SimulationConfig config;
     private final SettlementMapPanel map;
 
-    private JLabel locnPosition;
-
     private Settlement renderedSettlement;
-    
+
+    private JLabel cursorPosn;
+    private JLabel buildingName;
+    private JLabel buildingFacing;
+    private JLabel buildingPosn;
+
     private Editor() {
         frame = new JFrame("Settlement Editor");
                         
@@ -130,8 +137,11 @@ public class Editor
         
         // Add control components to the panel here
         var details = new AttributePanel();
-        locnPosition = details.addTextField("Position", null, null);
-
+        cursorPosn = details.addTextField("Cursor Posn", null, null);
+        buildingName = details.addTextField("Building Name", null, null);
+        buildingPosn = details.addTextField("Building Posn", null, null);
+        buildingFacing = details.addTextField("Building Facing", null, null);
+        
         JPanel detailsPanel = new JPanel(new BorderLayout());
         detailsPanel.add(details, BorderLayout.NORTH);
         panel.add(detailsPanel);
@@ -186,7 +196,7 @@ public class Editor
      */  
     @Override
     public void setMapXYCoord(LocalPosition newCenter) {
-        locnPosition.setText(newCenter.toString());
+        cursorPosn.setText(newCenter.toString());
     }
 
     @Override
@@ -217,6 +227,26 @@ public class Editor
     @Override
     public void playSound(String soundName) {
         throw new UnsupportedOperationException("Unimplemented method 'playSound'");
+    }
+
+    /**
+     * Updates the editor with the selected entity's details.
+     * If the selected entity is a building, its name, position, and facing are displayed.
+     * Otherwise, no action is taken.
+     * @param selectedEntity The entity that has been selected on the map.
+     */
+    @Override
+    public void selectedEntity(SettlementPOI selectedEntity) {
+        if (selectedEntity instanceof Building b) {
+            buildingName.setText(b.getName());
+            buildingPosn.setText(b.getPosition().toString());
+            buildingFacing.setText(Double.toString(b.getFacing()));
+        }
+    }
+
+    @Override
+    public void actionHotspot(MouseEvent evt, MapHotspot<?> selected) {
+        // No action on a hotspot in the Editor
     }
 
     /**

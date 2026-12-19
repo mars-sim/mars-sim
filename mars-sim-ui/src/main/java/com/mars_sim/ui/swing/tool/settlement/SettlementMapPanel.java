@@ -18,9 +18,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -57,6 +55,9 @@ import com.mars_sim.ui.swing.utils.SwingHelper;
 public class SettlementMapPanel extends JPanel 
 	implements StatefulComponent {
 
+	private static final Cursor MOVE_CURSOR = new Cursor(Cursor.MOVE_CURSOR);
+	private static final Cursor DEFAULT_CURSOR = new Cursor(Cursor.DEFAULT_CURSOR);
+
 	// Property names for UI Config
 	private static final String SETTLEMENT_PROP = "SETTLEMENT";
 	private static final String X_PROP          = "XPOS";
@@ -91,7 +92,7 @@ public class SettlementMapPanel extends JPanel
 
 	private List<SettlementMapLayer> mapLayers;
 
-	private final Map<Settlement, SettlementPOI>   selectedEntity   = new HashMap<>();
+	private SettlementPOI selectedEntity   = null;
 
 	private List<MapHotspot<?>> hotspots = new ArrayList<>();
 	
@@ -104,20 +105,18 @@ public class SettlementMapPanel extends JPanel
 	
 	// -------- Shared cache hook for layers that rasterize scalable art --------
 	private final ScaledIconCache iconCache = new ScaledIconCache();
-	private final UIContext context;
 
 	/**
 	 * A panel for displaying a settlement map.
 	 * If there is no userSettings the map uses passive mnode. This mode show shows the Buildings
 	 * @param context the UI context
-	 * @param settlementWindow the listener for settlement map events
+	 * @param listener the listener for settlement map events
 	 * @param userSettings the user settings for initializing the panel
 	 */
-	public SettlementMapPanel(UIContext context, final SettlementMapListener settlementWindow,
+	public SettlementMapPanel(UIContext context, final SettlementMapListener listener,
 							  Properties userSettings) {
 		super();
-		this.listener = settlementWindow;
-		this.context = context;
+		this.listener = listener;
 
 		UnitManager unitManager = context.getSimulation().getUnitManager();
 
@@ -281,14 +280,14 @@ public class SettlementMapPanel extends JPanel
 			@Override
 			public void mouseReleased(MouseEvent evt) {
 				var selected = getHotspotAt(evt);
+				setCursor(DEFAULT_CURSOR);
 
 				// Note that SwingUtilities.isRightMouseButton() is needed for macOS to detect right mouse button (Ctrl + left button)
-				if ((selected != null) && (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt))) {
-					setCursor(new Cursor(Cursor.HAND_CURSOR));
-					doPop(evt, selected);
-				}
-				else {
-					setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+				if (selected != null) {
+					setSelectedEntity(selected.target);
+					if  (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt)) {
+						listener.actionHotspot(evt, selected);
+					}
 				}
 
 				// Reset them to zero to prevent over-dragging of the settlement map
@@ -320,20 +319,6 @@ public class SettlementMapPanel extends JPanel
 	}
 
 	/**
-	 * Display a popup menu for the selected hotspot. This will be contextual according to the selection.
-	 *
-	 * @param evt Mouse event that triggered the popup menu.
-	 * @param selected The hotspot that was selected.
-	 */
-	private void doPop(final MouseEvent evt, MapHotspot<?> selected) {
-		// Select the entity
-		setSelectedEntity(settlement, selected.target);
-
-		var menu = new PopUpUnitMenu(selected, context);
-		menu.show(evt.getComponent(), evt.getX(), evt.getY());
-	}
-
-	/**
 	 * Gets the settlement currently displayed.
 	 *
 	 * @return settlement or null if none.
@@ -350,6 +335,8 @@ public class SettlementMapPanel extends JPanel
 	public synchronized void setSettlement(Settlement newSettlement) {
 		if (!newSettlement.equals(settlement)) {
 			this.settlement = newSettlement;
+			selectedEntity = null;
+
 			center = new LocalPosition(0D, 0D);
 			SwingHelper.runInEDT(() -> {
 				controlLayer.setSelectedSettlement(newSettlement);
@@ -413,7 +400,7 @@ public class SettlementMapPanel extends JPanel
 	 * @param yd the Y axis pixels.
 	 */
 	void moveCenter(double xd, double yd) {
-		setCursor(new Cursor(Cursor.MOVE_CURSOR));
+		setCursor(MOVE_CURSOR);
 		double xDiff = xd / scale;
 		double yDiff = yd / scale;
 
@@ -465,7 +452,7 @@ public class SettlementMapPanel extends JPanel
 		if (e != null) {
 			var targetSettlement = e.getSettlement();
 			refocusMap(targetSettlement, e.getPosition());
-			setSelectedEntity(targetSettlement, e);
+			setSelectedEntity(e);
 		}
 	}
 
@@ -474,8 +461,9 @@ public class SettlementMapPanel extends JPanel
 	 * @param targetSettlement Settlement where the entity is located.
 	 * @param e The settlement POI to set as selected.
 	 */
-	private void setSelectedEntity(Settlement targetSettlement, SettlementPOI e) {
-		selectedEntity.put(targetSettlement, e);
+	private void setSelectedEntity(SettlementPOI e) {
+		selectedEntity = e;
+		listener.selectedEntity(selectedEntity);
 		repaint();
 	}
 
@@ -488,7 +476,7 @@ public class SettlementMapPanel extends JPanel
 	private void refocusMap(Settlement settlement, LocalPosition position) {
 		// Surely this should be simpler ?
 		controlLayer.getSettlementListBox().setSelectedItem(settlement);
-
+		
 		double xLoc = position.getX();
 		double yLoc = position.getY();
 		reCenter();
@@ -526,9 +514,8 @@ public class SettlementMapPanel extends JPanel
 			var newHotspots = new ArrayList<MapHotspot<?>>();
 			MapViewPoint viewpoint = new MapViewPoint(g2d, center, getWidth(), getHeight(), rotation,
 													(float) scale, mapRadius);
-			var currentSelection = selectedEntity.get(settlement);
 			for (SettlementMapLayer layer : mapLayers) {
-				newHotspots.addAll(layer.displayLayer(settlement, viewpoint, currentSelection));
+				newHotspots.addAll(layer.displayLayer(settlement, viewpoint, selectedEntity));
 			}
 
 			// Map layers are drawon bottom up but hotspots need to be top down

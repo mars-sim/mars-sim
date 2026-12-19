@@ -61,18 +61,18 @@ class SettlementControlLayer {
     /** Zoom change. */
     public static final double ZOOM_CHANGE = 0.25;
 
-    private JLabel emptyLabel;
+    private final JLabel emptyLabel;
 
-    private SettlementMapPanel mapPanel;
+    private final SettlementMapPanel mapPanel;
 
     /** Decoration items */
     private JComboBox<Settlement> settlementListBox;
     private SettlementBanner bannerBar;
     private WeatherPanel weatherPanel;
 
-    private UIContext context;
-    private GameMode mode;
-    private UnitManager unitManager;
+    private final UIContext context;
+    private final GameMode mode;
+    private final UnitManager unitManager;
 
     private JSlider zoomSlider;
 
@@ -153,13 +153,13 @@ class SettlementControlLayer {
         zoomSlider.setAlignmentY(SwingConstants.CENTER);
         controlPane.add(zoomSlider, BorderLayout.CENTER);
 
-        var labelPane = buildLabelPane();
-        controlPane.add(labelPane, BorderLayout.SOUTH);
-
         if (activeMode) {
-            var buttonPane = buildButtonPane();
-            controlPane.add(buttonPane, BorderLayout.NORTH);
+            var actionPane = buildActionPanel();
+            controlPane.add(actionPane, BorderLayout.SOUTH);
         }
+
+        var movePane = buildMovePanel();
+        controlPane.add(movePane, BorderLayout.NORTH);
 
         var eastPane = new JPanel(new BorderLayout());
         eastPane.setBackground(new Color(0,0,0,15));
@@ -248,7 +248,7 @@ class SettlementControlLayer {
     private JSlider buildZoomSlider() {
         Color col = Color.lightGray;
 
-        var zoomSlider = new JSlider(SwingConstants.VERTICAL, 1, 100, 10);
+        zoomSlider = new JSlider(SwingConstants.VERTICAL, 1, 100, 10);
         zoomSlider.setLayout(new FlowLayout(FlowLayout.RIGHT, 5, 75));
         zoomSlider.setPreferredSize(new Dimension(50, 400));
         zoomSlider.setSize(new Dimension(50, 400));
@@ -326,7 +326,7 @@ class SettlementControlLayer {
         zoomSlider.setValue(value);
     }
 
-    private JPanel buildButtonPane() {
+    private JPanel buildMovePanel() {
 
         var buttonPane = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
         buttonPane.setPreferredSize(new Dimension(150, 36));
@@ -379,7 +379,7 @@ class SettlementControlLayer {
         return buttonPane;
     }
 
-    private JPanel buildLabelPane() {
+    private JPanel buildActionPanel() {
         var labelPane = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
         labelPane.setPreferredSize(new Dimension(150, 36));
         labelPane.setBackground(BACKGROUND_COLOR);
