@@ -4,12 +4,14 @@
  * @date 2025-07-06
  * @author Barry Evans
  */
-package com.mars_sim.core.person.ai.mission.meta;
+package com.mars_sim.core.mission.predefined;
 
 import java.util.Set;
 
 import com.mars_sim.core.data.RatingScore;
 import com.mars_sim.core.goods.GoodsManager.CommerceType;
+import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.map.location.Direction;
 import com.mars_sim.core.mission.AbstractMetaMission;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.job.util.JobType;
@@ -20,8 +22,12 @@ import com.mars_sim.core.science.ScienceType;
 import com.mars_sim.core.science.ScientificStudy;
 import com.mars_sim.core.science.StudyStatus;
 import com.mars_sim.core.structure.Settlement;
+import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.VehicleType;
 
+/**
+ * Abstract class for field study meta missions.
+ */
 public abstract class FieldStudyMeta extends AbstractMetaMission {
 
 	private static final Set<JobType> PREFERRED_WORKER_JOBS = Set.of(JobType.AREOLOGIST, JobType.ASTRONOMER,
@@ -32,7 +38,7 @@ public abstract class FieldStudyMeta extends AbstractMetaMission {
 	private static final String PROGRESS_BASE = "progress";
 	private static final int WEIGHT = 5;
 	private static final int BASE_SCORE = 10;
-	private ScienceType scienceType;
+	private final ScienceType scienceType;
 
 	protected FieldStudyMeta(MissionType type, Set<JobType> preferredLeaderJob,
 			ScienceType scienceType) {
@@ -42,6 +48,22 @@ public abstract class FieldStudyMeta extends AbstractMetaMission {
 		setPreferredVehicle(Set.of(VehicleType.EXPLORER_ROVER));
 		setPopulationRatio(6);
 		setSolThreshold(2);
+	}
+
+	/**
+	 * Determine the location of the research site.
+	 * 
+	 * @param limit the maximum distance of the site from the starting location.
+	 * @param startingLocation the starting location for the field study.
+	 * @return the coordinates of the determined field site.
+	 */
+	private Coordinates determineFieldSite(double limit, Coordinates startingLocation) {
+
+		// Determine the research site.
+		Direction direction = new Direction(RandomUtil.getRandomDouble(2 * Math.PI));
+						
+		double siteDistance = RandomUtil.getRandomDouble(limit);
+		return startingLocation.getNewLocation(direction, siteDistance);
 	}
 
 	/**

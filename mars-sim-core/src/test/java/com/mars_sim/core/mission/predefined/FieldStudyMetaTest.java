@@ -1,4 +1,4 @@
-package com.mars_sim.core.person.ai.mission.meta;
+package com.mars_sim.core.mission.predefined;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,6 +9,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.mars_sim.core.map.location.LocalPosition;
 import com.mars_sim.core.person.ai.job.util.JobType;
+import com.mars_sim.core.person.ai.mission.meta.AreologyFieldStudyMeta;
+import com.mars_sim.core.person.ai.mission.meta.BiologyFieldStudyMeta;
+import com.mars_sim.core.person.ai.mission.meta.MeteorologyFieldStudyMeta;
 import com.mars_sim.core.test.MarsSimUnitTest;
 
 class FieldStudyMetaTest extends MarsSimUnitTest {
