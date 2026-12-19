@@ -135,14 +135,14 @@ class SettlementControlLayer {
             centerPanel.add(selectionPanel, BorderLayout.NORTH);
             centerPanel.add(weatherPanel, BorderLayout.WEST);
         }
-        var controlPanel = buildControlPanel();
+        var controlPanel = buildControlPanel(activeMode);
         centerPanel.add(controlPanel, BorderLayout.EAST);
         overlayPanel.add(centerPanel, BorderLayout.CENTER);
         
         mapPanel.add(overlayPanel, BorderLayout.CENTER);
     }
 
-    private JPanel buildControlPanel() {
+    private JPanel buildControlPanel(boolean activeMode) {
         var controlPane = new JPanel(new BorderLayout());
         controlPane.setBackground(BACKGROUND_COLOR);
         controlPane.setOpaque(false);
@@ -151,12 +151,15 @@ class SettlementControlLayer {
         zoomSlider.setBackground(BACKGROUND_COLOR);
         zoomSlider.setOpaque(false);
         zoomSlider.setAlignmentY(SwingConstants.CENTER);
+        controlPane.add(zoomSlider, BorderLayout.CENTER);
 
         var labelPane = buildLabelPane();
-        var buttonPane = buildButtonPane();
-        controlPane.add(buttonPane, BorderLayout.NORTH);
         controlPane.add(labelPane, BorderLayout.SOUTH);
-        controlPane.add(zoomSlider, BorderLayout.CENTER);
+
+        if (activeMode) {
+            var buttonPane = buildButtonPane();
+            controlPane.add(buttonPane, BorderLayout.NORTH);
+        }
 
         var eastPane = new JPanel(new BorderLayout());
         eastPane.setBackground(new Color(0,0,0,15));

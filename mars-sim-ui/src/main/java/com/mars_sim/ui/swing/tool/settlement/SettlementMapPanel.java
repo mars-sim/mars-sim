@@ -495,7 +495,11 @@ public class SettlementMapPanel extends JPanel
 		moveCenter(xLoc * scale, yLoc * scale);
 	}
 
-	protected List<SettlementMapLayer> getMapLayers() {
+	/**
+	 * Get the layers visible on the map.
+	 * @return The list of map layers currently visible on the map.
+	 */
+	public List<SettlementMapLayer> getMapLayers() {
 		return mapLayers;
 	}
 

@@ -99,8 +99,8 @@ public class BuildingMapLayer extends AbstractMapLayer {
         
     private SettlementMapPanel mapPanel;
     private boolean showLabels;
-    private Set<FunctionType> spotLabels = new HashSet<>();
-    private BuildingConfig bc;
+    private final Set<FunctionType> spotLabels = new HashSet<>();
+    private final BuildingConfig bc;
 
     
     // Use SVG image for hatch if available.
@@ -108,9 +108,10 @@ public class BuildingMapLayer extends AbstractMapLayer {
     private GraphicsNode brickHatchSVG = SVGMapUtil.getBuildingConnectorSVG(BRICK_HATCH);
     
     /**
-     * Constructor 1.
+     * Build a layer that will display buildings and their associated spots on the settlement map.
      * 
      * @param mapPanel the settlement map panel.
+     * @param userSettings the user settings containing display preferences for building labels and spot labels.
      */
     public BuildingMapLayer(SettlementMapPanel mapPanel, Properties userSettings) {
 
@@ -161,12 +162,11 @@ public class BuildingMapLayer extends AbstractMapLayer {
     public List<JMenuItem> getFilterControls() {
         var labelItem = createDisplayToggle("building_labels", showLabels,
                 selected -> {
-                    showLabels = selected;
-                    mapPanel.repaint();
+                    setBuildingLabels(selected);
                     return null;
                 });
 
-                        // Activity spot menu
+        // Activity spot menu
         var spotLabelMenuItem = new JMenu("Activity Spots");
 
         List<FunctionType> sortedFT = new ArrayList<>(bc.getActivitySpotFunctions());
@@ -199,7 +199,7 @@ public class BuildingMapLayer extends AbstractMapLayer {
 	 * Reverses the settings of the Spot label.
 	 */
 	private void allSpotLabel() {
-        bc.getActivitySpotFunctions().forEach(ft -> spotLabels.add(ft));
+        bc.getActivitySpotFunctions().forEach(spotLabels::add);
         mapPanel.repaint();
 	}
 
@@ -208,7 +208,7 @@ public class BuildingMapLayer extends AbstractMapLayer {
 	 *
 	 * @param ft FunctionType of the label to toggle.
 	 */
-	private void toggleSpotLabel(FunctionType ft) {
+	public void toggleSpotLabel(FunctionType ft) {
 		if (spotLabels.contains(ft)) {
 			spotLabels.remove(ft);
 		} else {
@@ -216,6 +216,15 @@ public class BuildingMapLayer extends AbstractMapLayer {
 		}
 		mapPanel.repaint();
 	}
+
+    /**
+     * Set whether building labels should be displayed on the map.
+     * @param show true to display building labels, false to hide them.
+     */
+    public void setBuildingLabels(boolean show) {
+        this.showLabels = show;
+        mapPanel.repaint();
+    }
 
     @Override
     public void saveUIProperties(Properties props) {
@@ -274,7 +283,7 @@ public class BuildingMapLayer extends AbstractMapLayer {
         
 		@Override
 		UnitSummary getSummary() {
-			String[] description = new String[] {target.getDescription()};
+			String[] description = {target.getDescription()};
 			return new UnitSummary(target.getBuildingType(), target.getPosition(), description);
 		}
 
@@ -312,7 +321,7 @@ public class BuildingMapLayer extends AbstractMapLayer {
 	 */
 	@SuppressWarnings("serial")
 	private static final class DemolishHandler implements ScheduledEventHandler {
-		private Building b;
+		private final Building b;
 
 		public DemolishHandler(Building b) {
 			this.b = b;

@@ -16,6 +16,7 @@ import java.util.logging.Logger;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -25,6 +26,7 @@ import javax.swing.WindowConstants;
 import com.mars_sim.core.Entity;
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.SimulationConfig;
+import com.mars_sim.core.building.function.FunctionType;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.map.location.LocalPosition;
 import com.mars_sim.core.structure.InitialSettlement;
@@ -35,9 +37,11 @@ import com.mars_sim.ui.swing.ContentPanel;
 import com.mars_sim.ui.swing.StyleManager;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AttributePanel;
+import com.mars_sim.ui.swing.tool.settlement.BuildingMapLayer;
 import com.mars_sim.ui.swing.tool.settlement.SettlementMapListener;
 import com.mars_sim.ui.swing.tool.settlement.SettlementMapPanel;
 import com.mars_sim.ui.swing.utils.NamedListCellRenderer;
+import com.mars_sim.ui.swing.utils.SwingHelper;
 
 /**
  * Settlement editor for managing and editing settlements within the simulation.
@@ -71,10 +75,19 @@ public class Editor
 
         map = new SettlementMapPanel(this, this, null);
 
+        // Find the map layer responsible for buildings and make it visible if found
+        var buildingLayer = (BuildingMapLayer) map.getMapLayers().stream()
+                .filter(BuildingMapLayer.class::isInstance)
+                .findFirst()
+                .orElse(null);
+        if (buildingLayer == null) {
+            logger.warning("No Building layer found");
+        }
+
         var content = new JPanel(new BorderLayout());
         content.add(map, BorderLayout.CENTER);
 
-        content.add(createControlPanel(template), BorderLayout.EAST);
+        content.add(createControlPanel(template, buildingLayer), BorderLayout.EAST);
         frame.add(content);
         
         // Configure frame
@@ -85,9 +98,10 @@ public class Editor
     /**
      * Create a control panel for the settlement editor. This panel includes template selection and settlement details.
      * @param template The currently selected settlement template.
+     * @param buildingLayer The layer controlling rendering of Buildings.
      * @return The control panel component for the settlement editor.
      */
-    private Component createControlPanel(SettlementTemplate template) {
+    private Component createControlPanel(SettlementTemplate template, BuildingMapLayer buildingLayer) {
         var panel = Box.createVerticalBox();
         panel.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
 
@@ -121,6 +135,21 @@ public class Editor
         JPanel detailsPanel = new JPanel(new BorderLayout());
         detailsPanel.add(details, BorderLayout.NORTH);
         panel.add(detailsPanel);
+
+        // Add toggles for each activity spot
+        if (buildingLayer != null) {
+            var togglePanel = Box.createVerticalBox();
+            for(var ft : FunctionType.values()) {
+                var toggleButton = new JCheckBox(ft.getName());
+
+                // Activity spots will be disabled by default
+                toggleButton.setSelected(false);
+                toggleButton.addActionListener(e -> buildingLayer.toggleSpotLabel(ft));
+                togglePanel.add(toggleButton);
+            }
+
+            panel.add(SwingHelper.createScrollBorder("Activity Spots", togglePanel, null));
+        }
 
         panel.add(Box.createVerticalGlue());
 
