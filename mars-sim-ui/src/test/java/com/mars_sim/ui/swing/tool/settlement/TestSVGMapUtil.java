@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.apache.batik.gvt.GraphicsNode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.mars_sim.core.SimulationConfig;
 import com.mars_sim.core.SimulationRuntime;
@@ -15,7 +18,6 @@ import com.mars_sim.core.building.construction.ConstructionConfig;
 import com.mars_sim.core.building.construction.ConstructionStageInfo;
 import com.mars_sim.core.resource.Part;
 import com.mars_sim.core.vehicle.VehicleSpec;
-import com.mars_sim.core.vehicle.VehicleType;
 import com.mars_sim.ui.swing.tool.svg.SVGMapUtil;
 
 /**
@@ -64,47 +66,41 @@ class TestSVGMapUtil {
         }
     }
     
+    static Stream<VehicleSpec> getVehicleSpecs() {
+        return config.getVehicleConfiguration().getVehicleSpecs().stream();
+    }
+
     /**
      * Test the getVehicleSVG method.
      */
-    @Test
-    void testGetVehicleSVG() {
-        
+    @ParameterizedTest
+    @MethodSource("getVehicleSpecs")
+    void testGetVehicleSVG(VehicleSpec vs) {
         // Check that all vehicle types are mapped to a SVG image.
-        for(VehicleSpec vs :  config.getVehicleConfiguration().getVehicleSpecs()) {
-            GraphicsNode svg = SVGMapUtil.getVehicleSVG(vs.getBaseImage());
-            assertNotNull(svg, vs.getType().getName() + " is not mapped to a SVG image.");
-        }
+        GraphicsNode svg = SVGMapUtil.getVehicleSVG(vs.getBaseImage());
+        assertNotNull(svg, vs.getName() + " is not mapped to a SVG image.");
     }
-    
+
     /**
      * Test the getMaintenanceOverlaySVG method.
      */
-    @Test
-    void testGetMaintenanceOverlaySVG() {
-        
+    @ParameterizedTest
+    @MethodSource("getVehicleSpecs")
+    void testGetMaintenanceOverlaySVG(VehicleSpec vs) {
         // Check that all vehicle types have a maintenance overlay mapped to a SVG image.
-        for(VehicleSpec vs :  config.getVehicleConfiguration().getVehicleSpecs()) {
-            VehicleType type = vs.getType();
-            GraphicsNode svg = SVGMapUtil.getMaintenanceOverlaySVG(type.name());
-            assertNotNull(svg, type + " does not have a maintenance overlay mapped to a SVG image.");
-        }
+        GraphicsNode svg = SVGMapUtil.getMaintenanceOverlaySVG(vs.getBaseImage());
+        assertNotNull(svg, vs.getName() + " does not have a maintenance overlay mapped to a SVG image.");
     }
     
     /**
      * Test the getLoadingOverlaySVG method.
      */
-    @Test
-    void testGetLoadingOverlaySVG() {
-        
+    @ParameterizedTest
+    @MethodSource("getVehicleSpecs")
+    void testGetLoadingOverlaySVG(VehicleSpec vs) {
         // Check that all vehicle types have a loading overlay mapped to a SVG image.
-        for(VehicleSpec vs :  config.getVehicleConfiguration().getVehicleSpecs()) {
-            VehicleType type = vs.getType();
-            if (type != VehicleType.LUV) {
-                GraphicsNode svg = SVGMapUtil.getLoadingOverlaySVG(type.name());
-                assertNotNull(svg, type + " does not have a loading overlay mapped to a SVG image.");
-            }
-        }
+        GraphicsNode svg = SVGMapUtil.getLoadingOverlaySVG(vs.getBaseImage());
+        assertNotNull(svg, vs.getName() + " does not have a loading overlay mapped to a SVG image.");
     }
     
     /**

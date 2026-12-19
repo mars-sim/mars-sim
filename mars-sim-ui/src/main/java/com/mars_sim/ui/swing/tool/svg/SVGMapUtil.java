@@ -10,6 +10,8 @@ import java.awt.FlowLayout;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -35,6 +37,8 @@ public final class SVGMapUtil {
 	private static final String ONE_UNDERSCORE = "_";
 	
 	private static Properties svgMapProperties;
+    private static Map<String, GraphicsNode> svgCache = new HashMap<>();
+
 
     /**
      * Private constructor for utility class.
@@ -67,7 +71,6 @@ public final class SVGMapUtil {
      * @return the SVG graphics node.
      */
     private static GraphicsNode getSVGGraphicsNode(String prefix, String name, String fileSuffix, boolean optional) {
-        GraphicsNode result = null;
 
         // Load svgMapProperties from file if necessary.
         if (svgMapProperties == null) {
@@ -87,16 +90,25 @@ public final class SVGMapUtil {
 
         String propertyName = propertyNameBuff.toString();
 
+        // Check cache first.
+        if (svgCache.containsKey(propertyName)) {
+            return svgCache.get(propertyName);
+        }
+
+        // Attempt to load from file
         String svgFileName = svgMapProperties.getProperty(propertyName);
         if (svgFileName == null) {
             // Nop override so deduce the SVG file name from the property name.
             svgFileName = prepName + (fileSuffix != null ? fileSuffix : "") + ".svg";
         }
         
-        result = SVGLoader.getSVGImage(prefix, svgFileName);
+        var result = SVGLoader.getSVGImage(prefix, svgFileName);
         if (result == null && !optional) {
             logger.warning("No SVGImage found for property " + propertyNameBuff.toString());
         }
+
+        // Always write to cahce to avoid repeatedly searching for the same property.
+        svgCache.put(propertyName, result);
 
         return result;
     }
