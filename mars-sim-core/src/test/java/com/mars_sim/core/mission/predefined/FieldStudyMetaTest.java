@@ -29,6 +29,7 @@ import com.mars_sim.core.science.ScienceType;
 import com.mars_sim.core.science.ScientificStudy;
 import com.mars_sim.core.science.StudyStatus;
 import com.mars_sim.core.test.MarsSimUnitTest;
+import com.mars_sim.core.tool.RandomUtil;
 
 class FieldStudyMetaTest extends MarsSimUnitTest {
     
@@ -126,7 +127,20 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
     }
     
     @Test
-    void testConstructSearchFailure() throws MissionCreationException {
+    void testConstructSearchWrongType() {
+        var mt = FieldStudyMeta.createBiology();
+
+        var s = buildSettlement("Test");
+
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
+        createStudy(crew.leader(), ScienceType.COMPUTING, false);
+
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+    }
+
+
+    @Test
+    void testConstructSearchWrongPhase() {
         var mt = FieldStudyMeta.createBiology();
 
         var s = buildSettlement("Test");
@@ -176,5 +190,48 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
         var wScore = meta.getWorkerSuitability(w);
 
         assertTrue(wScore > nScore, "Worker suitability score for worker should be higher than normal");
+    }
+ 
+    @ParameterizedTest(name= "Test science of worker in {0}")
+    @MethodSource("fieldStudyMetaSubclasses")
+    void testProbability(FieldStudyMeta meta) {
+        var mt = meta;
+
+        var s = buildSettlement("Test", true);
+
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
+        var researcher = crew.leader();
+        
+        createStudy(researcher, mt.getScienceType(), true);
+        var job = RandomUtil.getARandSet(mt.getPreferredLeaderJob());
+        researcher.setJob(job, "Test");
+
+        var probability = mt.getProbability(researcher);
+
+        assertNotNull(probability, "Probability should not be null");
+        assertTrue(probability.getScore() > 0, "Probability should have a score");
+    }
+
+     
+    @ParameterizedTest(name= "Test science of worker in {0}")
+    @MethodSource("fieldStudyMetaSubclasses")
+    void testProbabilityCollab(FieldStudyMeta meta) {
+        var mt = meta;
+
+        var s = buildSettlement("Test", true);
+
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.BAG, 10, EXPLORER_ROVER);
+        var researcher = crew.leader();
+        
+        var st = createStudy(researcher, mt.getScienceType(), true);
+        
+        var job = RandomUtil.getARandSet(mt.getPreferredLeaderJob());
+        var collaborator = buildPerson("collaborator", s, job, null, null);
+        st.addCollaborativeResearcher(collaborator, mt.getScienceType());
+
+        var probability = mt.getProbability(collaborator);
+
+        assertNotNull(probability, "Probability should not be null");
+        assertTrue(probability.getScore() > 0, "Probability should have a score");
     }
 }
