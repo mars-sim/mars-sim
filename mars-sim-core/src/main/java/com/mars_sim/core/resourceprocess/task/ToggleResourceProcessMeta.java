@@ -141,6 +141,7 @@ public class ToggleResourceProcessMeta extends MetaTask implements SettlementMet
 	private static final double SUPREME = 256;	
 	private static final double TRENDY = 192;	
 	private static final double EXTREME = 128;
+	private static final double PLUS = 96;
 	private static final double MEGA = 64;
 	private static final double GREAT = 48;
 	private static final double SUPER = 32;
@@ -498,7 +499,7 @@ public class ToggleResourceProcessMeta extends MetaTask implements SettlementMet
 				}
 				
 				if (ResourceUtil.isHydrogen(resource)) { 					// hydrogen	
-					score += value * MEGA * 1.15;
+					score += value * PLUS;
 				} else if (ResourceUtil.isMethane(resource)) { 				// methane
 					score += value * TRENDY;
 				} else if (ResourceUtil.isMethanol(resource)) { 			// methanol
@@ -548,7 +549,7 @@ public class ToggleResourceProcessMeta extends MetaTask implements SettlementMet
 					score += value * GOOD;
 				}
 				else  {
-					// Note: Mark waste as 'true' to hint that this process is very encouraged
+					// Note: Mark waste as 'false' to hint that this process is very encouraged
 					score += value * SUPER;
 				}
 //				} else if (ResourceUtil.isHydrogen(resource)) { 		// hydrogen

@@ -1006,7 +1006,7 @@
 	<resource name="Bismuth" type="element" phase="solid" demand="1.5" >An element.</resource>
 	<resource name="Boron" type="element" phase="solid">An element.</resource>
 	<resource name="Calcium" type="element" phase="solid">An element.</resource>
-	<resource name="Carbon" type="element" phase="solid" demand="1.2" >Carbon powder</resource>
+	<resource name="Carbon" type="element" phase="solid" demand="0.7" >Carbon powder</resource>
 	<resource name="Chromium" type="element" phase="solid">An element.</resource>
 	<resource name="Cobalt" type="element" phase="solid">An element.</resource>
 	<resource name="Copper" type="element" phase="solid">An elemen.</resource>

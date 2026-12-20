@@ -302,7 +302,7 @@
 		<output resource="Hydrogen" rate="60.0" core="true" />
 	</process> <!--"Enzymatic Dehydrogenation"-->
 	
-	<process name="Oxidation of Methane into Methanol by Methanotrophs" kW-required="0.0" >
+	<process name="Oxidation of Methane into Methanol by Methanotrophs" kW-required="0.0" weight="1.0" >
 		<description>Naturally occurring methane-oxidizing microorganisms are known as 
 		 methanotrophs. 
 		 
@@ -340,7 +340,7 @@
 		<output resource="Methanol" rate="128.0" core="true" />
 	</process> <!-- "Oxidation of Methane into Methanol by Methanotrophs" -->
 		
-	<process name="Sabatier RWGS Reactor" kW-required="0.0" weight="0.75" >
+	<process name="Sabatier RWGS Reactor" kW-required="0.0" weight="1.0" >
 	<description> 
 	 A. Sabatier process :
 
@@ -395,12 +395,12 @@
 		<input resource="hydrogen" rate="60" />
 		
 		<output resource="Carbon monoxide" rate="280" />
-		<output resource="methane" rate="80" core="true" />
+		<output resource="methane" rate="80" core="true" waste="false" />
 		<output resource="water" rate="360" core="true" />
 	</process> <!-- "Sabatier RWGS Reactor" -->
 
-	<process name="CO Methanation" kW-required="0.0" weight="0.75" >
-		<description> A related variant is CO methanation, which proceeds according to:
+	<process name="CO Methanation" kW-required="0.0" weight="1.0" >
+		<description> CO methanation proceeds according to:
 	
 		CO + 3H2 -> CH4 + 2H2O; exothermic heat = -165 kJ/mol
 
@@ -500,26 +500,26 @@
 		
 	<process name="Plasma Pyrolysis Assembly (PPA) Reactor" kW-required="0.01" >
 		<description>
-			By partial pyrolysis in microwave generated plasma, methane is converted to 
-			hydrogen and acetylene:					  
+		By partial pyrolysis in microwave generated plasma, methane is converted to 
+		hydrogen and acetylene:					  
 						2CH4 -> 3H2 + C2H2
 						32g     6g    26g
 						
 				3C2H4 +	2CH4 -> 3H2 + C2H2 + 2C3H6
 				 3*28g	32g     6g    26g	  2*42g
 						
-			Hydrogen separation carried out with electrochemical cell stack. 
+		Hydrogen separation carried out with electrochemical cell stack. 
 			
-			H2 recovered from CH4 and sent to Sabatier to recover additional O2 from CO2
-			- ~50% O2 recovery with Sabatier
-			- Potentially >85% total O2 recovery with PPA
-			- Acetylene C2H2 and propylene C3H6 are formed from ethylene C2H4 via radical 
-			  chain dehydrogenation and radical chain methylation reactions, respectively.  
-			- Acetylene must be removed from PPA outlet stream before hydrogen 
-			  can be sent to Sabatier
+		H2 recovered from CH4 and sent to Sabatier to recover additional O2 from CO2
+		- ~50% O2 recovery with Sabatier
+		- Potentially >85% total O2 recovery with PPA
+		- Acetylene C2H2 and propylene C3H6 are formed from ethylene C2H4 via radical 
+		  chain dehydrogenation and radical chain methylation reactions, respectively.  
+		- Acetylene must be removed from PPA outlet stream before hydrogen 
+		  can be sent to Sabatier
 
-			References: 
-			1. https://pubs.acs.org/doi/10.1021/acs.iecr.1c01679  
+		References: 
+		1. https://pubs.acs.org/doi/10.1021/acs.iecr.1c01679  
 		</description> 
 		<input resource="methane" rate="32.0" />
 		<input resource="ethylene" rate="84.0" />
@@ -602,14 +602,14 @@
 		<!-- Assume rock salt contains CaCl2 (molecular weight : 111 g/mol)-->
 		<input resource="Rock salt" rate="44.0" />
 		<input resource="Water" rate="72.0" />
-				
+
 		<output resource="lime" rate="22.4" />
 		<output resource="Rock salt" rate="44.0" />
 		<output resource="Acetylene" rate="104.0"  />
 		<output resource="Oxygen" rate="320.0" core="true" />
 	</process> <!--"Electrochemical reduction of CO2"-->
 
-	<process name="Selective Partial Oxidation (SPO) of Methane to Methanol" kW-required="0.01" >
+	<process name="Selective Partial Oxidation (SPO) of Methane to Methanol" kW-required="0.01" weight="1.0" >
 		<description>
 		Requires oxidant : O2 in the presence of very small amount of H2O2. 
 		Catalyst : Colloidal Au-Pd nanop-articles (3-5nm)
@@ -635,7 +635,7 @@
 		<input resource="methane" rate="64" ambient="false" />
 		<input resource="oxygen" rate="64"  />
 		
-		<output resource="methanol" rate="128" core="true" />
+		<output resource="methanol" rate="128" core="true" waste="false" />
 	</process> <!--"Selective Partial Oxidation (SPO) of Methane to Methanol"-->
 		
  <!-- 
@@ -767,7 +767,7 @@
 	</process> <!-- "Dry Methane Reforming (DMR)" -->
 
 
-	<process name="Water-Gas Shift Reaction (WGSR)" kW-required="0.0">
+	<process name="Water-Gas Shift Reaction (WGSR)" kW-required="0.0" weight=".3" >
 	<description>
 		
 		CO + H2O -> CO2 + H2 ;  Exothermic reaction; -41.2 kJ/mol
@@ -984,7 +984,7 @@
 		<output resource="Carbon dioxide" rate="20.0" core="true" waste="false" />
 	</process> <!-- "Microwave Plasma Conversion of Air" -->
 	
-	<process name="Methanol Synthesis with Syngas" kW-required="0.2" defaultOn="false" >
+	<process name="Methanol Synthesis with Syngas" kW-required="0.2" weight="1.0" >
 	<description>
 		Synthesis gas (or Syngas) is used to produce methanol as in the following reaction :
 				CO2 + 3 H2 -> H2O + CH3OH	
@@ -1007,7 +1007,7 @@
 		<input resource="Carbon dioxide" rate="88" ambient="true" />
 		<input resource="hydrogen" rate="12.0"  />				
 		
-		<output resource="water" rate="36.0"  />
+		<output resource="water" rate="36.0" waste="false" />
 		<output resource="methanol" rate="64.0" core="true" />
 	</process> <!-- "Methanol Synthesis with Syngas" -->
 
