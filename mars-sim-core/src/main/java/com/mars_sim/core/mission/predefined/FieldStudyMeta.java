@@ -46,7 +46,7 @@ public class FieldStudyMeta extends AbstractMetaMission {
 	private static final String COL_STUDY_BASE = "study.collaborative";
 	private static final String PROGRESS_BASE = "progress";
 	private static final int WEIGHT = 5;
-	private static final int BASE_SCORE = 10;
+	private static final double BASE_SCORE = 10;
 
 	private static final int SITE_TIME = 750;
 
@@ -109,6 +109,7 @@ public class FieldStudyMeta extends AbstractMetaMission {
 
 	/**
 	 * Determine the scientific study used for the mission.
+	 * Selected study MUST match the science type of this mission.
 	 * 
 	 * @param researcher the science researcher.
 	 * @return scientific study or null if none determined.
@@ -119,16 +120,10 @@ public class FieldStudyMeta extends AbstractMetaMission {
 		// Add primary study if in research phase.
 		ScientificStudy primaryStudy = researcher.getResearchStudy().getStudy();
 		
-		if (primaryStudy != null) {
-			boolean isOngoing = ACCEPTABLE_STUDY_STATUS.contains(primaryStudy.getPhase());
-
-			if (isOngoing
-					&& !primaryStudy.isPrimaryResearchCompleted()
-					&& (scienceType == primaryStudy.getScience())) {
-				// Primary study added twice to double chance of random selection.
-				possibleStudies.add(primaryStudy);
-				possibleStudies.add(primaryStudy);
-			}
+		if (primaryStudy != null && isPrimarySuitable(primaryStudy)) {
+			// Primary study added twice to double chance of random selection.
+			possibleStudies.add(primaryStudy);
+			possibleStudies.add(primaryStudy);
 		}
 
 		// Add all collaborative studies in research phase.
@@ -138,7 +133,7 @@ public class FieldStudyMeta extends AbstractMetaMission {
 
 				boolean isOngoing = ACCEPTABLE_STUDY_STATUS.contains(collabStudy.getPhase());
 				if (isOngoing && !collabStudy.isCollaborativeResearchCompleted(researcher)
-						&& (scienceType == collabStudy.getContribution(researcher))) {
+						&& (scienceType == collabStudy.getScience())) {
 					possibleStudies.add(collabStudy);
 				}
 			}
@@ -221,78 +216,83 @@ public class FieldStudyMeta extends AbstractMetaMission {
 		if (rover == null) {
 			return RatingScore.ZERO_RATING;
 		}
-
-		double newBase = BASE_SCORE;
 		
 		RatingScore missionProbability = null;
 		
 		// Add probability for researcher's primary study (if any).
 		ScientificStudy primaryStudy = person.getResearchStudy().getStudy();
 		
-		if (primaryStudy != null) {
-			boolean isOngoing = ACCEPTABLE_STUDY_STATUS.contains(primaryStudy.getPhase());
-			
-			if (isOngoing
-					&& !primaryStudy.isPrimaryResearchCompleted()
-					&& (scienceType == primaryStudy.getScience())) {
-				newBase += WEIGHT;
-			}
+		if (primaryStudy != null && isPrimarySuitable(primaryStudy)) {
+			double newBase = BASE_SCORE + WEIGHT;
 			
 			missionProbability = new RatingScore(PRI_STUDY_BASE, newBase);
 			switch(primaryStudy.getPhase()) {
 				case INVITATION_PHASE -> missionProbability.addModifier(PROGRESS_BASE, 1.5);
 				case RESEARCH_PHASE -> missionProbability.addModifier(PROGRESS_BASE, 2);
 				case PAPER_PHASE -> missionProbability.addModifier(PROGRESS_BASE, 1.5);
-				default -> {}
-			}
-		}
-
-		newBase = BASE_SCORE;
-		
-		// Add probability for each study researcher is collaborating on.
-		for (ScientificStudy collabStudy : person.getResearchStudy().getCollabStudies()) {
-			
-			if (collabStudy != null) {
-
-				boolean isOngoing = ACCEPTABLE_STUDY_STATUS.contains(collabStudy.getPhase());
-			
-				if (isOngoing
-						&& !collabStudy.isCollaborativeResearchCompleted(person)
-						&& (scienceType == collabStudy.getContribution(person))) {
-					newBase += WEIGHT/2D;
+				default -> {
+					// No modifier for other phases
 				}
 			}
-			
+		}
+		
+		// Add probability for each study researcher is collaborating on.
+		var collabStudies = getSuitableCollaborativeStudies(person);
+		if (!collabStudies.isEmpty()) {
+			var newBase =  BASE_SCORE + (collabStudies.size() * (WEIGHT/2D));
+		
 			if (missionProbability == null)
 				missionProbability = new RatingScore(COL_STUDY_BASE, newBase);
 			else
 				missionProbability.addBase(COL_STUDY_BASE, newBase);
 		}
-
-		if (missionProbability != null) {
-			// Crowding modifier
-			int crowding = settlement.getIndoorPeopleCount() - settlement.getPopulationCapacity();
-			if (crowding > 0) missionProbability.addModifier(OVER_CROWDING, crowding + 1D);
-	
-			// Job modifier.
-			missionProbability.addModifier(LEADER, getLeaderSuitability(person));
-			missionProbability = applyCommerceAverage(missionProbability, settlement, CommerceType.TOURISM,
-														CommerceType.RESEARCH);
-	
-			// if introvert, score  0 to  50 --> -2 to 0
-			// if extrovert, score 50 to 100 -->  0 to 2
-			// Reduce probability if introvert
-			int extrovert = person.getExtrovertmodifier();
-			missionProbability.addModifier(PERSON_EXTROVERT, (1D + extrovert/2.0));
-	
-			missionProbability.applyRange(0, LIMIT);
-		}
-
+		
 		if (missionProbability == null) {
 			return RatingScore.ZERO_RATING;
 		}
+
+		// Crowding modifier
+		int crowding = settlement.getIndoorPeopleCount() - settlement.getPopulationCapacity();
+		if (crowding > 0) missionProbability.addModifier(OVER_CROWDING, crowding + 1D);
+
+		// Job modifier.
+		missionProbability.addModifier(LEADER, getLeaderSuitability(person));
+		missionProbability = applyCommerceAverage(missionProbability, settlement, CommerceType.TOURISM,
+													CommerceType.RESEARCH);
+
+		// if introvert, score  0 to  50 --> -2 to 0
+		// if extrovert, score 50 to 100 -->  0 to 2
+		// Reduce probability if introvert
+		int extrovert = person.getExtrovertmodifier();
+		missionProbability.addModifier(PERSON_EXTROVERT, (1D + extrovert/2.0));
+
+		missionProbability.applyRange(0, LIMIT);
 		
 	    return missionProbability;
+	}
+
+	/**
+	 * Checks if the given scientific study is suitable as the primary study for the researcher.
+	 * @param study The scientific study to check.
+	 * @return true if the study is suitable as the primary study for the researcher, false otherwise.
+	 */
+	private boolean isPrimarySuitable(ScientificStudy study) {
+		return ACCEPTABLE_STUDY_STATUS.contains(study.getPhase())
+					&& !study.isPrimaryResearchCompleted()
+					&& (scienceType == study.getScience());
+	}
+
+	/**
+	 * Gets the list of collaborative studies suitable for the researcher.
+	 * @param researcher The researcher to check for suitable collaborative studies.
+	 * @return A list of suitable collaborative studies for the researcher.
+	 */
+	private List<ScientificStudy> getSuitableCollaborativeStudies(Person researcher) {
+		return researcher.getResearchStudy().getCollabStudies().stream()
+			.filter(collabStudy -> ACCEPTABLE_STUDY_STATUS.contains(collabStudy.getPhase()))
+			.filter(collabStudy -> !collabStudy.isCollaborativeResearchCompleted(researcher))
+			.filter(collabStudy -> scienceType == collabStudy.getScience())
+			.toList();
 	}
 
 	@Override
