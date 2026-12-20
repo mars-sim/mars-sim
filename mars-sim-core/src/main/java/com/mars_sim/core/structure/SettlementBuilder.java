@@ -73,14 +73,14 @@ public final class SettlementBuilder {
 	// Change this to fore details time measurement on creation
 	private static final boolean MEASURE_PHASES = false;
 
-	private UnitManager unitManager;
-	private SettlementTemplateConfig settlementTemplateConfig;
-	private RobotConfig robotConfig;
+	private final UnitManager unitManager;
+	private final SettlementTemplateConfig settlementTemplateConfig;
+	private final RobotConfig robotConfig;
 	private UserConfigurableConfig<Crew> crewConfig;
-	private AuthorityFactory raFactory;
-	private NationSpecConfig namingSpecs;
+	private final AuthorityFactory raFactory;
+	private final NationSpecConfig namingSpecs;
 
-	private Consumer<String> statusConsumer;
+	private final Consumer<String> statusConsumer;
 
 	public SettlementBuilder(Simulation sim, SimulationConfig simConfig, Consumer<String> statusConsumer) {
 		super();
@@ -204,14 +204,14 @@ public final class SettlementBuilder {
 	}
 
 	/**
-	 * Creates a settlement.
+	 * Creates a settlement and any physical Structures defined by the template.
 	 * 
 	 * @param template Settlement template to use for creating the settlement
 	 * @param spec Initial settlement specification
 	 * @param historyEntry Message context for the settlement creation
 	 * @return the created settlement
 	 */
-	private Settlement createSettlement(SettlementTemplate template, InitialSettlement spec, MsgContext historyEntry) {
+	public Settlement createSettlement(SettlementTemplate template, InitialSettlement spec, MsgContext historyEntry) {
 		Authority ra;
 		String sponsor = spec.getSponsor();
 		// If the sponsor has not be defined; then use the template

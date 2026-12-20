@@ -19,7 +19,7 @@ import com.mars_sim.ui.swing.tool.settlement.UnitInfoPanel.UnitSummary;
  * This class provides methods to determine if a point is within the bounds of the target entity, retrieve descriptions and summaries for display, and manage actions that can be applied to the target entity.
  * @param <T> Type held.
  */
-abstract class MapHotspot<T extends SettlementPOI> {
+public abstract class MapHotspot<T extends SettlementPOI> {
     protected final T target;
 
     protected MapHotspot(T target) {

@@ -30,7 +30,7 @@ public class GovernanceFactory {
 	private static final int MAX_POP_MAYOR = 480;
 
     private static final Map<Range, GovernanceRules> RULE_RANGES = 
-            Map.of(new Range(1, MAX_POP_CREW), create("Crew", MAX_POP_CREW),
+            Map.of(new Range(0, MAX_POP_CREW), create("Crew", MAX_POP_CREW),
                    new Range(MAX_POP_CREW + 1D, MAX_POP_SUB_COMMANDER), create("Committee", MAX_POP_SUB_COMMANDER),
                    new Range(MAX_POP_SUB_COMMANDER + 1D, MAX_POP_ADMINISTRATOR), create("Council", MAX_POP_ADMINISTRATOR),
                    new Range(MAX_POP_ADMINISTRATOR + 1D, MAX_POP_DEPUTY_ADMINISTRATOR), create("Council Chamber", MAX_POP_DEPUTY_ADMINISTRATOR),

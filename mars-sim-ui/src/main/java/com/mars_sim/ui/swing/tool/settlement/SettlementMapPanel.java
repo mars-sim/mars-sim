@@ -18,9 +18,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -57,6 +55,9 @@ import com.mars_sim.ui.swing.utils.SwingHelper;
 public class SettlementMapPanel extends JPanel 
 	implements StatefulComponent {
 
+	private static final Cursor MOVE_CURSOR = new Cursor(Cursor.MOVE_CURSOR);
+	private static final Cursor DEFAULT_CURSOR = new Cursor(Cursor.DEFAULT_CURSOR);
+
 	// Property names for UI Config
 	private static final String SETTLEMENT_PROP = "SETTLEMENT";
 	private static final String X_PROP          = "XPOS";
@@ -81,17 +82,17 @@ public class SettlementMapPanel extends JPanel
 	/** Last Y mouse drag position. */
 	private int yLast;
 
-	private SettlementWindow settlementWindow;
+	private final SettlementMapListener listener;
 
 	private Settlement settlement;
 
-	private SettlementTransparentPanel settlementTransparentPanel;
+	private final SettlementControlLayer controlLayer;
 
 	private DayNightMapLayer dayNightMapLayer;
 
 	private List<SettlementMapLayer> mapLayers;
 
-	private Map<Settlement, SettlementPOI>   selectedEntity   = new HashMap<>();
+	private SettlementPOI selectedEntity   = null;
 
 	private List<MapHotspot<?>> hotspots = new ArrayList<>();
 	
@@ -104,26 +105,32 @@ public class SettlementMapPanel extends JPanel
 	
 	// -------- Shared cache hook for layers that rasterize scalable art --------
 	private final ScaledIconCache iconCache = new ScaledIconCache();
-	private UIContext context;
 
 	/**
-	 * Constructor 1: A panel for displaying a settlement map.
+	 * A panel for displaying a settlement map.
+	 * If there is no userSettings the map uses passive mnode. This mode show shows the Buildings
+	 * @param context the UI context
+	 * @param listener the listener for settlement map events
+	 * @param userSettings the user settings for initializing the panel
 	 */
-	public SettlementMapPanel(UIContext context, final SettlementWindow settlementWindow,
+	public SettlementMapPanel(UIContext context, final SettlementMapListener listener,
 							  Properties userSettings) {
 		super();
-		this.settlementWindow = settlementWindow;
-		this.context = context;
+		this.listener = listener;
 
 		UnitManager unitManager = context.getSimulation().getUnitManager();
 
 		List<Settlement> settlements = new ArrayList<>(unitManager.getSettlements());
+		Collections.sort(settlements);
 
-		if (!settlements.isEmpty()) {
-			Collections.sort(settlements);
+		var bannerVisible = false;
+		var weatherVisible = false;
+		boolean activeMode = true;
+		if (userSettings != null) {
+			// Active mode
 
 			// Search for matching settlement
-			String userChoice = ((userSettings != null) && userSettings.containsKey(SETTLEMENT_PROP) ?
+			String userChoice = (userSettings.containsKey(SETTLEMENT_PROP) ?
 					userSettings.getProperty(SETTLEMENT_PROP) : null);
 			if (userChoice != null) {
 				for (Settlement s : settlements) {
@@ -133,25 +140,52 @@ public class SettlementMapPanel extends JPanel
 				}
 			}
 
-			if (settlement == null) {
-				settlement = settlements.get(0);
-			}
+			// Initialize data members.
+			var xPos = UIConfig.extractDouble(userSettings, X_PROP, 0D);
+			var yPos = UIConfig.extractDouble(userSettings, Y_PROP, 0D);
+			center = new LocalPosition(xPos, yPos);
+			
+			rotation = UIConfig.extractDouble(userSettings, ROTATION_PROP, 0D);
+			// Always quantize stored scale
+			scale = UIConfig.extractDouble(userSettings, SCALE_PROP, DEFAULT_SCALE);
+			
+			bannerVisible = Boolean.parseBoolean(userSettings.getProperty(BANNER_PROP, "true"));
+			weatherVisible = Boolean.parseBoolean(userSettings.getProperty(WEATHER_PROP, "true"));
+
+			initUserLayers(context, userSettings);
+		}
+		else {
+			// Passive mode
+			activeMode = false;
+			center = new LocalPosition(0D, 0D);
+			rotation = 0D;
+			scale = DEFAULT_SCALE;
+
+			mapLayers = new ArrayList<>();
+			mapLayers.add(new BackgroundTileMapLayer(this));
+			mapLayers.add(new BuildingMapLayer(this, new Properties()));
 		}
 
+		if (settlement == null && !settlements.isEmpty()) {
+			settlement = settlements.get(0);
+		}
 		setLayout(new BorderLayout());
 
 		setDoubleBuffered(true);
+				
+		controlLayer = new SettlementControlLayer(context, this, activeMode, bannerVisible, weatherVisible);
 
-		// Initialize data members.
-		var xPos = UIConfig.extractDouble(userSettings, X_PROP, 0D);
-		var yPos = UIConfig.extractDouble(userSettings, Y_PROP, 0D);
-		center = new LocalPosition(xPos, yPos);
-		
-		rotation = UIConfig.extractDouble(userSettings, ROTATION_PROP, 0D);
-		// Always quantize stored scale
-		scale = UIConfig.extractDouble(userSettings, SCALE_PROP, DEFAULT_SCALE);
-		
-		initLayers(context, userSettings);
+		// Ensure all Swing mutations happen on EDT
+		SwingHelper.runInEDT(() -> {
+			setVisible(true);
+
+			controlLayer.setSelectedSettlement(settlement);
+
+			// Loads the value of scale possibly modified from UIConfig's Properties
+			controlLayer.setZoomValue((int) Math.round(scale));
+
+			repaint();
+		});
 
 		// Set foreground and background colors.
 		setOpaque(false);
@@ -173,7 +207,7 @@ public class SettlementMapPanel extends JPanel
 	 *
 	 * @param desktop
 	 */
-	private void initLayers(UIContext desktop, Properties userSettings) {
+	private void initUserLayers(UIContext desktop, Properties userSettings) {
 
 		// Set up the dayNightMapLayer layers
 		dayNightMapLayer = new DayNightMapLayer(this, desktop.getSimulation().getSurfaceFeatures(), userSettings);
@@ -188,22 +222,6 @@ public class SettlementMapPanel extends JPanel
 		mapLayers.add(new VehicleMapLayer(this, userSettings));
 		mapLayers.add(new PersonMapLayer(this, userSettings));
 		mapLayers.add(new RobotMapLayer(this, userSettings));
-		
-		var bannerVisible = Boolean.parseBoolean(userSettings.getProperty(BANNER_PROP, "true"));
-		var weatherVisible = Boolean.parseBoolean(userSettings.getProperty(WEATHER_PROP, "true"));
-		settlementTransparentPanel = new SettlementTransparentPanel(desktop, this, bannerVisible, weatherVisible);
-
-		// Ensure all Swing mutations happen on EDT
-		SwingHelper.runInEDT(() -> {
-			settlementTransparentPanel.createAndShowGUI();
-			if (settlementTransparentPanel.getSettlementListBox() != null) {
-				settlementTransparentPanel.getSettlementListBox().setSelectedItem(settlement);
-			}
-			// Loads the value of scale possibly modified from UIConfig's Properties
-			settlementTransparentPanel.setZoomValue((int) Math.round(scale));
-
-			repaint();
-		});
 	}
 
 	/**
@@ -228,7 +246,7 @@ public class SettlementMapPanel extends JPanel
 				int y = evt.getY();
 
 				// Display the settlement map coordinate of the hovering mouse pointer
-				settlementWindow.setMapXYCoord(convertToSettlementLocation(x, y));
+				listener.setMapXYCoord(convertToSettlementLocation(x, y));
 
 				if (exit) {
 					exit = false;
@@ -262,14 +280,14 @@ public class SettlementMapPanel extends JPanel
 			@Override
 			public void mouseReleased(MouseEvent evt) {
 				var selected = getHotspotAt(evt);
+				setCursor(DEFAULT_CURSOR);
 
 				// Note that SwingUtilities.isRightMouseButton() is needed for macOS to detect right mouse button (Ctrl + left button)
-				if ((selected != null) && (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt))) {
-					setCursor(new Cursor(Cursor.HAND_CURSOR));
-					doPop(evt, selected);
-				}
-				else {
-					setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+				if (selected != null) {
+					setSelectedEntity(selected.target);
+					if  (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt)) {
+						listener.actionHotspot(evt, selected);
+					}
 				}
 
 				// Reset them to zero to prevent over-dragging of the settlement map
@@ -301,20 +319,6 @@ public class SettlementMapPanel extends JPanel
 	}
 
 	/**
-	 * Display a popup menu for the selected hotspot. This will be contextual according to the selection.
-	 *
-	 * @param evt Mouse event that triggered the popup menu.
-	 * @param selected The hotspot that was selected.
-	 */
-	private void doPop(final MouseEvent evt, MapHotspot<?> selected) {
-		// Select the entity
-		setSelectedEntity(settlement, selected.target);
-
-		var menu = new PopUpUnitMenu(selected, context);
-		menu.show(evt.getComponent(), evt.getX(), evt.getY());
-	}
-
-	/**
 	 * Gets the settlement currently displayed.
 	 *
 	 * @return settlement or null if none.
@@ -328,29 +332,18 @@ public class SettlementMapPanel extends JPanel
 	 *
 	 * @param newSettlement the settlement.
 	 */
-	synchronized void setSettlement(Settlement newSettlement) {
+	public synchronized void setSettlement(Settlement newSettlement) {
 		if (!newSettlement.equals(settlement)) {
 			this.settlement = newSettlement;
+			selectedEntity = null;
+			listener.selectedEntity(null);
+
+			center = new LocalPosition(0D, 0D);
 			SwingHelper.runInEDT(() -> {
-				if (getSettlementTransparentPanel() != null
-						&& getSettlementTransparentPanel().getSettlementListBox() != null) {
-					getSettlementTransparentPanel().getSettlementListBox().setSelectedItem(settlement);
-				}
+				controlLayer.setSelectedSettlement(newSettlement);
 				repaint();
 			});
-
-			// Set the population label in the status bar
-        	settlementWindow.setPop(settlement.getNumCitizens());
 		}
-	}
-
-	/**
-	 * Gets the map scale.
-	 *
-	 * @return scale (pixels per meter).
-	 */
-	double getScale() {
-		return scale;
 	}
 
 	/**
@@ -394,8 +387,8 @@ public class SettlementMapPanel extends JPanel
 		setRotation(0D);
 		scale = DEFAULT_SCALE; // set directly to avoid unnecessary coalescing delay here
 		SwingHelper.runInEDT(() -> {
-			if (settlementTransparentPanel != null) {
-				settlementTransparentPanel.setZoomValue((int) Math.round(scale));
+			if (controlLayer != null) {
+				controlLayer.setZoomValue((int) Math.round(scale));
 			}
 			repaint();
 		});
@@ -408,7 +401,7 @@ public class SettlementMapPanel extends JPanel
 	 * @param yd the Y axis pixels.
 	 */
 	void moveCenter(double xd, double yd) {
-		setCursor(new Cursor(Cursor.MOVE_CURSOR));
+		setCursor(MOVE_CURSOR);
 		double xDiff = xd / scale;
 		double yDiff = yd / scale;
 
@@ -460,7 +453,7 @@ public class SettlementMapPanel extends JPanel
 		if (e != null) {
 			var targetSettlement = e.getSettlement();
 			refocusMap(targetSettlement, e.getPosition());
-			setSelectedEntity(targetSettlement, e);
+			setSelectedEntity(e);
 		}
 	}
 
@@ -469,8 +462,9 @@ public class SettlementMapPanel extends JPanel
 	 * @param targetSettlement Settlement where the entity is located.
 	 * @param e The settlement POI to set as selected.
 	 */
-	private void setSelectedEntity(Settlement targetSettlement, SettlementPOI e) {
-		selectedEntity.put(targetSettlement, e);
+	private void setSelectedEntity(SettlementPOI e) {
+		selectedEntity = e;
+		listener.selectedEntity(selectedEntity);
 		repaint();
 	}
 
@@ -482,28 +476,24 @@ public class SettlementMapPanel extends JPanel
 	 */
 	private void refocusMap(Settlement settlement, LocalPosition position) {
 		// Surely this should be simpler ?
-		settlementTransparentPanel.getSettlementListBox().setSelectedItem(settlement);
-
+		controlLayer.getSettlementListBox().setSelectedItem(settlement);
+		
 		double xLoc = position.getX();
 		double yLoc = position.getY();
 		reCenter();
 		moveCenter(xLoc * scale, yLoc * scale);
 	}
 
-	protected List<SettlementMapLayer> getMapLayers() {
+	/**
+	 * Get the layers visible on the map.
+	 * @return The list of map layers currently visible on the map.
+	 */
+	public List<SettlementMapLayer> getMapLayers() {
 		return mapLayers;
 	}
 
 	public boolean isDaylightLayerVisible() {
 		return (dayNightMapLayer != null) && dayNightMapLayer.isVisible();
-	}
-
-	/**
-	 * Exposes the shared scaled-icon cache for layers that rasterize scalable art (e.g., SVG).
-	 * Layers may key by asset identifier + {@link #getScale()}.
-	 */
-	public ScaledIconCache getIconCache() {
-		return iconCache;
 	}
 
 	@Override
@@ -525,22 +515,17 @@ public class SettlementMapPanel extends JPanel
 			var newHotspots = new ArrayList<MapHotspot<?>>();
 			MapViewPoint viewpoint = new MapViewPoint(g2d, center, getWidth(), getHeight(), rotation,
 													(float) scale, mapRadius);
-			var currentSelection = selectedEntity.get(settlement);
 			for (SettlementMapLayer layer : mapLayers) {
-				newHotspots.addAll(layer.displayLayer(settlement, viewpoint, currentSelection));
+				newHotspots.addAll(layer.displayLayer(settlement, viewpoint, selectedEntity));
 			}
 
 			// Map layers are drawon bottom up but hotspots need to be top down
 			hotspots = newHotspots.reversed();
-			settlementWindow.setHotspot(hotspots.size());
+			listener.setHotspot(hotspots.size());
 
 		} finally {
 			g2d.dispose(); // ensure any child Graphics resources are freed
 		}
-	}
-
-	public SettlementTransparentPanel getSettlementTransparentPanel() {
-		return settlementTransparentPanel;
 	}
 
 	/**
@@ -553,8 +538,8 @@ public class SettlementMapPanel extends JPanel
 		if (uiUpdateScheduled.compareAndSet(false, true)) {
 			SwingHelper.runInEDT(() -> {
 				try {
-					if (settlementTransparentPanel != null) {
-						settlementTransparentPanel.update(pulse);
+					if (controlLayer != null) {
+						controlLayer.update(pulse);
 					}
 					// If layers request repaints, they’ll do so on EDT; avoid repaint flood.
 				} finally {
@@ -580,8 +565,8 @@ public class SettlementMapPanel extends JPanel
 		props.setProperty(ROTATION_PROP, Double.toString(rotation));
 		props.setProperty(SCALE_PROP, Double.toString(scale));
 
-		props.setProperty(WEATHER_PROP, Boolean.toString(settlementTransparentPanel.isWeatherPanelVisible()));
-		props.setProperty(BANNER_PROP, Boolean.toString(settlementTransparentPanel.isBannerBarVisible()));
+		props.setProperty(WEATHER_PROP, Boolean.toString(controlLayer.isWeatherPanelVisible()));
+		props.setProperty(BANNER_PROP, Boolean.toString(controlLayer.isBannerBarVisible()));
 		
 		for (var layer : mapLayers) {
 			layer.saveUIProperties(props);

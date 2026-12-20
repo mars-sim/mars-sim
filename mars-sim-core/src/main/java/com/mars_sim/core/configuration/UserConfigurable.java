@@ -6,10 +6,12 @@
  */
 package com.mars_sim.core.configuration;
 
+import com.mars_sim.core.Named;
+
 /**
  * This represents a configuration site that can be configured by the user.
  */
-public interface UserConfigurable {
+public interface UserConfigurable extends Named {
 
 	/**
 	 * Gets the description.
@@ -17,13 +19,6 @@ public interface UserConfigurable {
 	 * @return
 	 */
 	String getDescription();
-
-	/**
-	 * Gets the unique name of this configurable item.
-	 * 
-	 * @return
-	 */
-	String getName();
 
 	/**
 	 * Is this crew bundled with the code base ?
