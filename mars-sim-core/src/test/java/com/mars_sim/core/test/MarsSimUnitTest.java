@@ -16,6 +16,8 @@ import com.mars_sim.core.building.MockBuilding;
 import com.mars_sim.core.building.function.FunctionType;
 import com.mars_sim.core.building.function.VehicleMaintenance;
 import com.mars_sim.core.environment.MarsSurface;
+import com.mars_sim.core.equipment.EquipmentFactory;
+import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.equipment.ItemHolder;
 import com.mars_sim.core.equipment.ResourceHolder;
 import com.mars_sim.core.map.location.Coordinates;
@@ -288,14 +290,23 @@ public abstract class MarsSimUnitTest {
 		}
 	}
 
-	@Deprecated
-	public static void loadSettlementItems(Settlement source, Map<Integer, Integer> resourcesMap) {
-		loadItems(source.getEquipmentInventory(), resourcesMap);
-	}
-
 	public static void loadItems(ItemHolder store, Map<Integer, Integer> resourcesMap) {
 		for (Entry<Integer, Integer> resource : resourcesMap.entrySet()) {
 			store.storeItemResource(resource.getKey(), resource.getValue().intValue());
+		}
+	}
+
+	/**
+	 * Load some Equipment into a Settlement
+	 * @param settlement
+	 * @param manifest
+	 */
+	public static void loadEquipment(Settlement settlement, Map<Integer, Integer> manifest) {
+		for(Entry<Integer, Integer> item : manifest.entrySet()) {
+			EquipmentType type = EquipmentType.convertID2Type(item.getKey());
+			for(int i = 0; i < item.getValue(); i++) {
+				EquipmentFactory.createEquipment(type, settlement);
+			}
 		}
 	}
 

@@ -96,7 +96,7 @@ abstract class CollectResourceMeta extends AbstractMetaMission {
 	public Mission constructInstance(Roster crew, CreateParameters parameters) throws MissionCreationException {
 		List<Coordinates> sites = determineSites(crew, DEFAULT_SITES);
 		if (sites.isEmpty()) {
-			throw new MissionCreationException("mission.collection.nosites");
+			throw new MissionCreationException("mission.nosites");
 		}					
 
 		return constructInstance(crew, parameters, sites);

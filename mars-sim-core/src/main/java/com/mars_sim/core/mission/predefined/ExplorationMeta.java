@@ -99,7 +99,7 @@ public class ExplorationMeta extends AbstractMetaMission {
 		List<MineralSite> sites = determineExplorationSites(crew, numSites);
 
 		if (sites.isEmpty()) {
-			throw new MissionCreationException("mission.exploration.nosites");
+			throw new MissionCreationException("mission.nosites");
 		}
 			
 		return constructInstance(crew, parameters, sites);

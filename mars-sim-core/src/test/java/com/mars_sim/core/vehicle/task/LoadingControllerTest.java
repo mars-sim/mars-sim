@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.mars_sim.core.equipment.EquipmentFactory;
 import com.mars_sim.core.equipment.EquipmentInventory;
 import com.mars_sim.core.equipment.EquipmentOwner;
 import com.mars_sim.core.equipment.EquipmentType;
@@ -434,20 +433,6 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	}
 
 	/**
-	 * Load some Equipment into a Settlement
-	 * @param settlement
-	 * @param manifest
-	 */
-	private static void loadSettlementEquipment(Settlement settlement, Map<Integer, Integer> manifest) {
-		for(Entry<Integer, Integer> item : manifest.entrySet()) {
-			EquipmentType type = EquipmentType.convertID2Type(item.getKey());
-			for(int i = 0; i < item.getValue(); i++) {
-				EquipmentFactory.createEquipment(type, settlement);
-			}
-		}
-	}
-
-	/**
 	 * Test loading optional resources where one is missiing
 	 * @param maxCycles
 	 * @param manifest
@@ -642,8 +627,8 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var settlementEO = target.getEquipmentInventory();
 		loadAmounts(settlementEO, requiredResourcesMap.getAmounts(true));
 		loadAmounts(settlementEO, requiredResourcesMap.getAmounts(false));
-		loadSettlementEquipment(target, requiredResourcesMap.getEquipment(true));
-		loadSettlementEquipment(target, requiredResourcesMap.getEquipment(false));
+		loadEquipment(target, requiredResourcesMap.getEquipment(true));
+		loadEquipment(target, requiredResourcesMap.getEquipment(false));
 		loadItems(settlementEO, requiredResourcesMap.getItems(true));
 		loadItems(settlementEO, requiredResourcesMap.getItems(false));
 	}
