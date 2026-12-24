@@ -18,8 +18,8 @@ import javax.swing.table.AbstractTableModel;
 import com.mars_sim.core.EntityEvent;
 import com.mars_sim.core.EntityListener;
 import com.mars_sim.core.mission.MissionObjective;
-import com.mars_sim.core.mission.objectives.MiningObjective;
-import com.mars_sim.core.mission.objectives.MiningObjective.MineralStats;
+import com.mars_sim.core.mission.mining.MiningObjective;
+import com.mars_sim.core.mission.mining.MiningObjective.MineralStats;
 import com.mars_sim.core.resource.AmountResource;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.ui.swing.StyleManager;
@@ -37,7 +37,7 @@ public class MiningPanel extends JPanel
 		implements EntityListener {
 
 	// Data members
-	private MineralTableModel excavationTableModel;
+	private final MineralTableModel excavationTableModel;
 	
 	/**
 	 * Constructor
@@ -82,7 +82,7 @@ public class MiningPanel extends JPanel
 	 */
 	private class MineralTableModel extends AbstractTableModel {
 
-		private Map<Integer, MineralStats> details;
+		private final Map<Integer, MineralStats> details;
 		private List<AmountResource> names = Collections.emptyList();
 
 		/**

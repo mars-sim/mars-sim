@@ -4,11 +4,10 @@
  * @date 2023-09-17
  * @author Scott Davis
  */
-package com.mars_sim.core.mission.task;
+package com.mars_sim.core.mission.mining;
 
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.MissionObjective;
-import com.mars_sim.core.mission.objectives.MiningObjective;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.NaturalAttributeType;
 import com.mars_sim.core.person.ai.SkillType;
@@ -261,15 +260,6 @@ public class MineSite extends EVAOperation {
 		return result;
 	}
 	
-
-//	/**
-//	 * Ends the task.
-//	 */
-//	public void endTask() {
-//		resetLUV();
-//		super.endTask();
-//	}
-
 	/**
 	 * Reset the LUV.
 	 *
@@ -277,7 +267,6 @@ public class MineSite extends EVAOperation {
 	 */
 	private void resetLUV() {
 		if (objectives.getLUV() != null) {
-//			person.transfer(unitManager.getMarsSurface());
 			objectives.getLUV().removeOccupant(person);	
 			operatingLUV = false;
 			logger.info(person, "Released " + objectives.getLUV().getName() + ".");

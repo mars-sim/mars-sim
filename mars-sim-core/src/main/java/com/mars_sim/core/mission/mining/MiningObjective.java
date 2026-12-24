@@ -4,7 +4,7 @@
  * @date 2025-06-15
  * @author Barry Evans
  */
-package com.mars_sim.core.mission.objectives;
+package com.mars_sim.core.mission.mining;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -51,15 +51,16 @@ public class MiningObjective implements MissionObjective {
     }
 
 	/** The cumulative amount (kg) of resources collected across all sites. */
-	private Map<Integer, MineralStats> minerals;
+	private final Map<Integer, MineralStats> minerals;
 
-    private LightUtilityVehicle luv;
-    private MineralSite site;
+    private final LightUtilityVehicle luv;
+    private final MineralSite site;
 
 
     /**
      * Constructor.
-     * @param detectedMinerals 
+     * @param luv Light Utility Vehicle performing the mining
+     * @param miningSite Mineral site being mined
      */
     public MiningObjective(LightUtilityVehicle luv, MineralSite miningSite) {
         this.luv = luv;

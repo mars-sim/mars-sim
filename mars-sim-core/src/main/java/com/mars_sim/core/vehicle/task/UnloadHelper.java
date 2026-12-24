@@ -16,7 +16,7 @@ import com.mars_sim.core.equipment.EVASuit;
 import com.mars_sim.core.equipment.Equipment;
 import com.mars_sim.core.equipment.ItemHolder;
 import com.mars_sim.core.equipment.ResourceHolder;
-import com.mars_sim.core.mission.task.CollectMinedMinerals;
+import com.mars_sim.core.mission.mining.CollectMinedMinerals;
 import com.mars_sim.core.mission.task.CollectResources;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.task.util.Worker;

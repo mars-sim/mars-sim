@@ -4,9 +4,10 @@
  * @date 2025-07-06
  * @author Scott Davis
  */
-package com.mars_sim.core.mission.predefined;
+package com.mars_sim.core.mission.mining;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -52,6 +53,12 @@ public class MiningMeta extends AbstractMetaMission {
 	private static final int MIN_STARTING_SOL = 4;
 	public static final int MINING_REQUIRED_PART_FACTOR = 5;
 
+	/** The good value factor of a site. */
+	public static final double MINERAL_GOOD_VALUE_FACTOR = 500;
+	
+	/** The average good value of a site. */
+	private static final double AVERAGE_RESERVE_GOOD_VALUE = 50_000;
+
 	/**
 	 * The minimum number of mineral concentration estimation improvements for an
 	 * exploration site for it to be considered mature enough to mine.
@@ -59,7 +66,10 @@ public class MiningMeta extends AbstractMetaMission {
 	public static final int MATURE_ESTIMATE_NUM = 75;
 
 	// Will become the definative source for site time in the meta mission once converted
-	public static final double SITE_TIME = Mining.MINING_SITE_TIME;
+	public static final double SITE_TIME = 4000D;
+
+	/** Number of large bags needed for mission. */
+	public static final int NUMBER_OF_LARGE_BAGS = 4;
 	
 	/** The multiplier factor. */
 	private static final double FACTOR = 5.0;
@@ -90,7 +100,7 @@ public class MiningMeta extends AbstractMetaMission {
 	public Mission constructInstance(Roster crew, CreateParameters parameters) throws MissionCreationException {
 		var site = determineBestMiningSite(crew);
 		if (site == null) {
-			throw new MissionCreationException("mission.mining.nosites");
+			throw new MissionCreationException("mission.nosites");
 		}
 
 		var luv = findLightUtilityVehicle(crew.leader().getSettlement());
@@ -122,9 +132,26 @@ public class MiningMeta extends AbstractMetaMission {
 	 * @return best explored location for mining, or null if none found.
 	 */
 	private static MineralSite determineBestMiningSite(Roster crew) {
+		var scoredSites = getSitesScores(crew);
 
-		MineralSite result = null;
-		double bestValue = 0D;
+		if (scoredSites.isEmpty()) {
+			return null;
+		}
+
+		// Sort them in descending order of value and take first one as the best site.
+		scoredSites.sort((a, b) -> Double.compare(b.value, a.value));
+		return scoredSites.get(0).site;
+	}
+
+	private record SiteScore(MineralSite site, double value) {}
+
+	/**
+	 * Score the available mining sites for the given crew.
+	 * @param crew the roster of crew members for the mission.
+	 * @return list of scored mining sites within range and owned by the home authority.
+	 */
+	private static List<SiteScore> getSitesScores(Roster crew) {
+		var scoredSites = new ArrayList<SiteScore>();
 		var homeSettlement = crew.leader().getSettlement();
 		var authority = homeSettlement.getReportingAuthority();
 
@@ -141,15 +168,47 @@ public class MiningMeta extends AbstractMetaMission {
 				// Only mine from sites explored from home authority.
 				&& authority.equals(site.getOwner())
 				&& homeSettlement.getCoordinates().getDistance(site.getLocation()) <= range) {
-					double value = Mining.getMiningSiteValue(site, homeSettlement);
-					if (value > bestValue) {
-						result = site;
-						bestValue = value;
-				}
+					double value = getMiningSiteValue(site, homeSettlement);
+					scoredSites.add(new SiteScore(site, value));
 			}
 		}
 
-		return result;
+		return scoredSites;
+	}
+
+	/**
+	 * Gets the estimated mineral value of a mining site.
+	 * 
+	 * @param site       the mining site.
+	 * @param settlement the settlement valuing the minerals.
+	 * @return estimated value of the minerals at the site (VP).
+	 */
+	private static double getMiningSiteValue(MineralSite site, Settlement settlement) {
+
+		double result = 0D;
+		int num = site.getMinerals().size();
+
+		for (var conc : site.getMinerals().entrySet()) {
+			int mineralResource = conc.getKey();
+			double mineralValue = settlement.getGoodsManager().getGoodValuePoint(mineralResource);
+			double mineralAmount = site.getEstimatedMineralAmount(mineralResource) / AVERAGE_RESERVE_GOOD_VALUE * MINERAL_GOOD_VALUE_FACTOR;
+			result += mineralValue * mineralAmount;
+		}
+
+		return Math.min(3000D, result / num);		
+	}
+
+	/**
+	 * Determines the total mature mining sites score.
+	 * @param person 		potential crew member for the mission.
+	 * @param rover          the mission rover.
+	 * @param homeSettlement the mission home settlement.
+	 * @return the total score
+	 */
+	private static double getMatureMiningSitesTotalScore(Person person, Rover rover, Settlement homeSettlement) {
+		// Create a temp crew with the person as the leader and no additional members.
+		var sites = getSitesScores(new Roster(person, Collections.emptyList(), rover));
+		return sites.stream().mapToDouble(siteScore -> siteScore.value).sum();
 	}
 
 	/**
@@ -174,6 +233,27 @@ public class MiningMeta extends AbstractMetaMission {
 		members.add(crew.leader());
 		members.addAll(crew.members());
 		return members;
+	}
+
+	/**
+	 * Checks if the required attachment parts are available.
+	 * 
+	 * @param settlement the settlement to check for attachment parts.
+	 * @return true if available attachment parts.
+	 */
+	static boolean areAvailableAttachmentParts(Settlement settlement) {
+		var eo = settlement.getEquipmentInventory();
+		if (!eo.getItemResourceIDs().contains(ItemResourceUtil.PNEUMATIC_DRILL_ID)) {
+			BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID),
+					settlement, 1, MINING_REQUIRED_PART_FACTOR);
+			return false;
+		}
+		if (!eo.getItemResourceIDs().contains(ItemResourceUtil.BACKHOE_ID)) {
+			BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.BACKHOE_ID),
+					settlement, 1, MINING_REQUIRED_PART_FACTOR);
+			return false;
+		}
+		return true;
 	}
 
     @Override
@@ -204,22 +284,13 @@ public class MiningMeta extends AbstractMetaMission {
 
 			// Check if LUV attachment parts available.   
 			var eo = settlement.getEquipmentInventory();         
-			if (!Mining.areAvailableAttachmentParts(settlement)) {
-				if (!eo.getItemResourceIDs().contains(ItemResourceUtil.PNEUMATIC_DRILL_ID)) {
-					BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID),
-							settlement, 1, MINING_REQUIRED_PART_FACTOR);
-				}
-				if (!eo.getItemResourceIDs().contains(ItemResourceUtil.BACKHOE_ID)) {
-					BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.BACKHOE_ID),
-							settlement, 1, MINING_REQUIRED_PART_FACTOR);
-				}
-	
+			if (!areAvailableAttachmentParts(settlement)) {
 				return RatingScore.ZERO_RATING;
 			}
 
 			// Check if there are enough bags at the settlement for collecting minerals.
 			int stored = eo.findNumContainersOfType(EquipmentType.LARGE_BAG);
-			int needed = Mining.NUMBER_OF_LARGE_BAGS;
+			int needed = NUMBER_OF_LARGE_BAGS;
 			if (stored < needed) {
 				BuildingManager.injectEquipmentDemand(EquipmentType.LARGE_BAG, settlement, stored, needed);
 				return RatingScore.ZERO_RATING;
@@ -232,7 +303,7 @@ public class MiningMeta extends AbstractMetaMission {
 			if (rover != null) {
 				// Find best mining site.
 				missionProbability.addModifier("miningmaturity",
-									Mining.getMatureMiningSitesTotalScore(rover, settlement) * FACTOR);
+									getMatureMiningSitesTotalScore(person, rover, settlement) * FACTOR);
 			}
 
 			// Crowding modifier
