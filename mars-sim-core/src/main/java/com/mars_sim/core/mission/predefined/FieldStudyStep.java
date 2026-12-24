@@ -18,7 +18,6 @@ import com.mars_sim.core.science.ScienceType;
 import com.mars_sim.core.science.ScientificStudy;
 import com.mars_sim.core.science.task.MeteorologyStudyFieldWork;
 import com.mars_sim.core.science.task.ScientificStudyFieldWork;
-import com.mars_sim.core.vehicle.Rover;
 
 /**
  * This represents a mission step for conducting a field study as part of a scientific research project on Mars.
@@ -56,7 +55,7 @@ public class FieldStudyStep extends EVAMissionStep {
     protected boolean executeEVA(Person worker) {
         // Must be a Person
         var leadResearcher = study.getPrimaryResearcher();
-        var vehicle = (Rover)getVehicle();
+        var vehicle = getRover();
 
         // Do EVA to perform study
         var scienceType = study.getScience();

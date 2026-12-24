@@ -19,7 +19,6 @@ import com.mars_sim.core.project.Stage;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.tool.RandomUtil;
-import com.mars_sim.core.vehicle.Rover;
 
 /**
  * A predefined mission step for collecting resources at a mineral site.
@@ -53,10 +52,6 @@ public class CollectResourceStep extends EVAMissionStep {
         this.site = navPoint;
         this.resourceId = resourceId;
         this.collectionRate = collectionRate;
-    }
-
-    private Rover getRover() {
-        return (Rover) ((MissionVehicleProject)getMission()).getVehicle();
     }
 
     /**
