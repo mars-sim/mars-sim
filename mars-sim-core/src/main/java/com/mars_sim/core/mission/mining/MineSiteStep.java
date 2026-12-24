@@ -11,7 +11,6 @@ import com.mars_sim.core.equipment.Container;
 import com.mars_sim.core.equipment.ContainerUtil;
 import com.mars_sim.core.equipment.EVASuit;
 import com.mars_sim.core.equipment.EVASuitUtil;
-import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.mission.MissionObjective;
 import com.mars_sim.core.mission.MissionVehicleProject;
 import com.mars_sim.core.mission.steps.EVAMissionStep;
@@ -31,7 +30,6 @@ class MineSiteStep extends EVAMissionStep {
     /** Minimum amount (kg) of a mineral to collect from the excavation pile. */
  	static final double MINERAL_COLLECT_THRESHOLD = 20;
 
-	private static final int NUMBER_OF_LARGE_BAGS = 4;
     private final MineralSite site;
     private final MiningObjective objective;
 
@@ -98,7 +96,7 @@ class MineSiteStep extends EVAMissionStep {
 		
 		// Checks if available bags with remaining capacity for resource.
 		Container bag = ContainerUtil.findLeastFullContainer(rover.getEquipmentInventory(),
-															EquipmentType.LARGE_BAG,
+															MiningMeta.CONTAINER_TYPE,
 															mineralType);
 		boolean bagAvailable = (bag != null);
 
@@ -133,9 +131,9 @@ class MineSiteStep extends EVAMissionStep {
 
         int numMembers = getMission().getMembers().size();
 		int buffer = (int)(numMembers * 1.5);
-		int newContainerNum = Math.max(buffer, NUMBER_OF_LARGE_BAGS);
+		int newContainerNum = Math.max(buffer, MiningMeta.NUMBER_OF_CONTAINERS);
 		
-        resources.setMinEquipment(EquipmentType.LARGE_BAG.getResourceID(), newContainerNum, true);
+        resources.setMinEquipment(MiningMeta.CONTAINER_TYPE.getResourceID(), newContainerNum, true);
     }
 
     /** 

@@ -25,12 +25,12 @@ import com.mars_sim.core.mission.MissionCreationException;
 import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.mission.MissionStep;
 import com.mars_sim.core.mission.MissionVehicleProject;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.mission.objectives.ExplorationObjective;
 import com.mars_sim.core.mission.steps.MissionTravelStep;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.SkillType;
 import com.mars_sim.core.person.ai.job.util.JobType;
-import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.core.person.ai.mission.NavPoint;
@@ -120,7 +120,7 @@ public class ExplorationMeta extends AbstractMetaMission {
 		return settlement.getExplorations().getDeclaredROIs()
 				.stream()
 				.filter(e -> e.getNumEstimationImprovement() < 
-						RandomUtil.getRandomInt(0, Mining.MATURE_ESTIMATE_NUM * 10))
+						RandomUtil.getRandomInt(0, MiningMeta.MATURE_ESTIMATE_NUM * 10))
 				.filter(s -> home.equals(s.getOwner()))
 				.toList();
 	}

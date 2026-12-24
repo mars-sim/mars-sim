@@ -19,7 +19,7 @@ import com.mars_sim.console.chat.simcommand.StructuredResponse;
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.environment.SurfaceFeatures;
 import com.mars_sim.core.map.location.Coordinates;
-import com.mars_sim.core.person.ai.mission.Mining;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.structure.Settlement;
 
@@ -79,7 +79,7 @@ public class ExploredCommand extends AbstractSettlementCommand {
 					if (explored >= 0) {
 						newSite.setExplored(true);
 						if (explored == 1) {
-							newSite.incrementNumImprovement(Mining.MATURE_ESTIMATE_NUM);
+							newSite.incrementNumImprovement(MiningMeta.MATURE_ESTIMATE_NUM);
 						}
 					}
 				}

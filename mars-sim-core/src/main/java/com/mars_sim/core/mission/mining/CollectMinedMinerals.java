@@ -9,7 +9,6 @@ package com.mars_sim.core.mission.mining;
 
 import com.mars_sim.core.equipment.Container;
 import com.mars_sim.core.equipment.ContainerUtil;
-import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.MissionObjective;
 import com.mars_sim.core.person.Person;
@@ -45,9 +44,6 @@ public class CollectMinedMinerals extends EVAOperation {
 	public static final double LABOR_TIME = 100D;
 
 	public static final double COLLECTION_RATE = 2D;
-	
-	/** The container type to use to collect resource. */
-	private static final EquipmentType CONTAINER_TYPE = EquipmentType.LARGE_BAG;
 	
 	private final int mineralType;
 	private double maxAmount;
@@ -86,14 +82,14 @@ public class CollectMinedMinerals extends EVAOperation {
 
 		// Take container for collecting resource.
 		var eo = person.getEquipmentInventory();
-		int num = eo.findNumContainersOfType(CONTAINER_TYPE);
+		int num = eo.findNumContainersOfType(MiningMeta.CONTAINER_TYPE);
 
 		if (num == 0) {
 			boolean hasIt = takeContainer(rover);
 
 			// If container is not available, end task.
 			if (!hasIt) {
-				String log = "Unable to find a " + CONTAINER_TYPE.getName() + " to collect resources.";
+				String log = "Unable to find a " + MiningMeta.CONTAINER_TYPE.getName() + " to collect resources.";
 				logger.warning(person, 5000, log);
                 endEVA(log);
 			}
@@ -101,13 +97,13 @@ public class CollectMinedMinerals extends EVAOperation {
 		else if (num > 1) {
 			// Return extra containers
 			for (int i=0; i<num-1; i++) {
-				Container container = eo.findContainer(CONTAINER_TYPE, false, mineralType);
+				Container container = eo.findContainer(MiningMeta.CONTAINER_TYPE, false, mineralType);
 				if (container != null) {
 					boolean done = container.transfer(rover);
 					if (done)
-						logger.info(person, 0, "Returned an extra " + CONTAINER_TYPE.getName() + " from person back to rover.");
+						logger.info(person, 0, "Returned an extra " + MiningMeta.CONTAINER_TYPE.getName() + " from person back to rover.");
 					else
-						logger.warning(person, 0, "Unable to transfer " + CONTAINER_TYPE.getName() + " from person back to rover.");
+						logger.warning(person, 0, "Unable to transfer " + MiningMeta.CONTAINER_TYPE.getName() + " from person back to rover.");
 				}	
 			}
 		}
@@ -119,17 +115,17 @@ public class CollectMinedMinerals extends EVAOperation {
 	 */
 	private boolean takeContainer(Rover rover) {
 		
-		Container container = ContainerUtil.findLeastFullContainer(rover.getEquipmentInventory(), CONTAINER_TYPE, mineralType);
+		Container container = ContainerUtil.findLeastFullContainer(rover.getEquipmentInventory(), MiningMeta.CONTAINER_TYPE, mineralType);
 
 		if (container != null) {
 			boolean success = container.transfer(person);
 			if (!success) {
-				logger.warning(person, "Unable to transfer " + CONTAINER_TYPE.getName() + " from rover to person.");
+				logger.warning(person, "Unable to transfer " + MiningMeta.CONTAINER_TYPE.getName() + " from rover to person.");
 			}
 			return success;
 		} 
 		else
-			logger.warning(person, 5000, "Could not get hold of a " + CONTAINER_TYPE.getName() + " from rover.");
+			logger.warning(person, 5000, "Could not get hold of a " + MiningMeta.CONTAINER_TYPE.getName() + " from rover.");
 		
 		return false;
 	}

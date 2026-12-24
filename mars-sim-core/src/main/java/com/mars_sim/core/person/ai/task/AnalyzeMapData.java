@@ -16,11 +16,11 @@ import com.mars_sim.core.computing.ComputingLoadType;
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.mission.task.ExploreSite;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.NaturalAttributeType;
 import com.mars_sim.core.person.ai.SkillType;
-import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.person.ai.task.util.ExperienceImpact;
 import com.mars_sim.core.person.ai.task.util.Task;
 import com.mars_sim.core.person.ai.task.util.TaskPhase;
@@ -126,7 +126,7 @@ public class AnalyzeMapData extends Task {
     		}
     		
     		else {
-    			double rand = RandomUtil.getRandomDouble(Mining.MATURE_ESTIMATE_NUM * 1.5);
+    			double rand = RandomUtil.getRandomDouble(MiningMeta.MATURE_ESTIMATE_NUM * 1.5);
     			List<MineralSite> sitesToimprove = locROIs.stream()
     	    			.filter(el -> el != null && el.getNumEstimationImprovement() < rand)
     	    			.toList();
@@ -168,7 +168,7 @@ public class AnalyzeMapData extends Task {
     		// If a person is in a vehicle, either the vehicle has a computing core or 
     		// it relies on some comm bandwith to connect with its settlement's computing core
     		// to handle the computation
-    		int limit = (int)Math.round(Math.max(4, Mining.MATURE_ESTIMATE_NUM - certainty));
+    		int limit = (int)Math.round(Math.max(4, MiningMeta.MATURE_ESTIMATE_NUM - certainty));
     		
     		int rand = RandomUtil.getRandomInt(0, limit);
     		

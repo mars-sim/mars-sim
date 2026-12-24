@@ -62,13 +62,14 @@ public class MiningMeta extends AbstractMetaMission {
 	 * The minimum number of mineral concentration estimation improvements for an
 	 * exploration site for it to be considered mature enough to mine.
 	 */
-	private static final int MATURE_ESTIMATE_NUM = 75;
+	public static final int MATURE_ESTIMATE_NUM = 75;
 
 	// Will become the definative source for site time in the meta mission once converted
 	public static final int SITE_TIME = 4000;
 
 	/** Number of large bags needed for mission. */
-	public static final int NUMBER_OF_LARGE_BAGS = 4;
+	public static final int NUMBER_OF_CONTAINERS = 4;
+	public static final EquipmentType CONTAINER_TYPE = EquipmentType.LARGE_BAG;
 	
 	/** The multiplier factor. */
 	private static final double FACTOR = 5.0;
@@ -220,10 +221,9 @@ public class MiningMeta extends AbstractMetaMission {
 	 * Determines the total mature mining sites score.
 	 * @param person 		potential crew member for the mission.
 	 * @param rover          the mission rover.
-	 * @param homeSettlement the mission home settlement.
 	 * @return the total score
 	 */
-	private static double getMatureMiningSitesTotalScore(Person person, Rover rover, Settlement homeSettlement) {
+	private static double getMatureMiningSitesTotalScore(Person person, Rover rover) {
 		// Create a temp crew with the person as the leader and no additional members.
 		var sites = getSitesScores(new Roster(person, Collections.emptyList(), rover));
 		return sites.stream().mapToDouble(siteScore -> siteScore.value).sum();
@@ -297,10 +297,10 @@ public class MiningMeta extends AbstractMetaMission {
 			}
 
 			// Check if there are enough bags at the settlement for collecting minerals.
-			int stored = eo.findNumContainersOfType(EquipmentType.LARGE_BAG);
-			int needed = NUMBER_OF_LARGE_BAGS;
+			int stored = eo.findNumContainersOfType(CONTAINER_TYPE);
+			int needed = NUMBER_OF_CONTAINERS;
 			if (stored < needed) {
-				BuildingManager.injectEquipmentDemand(EquipmentType.LARGE_BAG, settlement, stored, needed);
+				BuildingManager.injectEquipmentDemand(CONTAINER_TYPE, settlement, stored, needed);
 				return RatingScore.ZERO_RATING;
 			}
 			
@@ -311,7 +311,7 @@ public class MiningMeta extends AbstractMetaMission {
 			if (rover != null) {
 				// Find best mining site.
 				missionProbability.addModifier("miningmaturity",
-									getMatureMiningSitesTotalScore(person, rover, settlement) * FACTOR);
+									getMatureMiningSitesTotalScore(person, rover) * FACTOR);
 			}
 
 			// Crowding modifier
