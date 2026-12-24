@@ -7,6 +7,7 @@
 package com.mars_sim.core.mission.predefined;
 
 import com.mars_sim.core.equipment.EquipmentType;
+import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.MissionObjective;
 import com.mars_sim.core.mission.MissionVehicleProject;
 import com.mars_sim.core.mission.objectives.FieldStudyObjectives;
@@ -24,7 +25,8 @@ import com.mars_sim.core.science.task.ScientificStudyFieldWork;
  */
 public class FieldStudyStep extends EVAMissionStep {
 
-    
+    private static final SimLogger logger = SimLogger.getLogger(FieldStudyStep.class);
+
     private static final long serialVersionUID = 1L;
 
 	/** How many specimen boxes per mission member */
@@ -63,9 +65,15 @@ public class FieldStudyStep extends EVAMissionStep {
             case ASTROBIOLOGY, AREOLOGY -> ScientificStudyFieldWork.createFieldStudy(scienceType, worker, leadResearcher,
                                                     study, vehicle);
             case METEOROLOGY -> new MeteorologyStudyFieldWork(worker, leadResearcher, study, vehicle);
-            default -> throw new IllegalArgumentException("Unsupported science type: " + scienceType);
+            default -> {
+                logger.warning(worker, "Unsupported science type: " + scienceType);
+                yield null;
+                }
         };
-                                                    
+                           
+        if (newTask == null) {
+            return false;
+        }
         return assignTask(worker, newTask);
     }
 
