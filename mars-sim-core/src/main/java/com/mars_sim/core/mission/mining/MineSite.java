@@ -17,7 +17,6 @@ import com.mars_sim.core.person.ai.task.ExitAirlock;
 import com.mars_sim.core.person.ai.task.util.TaskPhase;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.tool.Msg;
-import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
 
 /**
@@ -70,7 +69,7 @@ public class MineSite extends EVAOperation {
 	public MineSite(Person person, MiningObjective objective, Rover rover, Mission eventSource) {
 
 		// Use EVAOperation parent constructor.
-		super(NAME, person, null, RandomUtil.getRandomDouble(50D) + 50D, MINING);
+		super(NAME, person, null, 200D, MINING);
 		setMinimumSunlight(LIGHT_LEVEL);
 
 		// Initialize data members.

@@ -18,7 +18,6 @@ import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.task.EVAOperation;
 import com.mars_sim.core.person.ai.task.util.TaskPhase;
 import com.mars_sim.core.tool.Msg;
-import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
 
 /**
@@ -43,7 +42,7 @@ public class CollectMinedMinerals extends EVAOperation {
 															createPhaseImpact(SkillType.AREOLOGY, SkillType.PROSPECTING));
 
 	/** The average labor time it takes to find the mineral */
-	public static final double LABOR_TIME = 20D;
+	public static final double LABOR_TIME = 100D;
 
 	public static final double COLLECTION_RATE = 2D;
 	
@@ -71,7 +70,7 @@ public class CollectMinedMinerals extends EVAOperation {
 						Mission eventSource) {
 
 		// Use EVAOperation parent constructor.
-		super(NAME, person, null, LABOR_TIME + RandomUtil.getRandomDouble(-5, 5), COLLECT_MINERALS);
+		super(NAME, person, null, LABOR_TIME, COLLECT_MINERALS);
 
 		setMinimumSunlight(MineSite.LIGHT_LEVEL);
 	       

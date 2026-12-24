@@ -71,7 +71,7 @@ public abstract class EVAOperation extends Task {
 	/** Task phases. */
 	public static final TaskPhase WALK_TO_OUTSIDE_SITE = new TaskPhase(
 			Msg.getString("Task.phase.walkToOutsideSite")); //$NON-NLS-1$
-	protected static final TaskPhase WALK_BACK_INSIDE = new TaskPhase(
+	public static final TaskPhase WALK_BACK_INSIDE = new TaskPhase(
 			Msg.getString("Task.phase.walkBackInside")); //$NON-NLS-1$
 
 
