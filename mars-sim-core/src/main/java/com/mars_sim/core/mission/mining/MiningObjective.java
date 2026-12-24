@@ -26,9 +26,9 @@ public class MiningObjective implements MissionObjective {
 		
         private static final long serialVersionUID = 1L;
         
-		double detected;
-        double extracted;
-        double collected;
+		final double detected;
+        double extracted = 0;
+        double collected = 0;
 
         MineralStats(double detected) {
             this.detected = detected;

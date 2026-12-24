@@ -18,18 +18,19 @@ import com.mars_sim.core.data.RatingScore;
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.goods.GoodsManager.CommerceType;
-import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.AbstractMetaMission;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MissionCreationException;
 import com.mars_sim.core.mission.MissionHelper;
+import com.mars_sim.core.mission.MissionStep;
+import com.mars_sim.core.mission.MissionVehicleProject;
+import com.mars_sim.core.mission.steps.MissionTravelStep;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.job.util.JobType;
-import com.mars_sim.core.person.ai.mission.Mining;
 import com.mars_sim.core.person.ai.mission.Mission;
 import com.mars_sim.core.person.ai.mission.MissionType;
+import com.mars_sim.core.person.ai.mission.NavPoint;
 import com.mars_sim.core.person.ai.role.RoleType;
-import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.vehicle.LightUtilityVehicle;
@@ -44,8 +45,6 @@ import com.mars_sim.core.vehicle.comparators.CargoRangeComparator;
  */
 public class MiningMeta extends AbstractMetaMission {
 	
-	private static final SimLogger logger = SimLogger.getLogger(MiningMeta.class.getName());
-
 	private static final Set<JobType> PREFERRED_LEADER_JOBS = Set.of(JobType.AREOLOGIST, JobType.ENGINEER);
 	private static final Set<JobType> PREFERRED_WORKER_JOBS = Set.of(JobType.AREOLOGIST, JobType.ASTRONOMER, JobType.PILOT);
 
@@ -63,10 +62,10 @@ public class MiningMeta extends AbstractMetaMission {
 	 * The minimum number of mineral concentration estimation improvements for an
 	 * exploration site for it to be considered mature enough to mine.
 	 */
-	public static final int MATURE_ESTIMATE_NUM = 75;
+	private static final int MATURE_ESTIMATE_NUM = 75;
 
 	// Will become the definative source for site time in the meta mission once converted
-	public static final double SITE_TIME = 4000D;
+	public static final int SITE_TIME = 4000;
 
 	/** Number of large bags needed for mission. */
 	public static final int NUMBER_OF_LARGE_BAGS = 4;
@@ -119,10 +118,29 @@ public class MiningMeta extends AbstractMetaMission {
 	 * @return the constructed Mining mission instance.
 	 */
 	public Mission constructInstance(Roster crew, CreateParameters parameters, MineralSite site, LightUtilityVehicle luv) {
-		//luv.setReservedForMission(true);
-		//luv.setMission(this);
+		luv.setReservedForMission(true);
 
-		return new Mining(getMembers(crew), site, (Rover) crew.vehicle(), luv);
+  		Settlement base = crew.leader().getAssociatedSettlement();
+
+		var mission = new MissionVehicleProject(null, getType(), 10, crew);
+		var plan = new ArrayList<MissionStep>();
+
+		// Get LUV
+		plan.add(new LUVConnectStep(mission, luv, true));
+
+		// Travel to site
+		var navPoint = new NavPoint(site.getCoordinates(), "Mine " + site.getName(), base.getCoordinates());
+        plan.add(new MissionTravelStep(mission, navPoint));
+		plan.add(new MineSiteStep(mission, site, luv));
+		plan.add(new MissionTravelStep(mission, new NavPoint(base, site.getCoordinates())));
+		plan.add(new LUVConnectStep(mission, luv, false));
+        mission.setMissionSteps(plan, parameters);  
+
+		// A bit messy
+		luv.setMission(mission);
+		site.setReserved(true);
+
+        return mission;
 	}
 
 	/**
@@ -228,13 +246,6 @@ public class MiningMeta extends AbstractMetaMission {
 		return null;
 	}
 
-	private static List<Worker> getMembers(Roster crew) {
-		List<Worker> members = new ArrayList<>();
-		members.add(crew.leader());
-		members.addAll(crew.members());
-		return members;
-	}
-
 	/**
 	 * Checks if the required attachment parts are available.
 	 * 
@@ -243,15 +254,12 @@ public class MiningMeta extends AbstractMetaMission {
 	 */
 	static boolean areAvailableAttachmentParts(Settlement settlement) {
 		var eo = settlement.getEquipmentInventory();
-		if (!eo.getItemResourceIDs().contains(ItemResourceUtil.PNEUMATIC_DRILL_ID)) {
-			BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.PNEUMATIC_DRILL_ID),
-					settlement, 1, MINING_REQUIRED_PART_FACTOR);
-			return false;
-		}
-		if (!eo.getItemResourceIDs().contains(ItemResourceUtil.BACKHOE_ID)) {
-			BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(ItemResourceUtil.BACKHOE_ID),
-					settlement, 1, MINING_REQUIRED_PART_FACTOR);
-			return false;
+		for(var p : LUVConnectStep.REQUIRED_PARTS) {
+			if (!eo.getItemResourceIDs().contains(p)) {
+				BuildingManager.injectPartDemand(ItemResourceUtil.findItemResource(p),
+						settlement, 1, MINING_REQUIRED_PART_FACTOR);
+				return false;
+			}
 		}
 		return true;
 	}
