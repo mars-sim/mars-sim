@@ -248,15 +248,12 @@ public class MineSite extends EVAOperation {
 	}
 
 	@Override
-	public boolean shouldEndEVAOperation() {
-		boolean result = super.shouldEndEVAOperation();
-
+	public String shouldEndEVAOperation() {
 		// If operating LUV, check if LUV has malfunction.
 		if (operatingLUV && objectives.getLUV().getMalfunctionManager().hasMalfunction()) {
-			result = true;
+			return "LUV malfunction.";
 		}
-
-		return result;
+		return super.shouldEndEVAOperation();
 	}
 	
 	/**

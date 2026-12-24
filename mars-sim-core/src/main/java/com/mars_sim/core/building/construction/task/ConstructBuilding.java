@@ -410,15 +410,12 @@ public class ConstructBuilding extends EVAOperation {
 	}
 
 	@Override
-	protected boolean shouldEndEVAOperation() {
-		boolean result = super.shouldEndEVAOperation();
-
+	protected String shouldEndEVAOperation() {
 		// If operating LUV, check if LUV has malfunction.
 		if (operatingLUV && luv.getMalfunctionManager().hasMalfunction()) {
-			result = true;
+			return "LUV malfunction.";
 		}
-
-		return result;
+		return super.shouldEndEVAOperation();
 	}
 
 	/**

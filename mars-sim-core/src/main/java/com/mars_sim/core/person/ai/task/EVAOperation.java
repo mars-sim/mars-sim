@@ -465,52 +465,45 @@ public abstract class EVAOperation extends Task {
 	 * Checks if situation requires the EVA operation to end prematurely and the
 	 * person should return to the airlock.
 	 * 
-	 * @return true if EVA operation should end
+	 * @return Reason the EVA should end
 	 */
-	public static boolean shouldEndEVAOperation(Person person) {
-
-		boolean result = false;
+	public static String shouldEndEVAOperation(Person person) {
 
 		// Check for any EVA problems.
 		if (hasEVASuitProblem(person)) {
-			logger.info(person, "EVA Suit problem.");
-			return true;
+			return "EVA Suit problem.";
 		}
 
 		// Check if it is at meal time and the person is doubly hungry
 		if (isHungryAtMealTime(person, 0)) {
-			logger.info(person, "Too hungry at meal time.");
-			return true;
+			return "Too hungry at meal time.";
 		}
 		
 		if (isInEmergency(person)) {
-			logger.info(person, "Settlement Emergency.");
-			return true;
+			return "Settlement Emergency.";
 		}	
 		
-		return result;
+		return null;
 	}
 	
 	/**
 	 * Checks if situation requires the EVA operation to end prematurely and the
-	 * person should return to the airlock.
+	 * person should return to the airlock. This is aimed at Task specific logic
 	 * 
-	 * @return true if EVA operation should end
+	 * @return Reason the EVA should end
 	 */
-	protected boolean shouldEndEVAOperation() {
+	protected String shouldEndEVAOperation() {
 
 		// Check end EVA flag.
 		if (endEVARequested) {
-			logger.info(person, "endEVARequested is true.");
-			return true;
+			return "End EVAs requested.";
 		}
 
 		// Check for sunlight
 		var personCoord = person.getCoordinates();
 		if (checkSunlight && !(EVAOperation.isSunlightAboveLevel(personCoord, minEVASunlight)
 				|| surfaceFeatures.inDarkPolarRegion(personCoord))) {
-			logger.info(person, "Sunlight below threshold.");
-			return true;
+			return "Sunlight below threshold.";
 		}
 
 		return shouldEndEVAOperation(person);
@@ -575,8 +568,9 @@ public abstract class EVAOperation extends Task {
 		}	
 
         // Check if there is a reason to cut short and return.
-		if (shouldEndEVAOperation()) {
-			endEVA("Should end EVAOperation.");
+		var endReason = shouldEndEVAOperation();
+		if (endReason != null) {
+			endEVA(endReason);
 			return time;
 		}
 		
