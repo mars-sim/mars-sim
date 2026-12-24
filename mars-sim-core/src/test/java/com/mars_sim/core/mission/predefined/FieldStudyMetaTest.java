@@ -72,7 +72,7 @@ class FieldStudyMetaTest extends MarsSimUnitTest {
 
     
     @Test
-    void testConstructSearchFailure() throws MissionCreationException {
+    void testConstructSearchFailure() {
         var mt = FieldStudyMeta.createBiology();
 
         var s = buildSettlement("Test");
