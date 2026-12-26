@@ -1,0 +1,183 @@
+package com.mars_sim.core.mission.mining;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+import com.mars_sim.core.MarsSimContext;
+import com.mars_sim.core.environment.MineralSite;
+import com.mars_sim.core.equipment.EquipmentType;
+import com.mars_sim.core.mineral.RandomMineralFactory;
+import com.mars_sim.core.mission.CreateParameters;
+import com.mars_sim.core.mission.MissionCreationException;
+import com.mars_sim.core.mission.MissionTestHelper;
+import com.mars_sim.core.mission.MissionVehicleProject;
+import com.mars_sim.core.person.ai.role.RoleType;
+import com.mars_sim.core.resource.ResourceUtil;
+import com.mars_sim.core.structure.Settlement;
+import com.mars_sim.core.test.MarsSimUnitTest;
+
+class MiningMetaTest extends MarsSimUnitTest {
+
+    static MineralSite buildSite(MarsSimContext context, Settlement s, double maxRange) {
+        var eMgr = s.getExplorations();
+
+        var mineralMap = context.getSim().getSurfaceFeatures().getMineralMap();
+        RandomMineralFactory.createLocalConcentration(mineralMap, s.getCoordinates());
+
+        var found = mineralMap.findRandomMineralLocation(s.getCoordinates(), maxRange, List.of());
+        assertNotNull(found, "Expected to find a nearby mineral location");
+
+        MineralSite site = eMgr.createROI(found.getKey(), 100);
+        assertNotNull(site, "Exploration manager should create a mineral site ROI");
+
+        site.setClaimed(s.getReportingAuthority());
+        site.setExplored(true);
+        return site;
+    }
+
+    @Test
+    void testConstructFullySpecified() {
+        var mt = new MiningMeta();
+
+        var s = buildSettlement("Test");
+        var luv = buildLUV(s, "luv", null);
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.LARGE_BAG, 10, EXPLORER_ROVER);
+        var site = buildSite(getContext(), s, 10);
+
+        // Temp measur eot load Settlement
+        var rh = s.getEquipmentInventory();
+        var res = Map.of(ResourceUtil.OXYGEN_ID, 1000D,
+                         ResourceUtil.WATER_ID, 1000D,
+                         ResourceUtil.FOOD_ID, 1000D);
+        loadAmounts(rh, res);
+
+        var items = Map.of(EquipmentType.LARGE_BAG.getResourceID(), 100);
+        loadEquipment(s, items);
+
+        var m = (MissionVehicleProject) mt.constructInstance(crew, new CreateParameters(), site, luv);
+
+        assertNotNull(m, "Mining mission instance should not be null");
+        assertFalse(m.isDone(), "Mining mission should not be done upon construction");
+
+        var waypoints = m.getNavpoints();
+        assertEquals(2, waypoints.size(), "Mining mission should have waypoints for each site plus the settlement");
+        assertEquals(site.getCoordinates(), waypoints.get(0).getCoordinates(), "Waypoint #1 should match the mining site coordinates");
+
+        // Back home
+        assertEquals(s.getCoordinates(), waypoints.get(1).getCoordinates(), "Last waypoint should be the settlement coordinates");
+    
+        var steps = m.getSteps();
+
+        // Check the LUV steps
+        assertEquals(LUVConnectStep.class, steps.get(2).getClass(), "Third step should be a LUVConnectStep");
+        assertEquals(LUVConnectStep.class, steps.get(6).getClass(), "Seventh step should be a LUVConnectStep");
+
+        assertEquals(MineSiteStep.class, steps.get(4).getClass(), "Fifth step should be a MineSiteStep");
+
+        var objs = m.getObjectives();
+        assertEquals(1, objs.size(), "There should be one mining objective");
+        assertEquals(MiningObjective.class, objs.get(0).getClass(), "The objective should be a MiningObjective");
+    }
+
+    @Test
+    void testConstructSearch() throws MissionCreationException {
+        var mt = new MiningMeta();
+
+        var s = buildSettlement("Test", true);
+        buildLUV(s, "luv", null);
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.LARGE_BAG, 10, EXPLORER_ROVER);
+        var site = buildSite(getContext(), s, 10);
+
+        // Temp measur eot load Settlement
+        var rh = s.getEquipmentInventory();
+        var res = Map.of(ResourceUtil.OXYGEN_ID, 1000D,
+                         ResourceUtil.WATER_ID, 1000D,
+                         ResourceUtil.FOOD_ID, 1000D);
+        loadAmounts(rh, res);
+
+        var m = (MissionVehicleProject) mt.constructInstance(crew, new CreateParameters(false, false));
+
+        assertNotNull(m, "Mining mission instance should not be null");
+        assertFalse(m.isDone(), "Mining mission should not be done upon construction");
+
+        var waypoints = m.getNavpoints();
+        assertEquals(2, waypoints.size(), "Mining mission should have waypoints for each site plus the settlement");
+        assertEquals(site.getCoordinates(), waypoints.get(0).getCoordinates(), "Waypoint #1 should match the mining site coordinates");
+
+        // Back home
+        assertEquals(s.getCoordinates(), waypoints.get(1).getCoordinates(), "Last waypoint should be the settlement coordinates");
+    }
+
+    @Test
+    void testConstructSearchFailed() throws MissionCreationException {
+        var mt = new MiningMeta();
+
+        var s = buildSettlement("Test", true);
+        buildLUV(s, "luv", null);
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.LARGE_BAG, 10, EXPLORER_ROVER);
+        var site = buildSite(getContext(), s, 10);
+
+        // Temp measur eot load Settlement
+        var rh = s.getEquipmentInventory();
+        var res = Map.of(ResourceUtil.OXYGEN_ID, 1000D,
+                         ResourceUtil.WATER_ID, 1000D,
+                         ResourceUtil.FOOD_ID, 1000D);
+        loadAmounts(rh, res);
+
+        var items = Map.of(EquipmentType.LARGE_BAG.getResourceID(), 100);
+        loadEquipment(s, items);
+
+        // Site not explored should fail
+        site.setExplored(false);
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+
+        // Site not claimed
+        site.setExplored(true);
+        site.setClaimed(null);
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+
+        // SHould fail when wrong Authority
+        var unsuitable = getConfig().getReportingAuthorityFactory().getItem("SPACEX");
+        site.setClaimed(unsuitable);
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+
+        // Site claimed by same Authority construcut should succeed
+        site.setClaimed(s.getReportingAuthority());
+        assertNotNull(mt.constructInstance(crew, new CreateParameters()), "Construction should succeed when site is claimed by the correct settlement");
+    }
+
+    @Test
+    void testGetProbability() {
+        var mt = new MiningMeta();
+
+        var s = buildSettlement("Test", true, 10);
+        var crew = MissionTestHelper.buildEVACrew(getContext(), s, 1, false, EquipmentType.LARGE_BAG, 10, EXPLORER_ROVER);
+        var leader = crew.leader();
+        leader.setRole(RoleType.MISSION_SPECIALIST);
+
+        buildLUV(s, "luv", null);
+        var site = buildSite(getContext(), s, 10);
+
+        var items = new HashMap<Integer, Integer>();
+        LUVConnectStep.REQUIRED_PARTS.forEach(p -> items.put(p, 1));
+        loadItems(s.getEquipmentInventory(), items);
+
+        var score = mt.getProbability(leader);
+        assertTrue(score.getScore() > 0, "Probability for leader should be positive");
+
+        // Make site immature
+        site.setClaimed(null);
+        score = mt.getProbability(leader);
+        assertEquals(0, score.getScore(), "Probability for unclaimed should be 0");
+
+    }
+}

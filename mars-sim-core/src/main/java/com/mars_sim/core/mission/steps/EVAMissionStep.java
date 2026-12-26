@@ -17,7 +17,7 @@ import com.mars_sim.core.project.Stage;
 import com.mars_sim.core.resource.ItemResourceUtil;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
-import com.mars_sim.core.vehicle.Vehicle;
+import com.mars_sim.core.vehicle.Rover;
 
 /**
  * This is a specialised Mission step that supports Workers performing EVA. 
@@ -26,7 +26,7 @@ import com.mars_sim.core.vehicle.Vehicle;
  */
 public abstract class EVAMissionStep extends MissionStep {
 
-    private static SimLogger logger = SimLogger.getLogger(EVAMissionStep.class.getName());
+    private static SimLogger logger = SimLogger.getLogger(EVAMissionStep.class);
     
     private final int maxSiteTime;
     private boolean evaAllowed = true;
@@ -41,9 +41,9 @@ public abstract class EVAMissionStep extends MissionStep {
     /**
      * Get Vehicle supporting this EVA mission step.
      */
-    protected Vehicle getVehicle() {
+    protected Rover getRover() {
         // Safe cast because this type is always a MissionVehicleProject
-        return ((MissionVehicleProject)getParent()).getVehicle();
+        return (Rover)((MissionVehicleProject)getParent()).getVehicle();
     }
 
     /**

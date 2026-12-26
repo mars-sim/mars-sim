@@ -1,4 +1,4 @@
-package com.mars_sim.core.mission.objectives;
+package com.mars_sim.core.mission.mining;
 import static com.mars_sim.core.test.SimulationAssertions.assertLessThan;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

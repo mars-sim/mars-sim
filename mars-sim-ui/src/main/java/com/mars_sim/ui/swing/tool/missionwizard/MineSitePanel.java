@@ -15,7 +15,7 @@ import com.mars_sim.core.Simulation;
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mission.MissionHelper;
-import com.mars_sim.core.person.ai.mission.meta.MiningMeta;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.tool.Msg;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.utils.wizard.AbstractWizardItemModel;

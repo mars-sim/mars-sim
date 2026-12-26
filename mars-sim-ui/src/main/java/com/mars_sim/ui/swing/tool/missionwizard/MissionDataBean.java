@@ -18,6 +18,7 @@ import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mission.CreateParameters;
 import com.mars_sim.core.mission.MetaMission;
 import com.mars_sim.core.mission.MetaMissionRegistry;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.mission.predefined.CollectIceMeta;
 import com.mars_sim.core.mission.predefined.CollectRegolithMeta;
 import com.mars_sim.core.mission.predefined.ExplorationMeta;
@@ -30,7 +31,6 @@ import com.mars_sim.core.person.ai.mission.MissionType;
 import com.mars_sim.core.person.ai.mission.meta.ConstructionMissionMeta;
 import com.mars_sim.core.person.ai.mission.meta.DeliveryMeta;
 import com.mars_sim.core.person.ai.mission.meta.EmergencySupplyMeta;
-import com.mars_sim.core.person.ai.mission.meta.MiningMeta;
 import com.mars_sim.core.person.ai.mission.meta.RescueSalvageVehicleMeta;
 import com.mars_sim.core.person.ai.mission.meta.TradeMeta;
 import com.mars_sim.core.person.ai.mission.meta.TravelToSettlementMeta;
@@ -98,7 +98,7 @@ class MissionDataBean {
 			case EmergencySupplyMeta m -> m
 					.constructInstance(roster, destination, sellGoods);
 			case ExplorationMeta m -> m.constructInstance(roster, createParameters, exploration);
-			case MiningMeta m -> m.constructInstance(roster, miningSite, luv);
+			case MiningMeta m -> m.constructInstance(roster, createParameters, miningSite, luv);
 			case RescueSalvageVehicleMeta m -> m.constructInstance(roster, rescueVehicle);
 			case TradeMeta m -> m
 					.constructInstance(roster, destination, sellGoods, buyGoods);

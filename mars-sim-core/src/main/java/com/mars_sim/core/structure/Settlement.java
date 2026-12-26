@@ -433,6 +433,8 @@ public class Settlement extends Unit implements Temporal,
 
 		missionControl = new MissionControl(this);
 		fieldDataManager = new DataManager(this);
+
+		explorations = new ExplorationManager(this);
 	}
 	
 	/**

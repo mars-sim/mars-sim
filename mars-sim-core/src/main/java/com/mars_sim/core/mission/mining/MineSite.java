@@ -4,11 +4,10 @@
  * @date 2023-09-17
  * @author Scott Davis
  */
-package com.mars_sim.core.mission.task;
+package com.mars_sim.core.mission.mining;
 
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.MissionObjective;
-import com.mars_sim.core.mission.objectives.MiningObjective;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.NaturalAttributeType;
 import com.mars_sim.core.person.ai.SkillType;
@@ -18,7 +17,6 @@ import com.mars_sim.core.person.ai.task.ExitAirlock;
 import com.mars_sim.core.person.ai.task.util.TaskPhase;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.tool.Msg;
-import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
 
 /**
@@ -71,7 +69,7 @@ public class MineSite extends EVAOperation {
 	public MineSite(Person person, MiningObjective objective, Rover rover, Mission eventSource) {
 
 		// Use EVAOperation parent constructor.
-		super(NAME, person, null, RandomUtil.getRandomDouble(50D) + 50D, MINING);
+		super(NAME, person, null, 200D, MINING);
 		setMinimumSunlight(LIGHT_LEVEL);
 
 		// Initialize data members.
@@ -250,26 +248,14 @@ public class MineSite extends EVAOperation {
 	}
 
 	@Override
-	public boolean shouldEndEVAOperation() {
-		boolean result = super.shouldEndEVAOperation();
-
+	public String shouldEndEVAOperation() {
 		// If operating LUV, check if LUV has malfunction.
 		if (operatingLUV && objectives.getLUV().getMalfunctionManager().hasMalfunction()) {
-			result = true;
+			return "LUV malfunction.";
 		}
-
-		return result;
+		return super.shouldEndEVAOperation();
 	}
 	
-
-//	/**
-//	 * Ends the task.
-//	 */
-//	public void endTask() {
-//		resetLUV();
-//		super.endTask();
-//	}
-
 	/**
 	 * Reset the LUV.
 	 *
@@ -277,7 +263,6 @@ public class MineSite extends EVAOperation {
 	 */
 	private void resetLUV() {
 		if (objectives.getLUV() != null) {
-//			person.transfer(unitManager.getMarsSurface());
 			objectives.getLUV().removeOccupant(person);	
 			operatingLUV = false;
 			logger.info(person, "Released " + objectives.getLUV().getName() + ".");

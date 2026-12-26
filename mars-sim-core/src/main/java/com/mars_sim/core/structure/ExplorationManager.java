@@ -25,7 +25,7 @@ import com.mars_sim.core.events.HistoricalEventType;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mineral.MineralMap;
-import com.mars_sim.core.person.ai.mission.Mining;
+import com.mars_sim.core.mission.mining.MiningMeta;
 import com.mars_sim.core.time.MarsTime;
 import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
@@ -71,9 +71,9 @@ public class ExplorationManager implements Serializable {
     public static final int SITE_STAT = 2;
 
 	/** A collection of Prospective locations. */
-	private Set<Prospect> interestingLocns = new HashSet<>();
+	private final Set<Prospect> interestingLocns = new HashSet<>();
 
-    private Settlement base;
+    private final Settlement base;
     
     /** The extra search radius [in km] to be added. */
 	private double extraKM = 0D;
@@ -381,7 +381,7 @@ public class ExplorationManager implements Serializable {
 		    int mineralId = entry.getKey();
 		    double concentration = entry.getValue();
 			double mineralValue = settlement.getGoodsManager().getGoodValuePoint(mineralId);
-			double mineralAmount = (concentration / 100) * Mining.MINERAL_GOOD_VALUE_FACTOR;
+			double mineralAmount = (concentration / 100) * MiningMeta.MINERAL_GOOD_VALUE_FACTOR;
 			result += mineralValue * mineralAmount;
 		}
 		

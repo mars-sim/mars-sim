@@ -36,4 +36,6 @@ public interface MarsSimContext {
 
     Rover buildRover(Settlement settlement, String name, LocalPosition defaultPosition, String roverType);
 
+    ClockPulse createPulse(double elapsedMSol);
+
 }
