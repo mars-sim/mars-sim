@@ -145,7 +145,12 @@ class MiningMetaTest extends MarsSimUnitTest {
         site.setClaimed(null);
         assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
 
-        // Site claimed by another settlement should fail
+        // SHould fail when wrong Authority
+        var unsuitable = getConfig().getReportingAuthorityFactory().getItem("SPACEX");
+        site.setClaimed(unsuitable);
+        assertThrows(MissionCreationException.class, () -> mt.constructInstance(crew, new CreateParameters()));
+
+        // Site claimed by same Authority construcut should succeed
         site.setClaimed(s.getReportingAuthority());
         assertNotNull(mt.constructInstance(crew, new CreateParameters()), "Construction should succeed when site is claimed by the correct settlement");
     }

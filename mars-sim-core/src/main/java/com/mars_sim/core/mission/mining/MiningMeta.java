@@ -123,7 +123,15 @@ public class MiningMeta extends AbstractMetaMission {
 
   		Settlement base = crew.leader().getAssociatedSettlement();
 
-		var mission = new MissionVehicleProject(null, getType(), 10, crew);
+		var mission = new MissionVehicleProject(null, getType(), 10, crew) {
+			// Hmmmh, not perfect. SHould implement a callback method
+			@Override
+			protected void clearDown() {
+				luv.setMission(null);
+				site.setReserved(false);
+				super.clearDown();
+			}
+		};
 		var plan = new ArrayList<MissionStep>();
 
 		// Get LUV

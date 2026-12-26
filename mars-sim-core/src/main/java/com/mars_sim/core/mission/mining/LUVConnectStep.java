@@ -22,9 +22,10 @@ import com.mars_sim.core.vehicle.Rover;
  */
 class LUVConnectStep extends MissionStep {
 
-    private final static SimLogger logger = SimLogger.getLogger(LUVConnectStep.class);
+    private static final SimLogger logger = SimLogger.getLogger(LUVConnectStep.class);
 
-    final static Set<Integer> REQUIRED_PARTS = Set.of(
+    // The Parts needed by the LUV to be connected
+    static final Set<Integer> REQUIRED_PARTS = Set.of(
         ItemResourceUtil.PNEUMATIC_DRILL_ID,
         ItemResourceUtil.BACKHOE_ID
     );
@@ -82,6 +83,8 @@ class LUVConnectStep extends MissionStep {
         luv.setTowingVehicle(null);
 
         var base = mvp.getAssociatedSettlement();
+        base.addParkedNGaragedVehicle(luv);
+
         var luvIH = luv.getEquipmentInventory();
         var setIH = base.getEquipmentInventory();
         
@@ -96,9 +99,11 @@ class LUVConnectStep extends MissionStep {
      */
     private void transferPart(int partID, ItemHolder fromIH, ItemHolder toIH) { 
         if (fromIH.retrieveItemResource(partID, 1) > 0) {
-            // Should not happen
+            // Should not happen but log a warning
             logger.warning(getParent() + ": Could not retrieve part " + partID + " from " + fromIH);
         }
-        toIH.storeItemResource(partID, 1);
+        else {
+            toIH.storeItemResource(partID, 1);
+        }
     }
 }

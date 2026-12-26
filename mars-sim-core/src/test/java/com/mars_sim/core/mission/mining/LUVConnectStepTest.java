@@ -3,6 +3,8 @@ package com.mars_sim.core.mission.mining;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
+
 import org.junit.jupiter.api.Test;
 
 import com.mars_sim.core.equipment.EquipmentType;
@@ -20,6 +22,10 @@ public class LUVConnectStepTest extends MarsSimUnitTest {
         var p = new MissionVehicleProject("Test", MissionType.MINING, 0, crew);
         var luv = buildLUV(s, "luv", null);
         
+        var parts = new HashMap<Integer, Integer>();
+        LUVConnectStep.REQUIRED_PARTS.forEach(pt -> parts.put(pt, 1));
+        loadItems(s.getEquipmentInventory(), parts);
+
         var step = new LUVConnectStep(p, luv, true);
         
         step.execute(crew.leader());

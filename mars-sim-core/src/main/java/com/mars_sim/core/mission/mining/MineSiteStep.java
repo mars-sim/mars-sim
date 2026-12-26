@@ -6,6 +6,8 @@
  */
 package com.mars_sim.core.mission.mining;
 
+import java.util.Map.Entry;
+
 import com.mars_sim.core.environment.MineralSite;
 import com.mars_sim.core.equipment.Container;
 import com.mars_sim.core.equipment.ContainerUtil;
@@ -52,7 +54,7 @@ class MineSiteStep extends EVAMissionStep {
 		double roverRemainingCap = roverEO.getCargoCapacity() - roverEO.getStoredMass();
 
 		if (roverRemainingCap <= 0) {
-			complete();
+			endAllEVAs();
             getMission().addMissionLog("No remaining rover capacity", worker.getName());
 			return false;
 		}
@@ -79,7 +81,7 @@ class MineSiteStep extends EVAMissionStep {
 					.filter(e -> e.getValue().getAvailable() > MINERAL_COLLECT_THRESHOLD)
 					.filter(e -> canCollectMinerals(person, getRover(), e.getKey()))
 					.sorted((a,b) -> Double.compare(b.getValue().getAvailable(), a.getValue().getAvailable()))
-					.map(i -> i.getKey())
+					.map(Entry::getKey)
 					.findFirst()
 					.orElse(-1);
 	}
