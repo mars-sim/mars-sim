@@ -126,7 +126,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
 		assertEquals(ResourceUtil.OXYGEN_ID, failure.resourceID(), "Failed resource should be OXYGEN");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
 
 		checkVehicleResources(vehicle.getEquipmentInventory(), availableResourcesMap);
 	}
@@ -171,7 +171,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
-		controller.load(person, 1D);
+		controller.execute(person, 1D);
 
 		// Vehicle is not loaded and failed
 		assertEquals(0, controller.getProgress(), "Controller progress");
@@ -180,7 +180,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
 		assertEquals(EquipmentType.BAG.getResourceID(), failure.resourceID(), "Vehicle load did not failed");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
 	}
 
 	/*
@@ -300,14 +300,14 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
-		controller.load(person, 1D);
+		controller.execute(person, 1D);
 
 		// Vehicle is not loaded and failed
 		assertFalse(controller.isSucessfullyCompleted(), "Vehicle loaded");
 
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement");
 		assertEquals(ResourceUtil.FOOD_ID, failure.resourceID(), "Vehicle load did not failed");
 	}
 
@@ -330,7 +330,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		// Do the last load and it should fail. Assume worse of 1kg loaded per call
 		LoadFailure failure = null;
 		for(int i = 0; i < vehicleCapacity; i++) {
-			controller.load(person, 10D);
+			controller.execute(person, 10D);
 			failure = controller.getFailure();
 			if (failure != null) {
 				break;
@@ -341,7 +341,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		assertFalse(controller.isSucessfullyCompleted(), "Vehicle loaded");
 
 		assertNotNull(failure, "Failure should not be null");
-		assertEquals(LoadFailure.VEHICLE_CAPACITY, failure.failureCode(), "Failure code should be capacity");
+		assertEquals(LoadFailure.LOAD_CAPACITY, failure.failureCode(), "Failure code should be capacity");
 		assertEquals(ResourceUtil.WATER_ID, failure.resourceID(), "Vehicle load did not failed");
 	}
 
@@ -478,7 +478,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		// Vehicle should already be loaded
 		assertTrue(controller.isSucessfullyCompleted(), "Vehicle already loaded");
-		assertTrue(controller.load(person, 1), "Reload completes on first attempt");
+		assertTrue(controller.execute(person, 1), "Reload completes on first attempt");
 
 		return controller;
 	}
@@ -500,7 +500,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		int loadingCount = 0;
 		boolean loaded = false;
 		while (!loaded && (loadingCount < maxCycles)) {
-			loaded  = controller.load(person, 1);
+			loaded  = controller.execute(person, 1);
 			loadingCount++;
 		}
 		assertTrue((loadingCount > 1), "Multiple loadings");

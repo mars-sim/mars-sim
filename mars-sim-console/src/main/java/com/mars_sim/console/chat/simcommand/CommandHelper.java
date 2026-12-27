@@ -413,13 +413,13 @@ public class CommandHelper {
 
 			var toLoad = lp.getToLoad();
 			if (!toLoad.isEmpty()) {
-				response.appendHeading("Items to Load");
+				response.appendHeading("Items Queued");
 				outputQuantityItems(toLoad, response, false);
 			}
 
 			var loaded = lp.getLoaded();
 			if (!loaded.isEmpty()) {
-				response.appendHeading("Already Loaded");
+				response.appendHeading("Items Completed");
 				outputQuantityItems(loaded, response, true);
 			}
 		}

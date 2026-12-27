@@ -152,7 +152,7 @@ public class LoadVehicleGarage extends Task {
         // Add experience points
         addExperience(time);
         
-		if (loadController.load(worker, time)) {
+		if (loadController.execute(worker, time)) {
 			endTask();
 		}
 		

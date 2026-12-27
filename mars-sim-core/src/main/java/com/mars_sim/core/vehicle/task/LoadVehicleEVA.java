@@ -138,7 +138,7 @@ public class LoadVehicleEVA extends EVAOperation {
 		}
 		
 		// Load the resource
-		if (loadingPlan.load(worker, time)) {
+		if (loadingPlan.execute(worker, time)) {
 			endEVA("Loading plan fully executed.");
 			return time;
 		}

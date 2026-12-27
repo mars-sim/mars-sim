@@ -24,7 +24,6 @@ import com.mars_sim.core.resource.ResourceType;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
-import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 
 /**
@@ -52,8 +51,8 @@ public class LoadingController implements Serializable {
 	public static final record LoadFailure(int resourceID, int failureCode) implements Serializable {
 		private static final long serialVersionUID = 1L;
 		
-		public static final int SETTLEMENT_SHORTAGE = -1;
-		public static final int VEHICLE_CAPACITY = -2;
+		public static final int LOAD_SHORTAGE = -1;
+		public static final int LOAD_CAPACITY = -2;
 	}
 
 	/**
@@ -143,13 +142,13 @@ public class LoadingController implements Serializable {
 	/** default logger. */
 	private static SimLogger logger = SimLogger.getLogger(LoadingController.class.getName());
 
-	private boolean vehicleFull = false;
+	private boolean targetFull = false;
 
 	private final List<LoadItem> toLoad = new ArrayList<>();
 	private final List<LoadItem> loaded = new ArrayList<>();
 	
-	private final EquipmentOwner stores;
-	private final EquipmentOwner vehicleStores;
+	private final EquipmentOwner sourceStore;
+	private final EquipmentOwner targetStore;
 	private final Settlement settlement;
 	private final Vehicle vehicle;
 
@@ -168,9 +167,9 @@ public class LoadingController implements Serializable {
 	public LoadingController(Settlement settlement, Vehicle vehicle,
 							 SuppliesManifest manifest) {
 		this.settlement = settlement;
-		this.stores = settlement.getEquipmentInventory();
+		this.sourceStore = settlement.getEquipmentInventory();
 		this.vehicle = vehicle;
-		this.vehicleStores = vehicle.getEquipmentInventory();
+		this.targetStore = vehicle.getEquipmentInventory();
 
 		// Reduce what is already in the Vehicle
 		toLoad.addAll(removeVehicleAmounts(manifest.getAmounts(true), true));
@@ -200,7 +199,7 @@ public class LoadingController implements Serializable {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var eqm : equipment.entrySet()) {
 			EquipmentType eType = EquipmentType.convertID2Type(eqm.getKey());
-			int amountLoaded = getEquipmentSet(vehicleStores, eType).size();
+			int amountLoaded = getEquipmentSet(targetStore, eType).size();
 			int quantity = eqm.getValue().intValue() - amountLoaded;
 			if (quantity > 0) {
 				newToLoad.add(new LoadItem(eqm.getKey(), quantity, required));
@@ -221,7 +220,7 @@ public class LoadingController implements Serializable {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var resourceEntry : resources.entrySet()) {
 			Integer resourceId = resourceEntry.getKey();
-			double amountLoaded = vehicleStores.getAllAmountResourceStored(resourceId);
+			double amountLoaded = targetStore.getAllAmountResourceStored(resourceId);
 			var quantity = resources.get(resourceId).doubleValue() - amountLoaded;
 			if (quantity > 0) {
 				newToLoad.add(new LoadItem(resourceId, quantity, required));
@@ -238,7 +237,7 @@ public class LoadingController implements Serializable {
 	private List<LoadItem> removeVehicleItems(Map<Integer, Integer> items, boolean required) {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var item : items.entrySet()) {
-			int amountLoaded = vehicleStores.getItemResourceStored(item.getKey());
+			int amountLoaded = targetStore.getItemResourceStored(item.getKey());
 			int quantity = item.getValue().intValue() - amountLoaded;
 			if (quantity > 0) {
 				newToLoad.add(new LoadItem(item.getKey(), quantity, required));
@@ -249,24 +248,16 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Loads resources by a worker.
+	 * A Worker executes some effort on the load plan.
 	 * 
-	 * @param worker
-	 * @param time How much time does the Worker have
-	 * @return Load completed
+	 * @param worker Worker performing the loading task.
+	 * @param time The amount of time (millisol) the worker has to perform the loading task.
+	 * @return true if the load is completed, false otherwise. Stops if the target is full.
 	 */
-	public boolean load(Worker worker, double time) {
+	public boolean execute(Worker worker, double time) {
 		int strength = worker.getNaturalAttributeManager().getAttribute(NaturalAttributeType.STRENGTH);
 		double strengthModifier = .1D + (strength * .018D);
 		double amountLoading = Math.round((LOAD_RATE * strengthModifier * time / 12D) * AMOUNT_BASE) / AMOUNT_BASE;
-
-		// Temporarily remove rover from settlement so that inventory doesn't get mixed
-		// in.
-		boolean vehicleInSettlement = false;
-		if (settlement.containsParkedNGaragedVehicle(vehicle)) {
-			vehicleInSettlement = true;
-			settlement.removeParkedNGaragedVehicle(vehicle);
-		}
 		
 		// Work through the loading process
 		LoadItem lastQuantity = null;
@@ -281,23 +272,21 @@ public class LoadingController implements Serializable {
 			amountLoading = loadQuantity(amountLoading, nextQuantity);
 		}
 
-		// Put rover back into settlement.
-		if (vehicleInSettlement) {
-			settlement.addParkedNGaragedVehicle(vehicle);
-		}
-
 		// Should the load stop for this worker? Either fully loaded or did not
 		// use load amount (that means load couldn't complete it
 		boolean completed = toLoad.isEmpty();
 		
 		// If not completed then check that the vehicle still has a capacity
 		if (!completed) {
-			vehicleFull = vehicleStores.getRemainingCargoCapacity() < 10D;
-			if (vehicleFull) {
+			targetFull = targetStore.getRemainingCargoCapacity() < 10D;
+			if (targetFull) {
 				completed = true;
 				logger.warning(vehicle, "Vehicle full so loading completed");
-				stopLoading();
 			}
+		}
+
+		if (completed) {
+			stopLoading();
 		}
 
 		return (amountLoading > 0D) || completed;
@@ -307,11 +296,8 @@ public class LoadingController implements Serializable {
 	 * Stop the loading process for the vehicle.
 	 */
 	private void stopLoading() {
-		if (failure == null) {
-			// This is wrong and should be triggered from the vehicle
-			vehicle.removeSecondaryStatus(StatusType.OUT_OF_FUEL);
-		}
 		vehicle.setLoading(null);
+
 		logger.fine(vehicle, "Loading stopped");
 	}
 
@@ -350,8 +336,8 @@ public class LoadingController implements Serializable {
 		}
 		else if (failureCode != 0) {
 			var failText = switch(failureCode) {
-				case LoadFailure.SETTLEMENT_SHORTAGE -> "Settlement shortage";
-				case LoadFailure.VEHICLE_CAPACITY -> "Vehicle capacity reached";
+				case LoadFailure.LOAD_SHORTAGE -> "Source shortage";
+				case LoadFailure.LOAD_CAPACITY -> "Target capacity reached";
 				default -> "Unknown failure";
 			};
 			var resourceName = ResourceType.getName(quantity.getResourceID());
@@ -378,7 +364,7 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Loads the vehicle with an amount resource from the settlement.
+	 * Loads the target store with an amount resource from the source store.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param quantity the load item containing the resource and quantity information.
@@ -394,28 +380,28 @@ public class LoadingController implements Serializable {
 		double amountToLoad = Math.min(amountNeeded, amountLoading);
 
 		if (amountToLoad > 0) {
-			// Check if enough resource in settlement inventory.
-			double settlementStored = stores.getAllAmountResourceStored(id);
+			// Check if enough resource in source inventory.
+			double sourceStored = sourceStore.getAllAmountResourceStored(id);
 
-			// Does the settlement have enough stored resource ?
-			if (settlementStored < amountToLoad) {
-				loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
-				amountToLoad = settlementStored;
+			// Does the source store have enough stored resource ?
+			if (sourceStored < amountToLoad) {
+				loadFailed = LoadFailure.LOAD_SHORTAGE;
+				amountToLoad = sourceStored;
 			}
 
-			// Check remaining capacity in vehicle inventory.
-			double remainingCapacity = vehicleStores.getRemainingSpecificCapacity(id);
+			// Check remaining capacity in target store.
+			double remainingCapacity = targetStore.getRemainingSpecificCapacity(id);
 			if (remainingCapacity < amountToLoad) {
-				loadFailed = LoadFailure.VEHICLE_CAPACITY;
+				loadFailed = LoadFailure.LOAD_CAPACITY;
 				amountToLoad = remainingCapacity;
 			}
 
-			// Load resource from settlement inventory to vehicle inventory.
+			// Load resource from source store to target store.
 			if (amountToLoad > 0) {
-				// Take resource from the settlement
-				stores.retrieveAmountResource(id, amountToLoad);
-				// Store resource in the vehicle
-				vehicleStores.storeAmountResource(id, amountToLoad);
+				// Take resource from the source store
+				sourceStore.retrieveAmountResource(id, amountToLoad);
+				// Store resource in the target store
+				targetStore.storeAmountResource(id, amountToLoad);
 			}
 		}
 
@@ -428,7 +414,7 @@ public class LoadingController implements Serializable {
 
 
 	/**
-	 * Loads the vehicle with an item resource from the settlement.
+	 * Loads the target store with an item resource from the source store.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param mandatory      true if the item resource is required to load, false if
@@ -447,30 +433,30 @@ public class LoadingController implements Serializable {
 		int amountCouldLoad = Math.max(1, (int)(amountLoading/p.getMassPerItem()));
 		int amountToLoad = Math.min(amountNeeded, amountCouldLoad);
 		if (amountToLoad > 0) {
-			// Check if enough resource in settlement inventory.
-			int settlementStored = stores.getItemResourceStored(id);
+			// Check if enough resource in source inventory.
+			int sourceStored = sourceStore.getItemResourceStored(id);
 
-			// Settlement has enough stored resource?
-			if (settlementStored < amountToLoad) {
-				amountToLoad = settlementStored;
-				loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
+			// Has enough stored resource?
+			if (sourceStored < amountToLoad) {
+				amountToLoad = sourceStored;
+				loadFailed = LoadFailure.LOAD_SHORTAGE;
 			}
 
-			// Check remaining capacity in vehicle inventory.
-			double remainingMassCapacity = vehicleStores.getRemainingCargoCapacity();
+			// Check remaining capacity in target inventory.
+			double remainingMassCapacity = targetStore.getRemainingCargoCapacity();
 			if (remainingMassCapacity < 0D) {
 				remainingMassCapacity = 0D;
 			}
 			double loadingMass = amountToLoad * p.getMassPerItem();
 			if (remainingMassCapacity < loadingMass) {
 				amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
-				loadFailed = LoadFailure.VEHICLE_CAPACITY;
+				loadFailed = LoadFailure.LOAD_CAPACITY;
 			}
 
-			// Take resource from the settlement
-			stores.retrieveItemResource(id, amountToLoad);
-			// Store resource in the vehicle
-			vehicleStores.storeItemResource(id, amountToLoad);
+			// Take resource from the source store
+			sourceStore.retrieveItemResource(id, amountToLoad);
+			// Store resource in the target store
+			targetStore.storeItemResource(id, amountToLoad);
 		}
 
 		// Check if this resource is complete
@@ -481,7 +467,7 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Loads the vehicle with equipment out of a manifest from the settlement.
+	 * Loads the target store with equipment out of a manifest from the source store.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param quantity the load item being processed.
@@ -497,18 +483,18 @@ public class LoadingController implements Serializable {
 			EquipmentType eType = EquipmentType.convertID2Type(quantity.getResourceID());
 
 			// Take equipment from the settlement with empty ones prioritized
-			List<Equipment> list = getEquipmentSet(stores, eType).stream()
+			List<Equipment> list = getEquipmentSet(sourceStore, eType).stream()
 								.sorted((a,b) -> compareEmptyEquipment(a, b))
 								.toList();
 
 			// Load as much as possible
 			for (Equipment eq : list) {
-				// Put this equipment into a vehicle
-				boolean done = eq.transfer(vehicle);
+				// Put this equipment into the target store
+				boolean done = eq.transfer(vehicle); // Assuming vehicle represents the target store context
 
 				if (!done) {
 					logger.warning(vehicle, "Cannot store Equipment " + eq.getName());
-					loadFailed = LoadFailure.VEHICLE_CAPACITY;
+					loadFailed = LoadFailure.LOAD_CAPACITY;
 					break;
 				}
 				else {
@@ -526,7 +512,7 @@ public class LoadingController implements Serializable {
 		// If worker had capacity left then mark load as failed otherwise they would have exhausted
 		// their capacity
 		if ((loadFailed == 0) && (eqmLoaded != eqmNeeded) && amountLoading > 0D) {
-			loadFailed = LoadFailure.SETTLEMENT_SHORTAGE;
+			loadFailed = LoadFailure.LOAD_SHORTAGE;
 		}
 		recordLoad(eqmLoaded, loadFailed, quantity);
 
@@ -577,7 +563,7 @@ public class LoadingController implements Serializable {
 	 */
 	public boolean isSucessfullyCompleted() {
 		// Manifest is empty so complete
-		return failure == null && (toLoad.isEmpty() || vehicleFull);
+		return failure == null && (toLoad.isEmpty() || targetFull);
 	}
 
 	/**

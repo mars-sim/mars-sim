@@ -30,8 +30,8 @@ public class MissionStatus implements Serializable {
 	public static MissionStatus createResourceStatus(int reason, int missingResourceId) {
 		var reasonKey = switch(reason) {
 			case 0 -> "mission.status.noResources";
-			case LoadFailure.SETTLEMENT_SHORTAGE -> "mission.status.settlementShortage";
-			case LoadFailure.VEHICLE_CAPACITY -> "mission.status.vehicleCapacity";
+			case LoadFailure.LOAD_SHORTAGE -> "mission.status.loadShortage";
+			case LoadFailure.LOAD_CAPACITY -> "mission.status.loadCapacity";
 			default -> "Reason code: " + reason;
 		};
 		String resourceName = GoodsUtil.getGood(missingResourceId).getName();
@@ -45,8 +45,8 @@ public class MissionStatus implements Serializable {
 		return new MissionStatus("mission.status.abortedReason", HistoricalEventType.MISSION_PROBLEM, reason);
 	}
 	
-	private String name;
-	private HistoricalEventType eventType;
+	private final String name;
+	private final HistoricalEventType eventType;
 
 	public MissionStatus(String key) {
 		this(key, null);

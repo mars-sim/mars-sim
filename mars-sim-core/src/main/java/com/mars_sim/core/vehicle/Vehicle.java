@@ -1305,6 +1305,13 @@ public abstract class Vehicle extends AbstractMobileUnit
 			return false;
 		}
 
+		// Check out of Fuel status
+		if (haveStatusType(StatusType.OUT_OF_FUEL)
+				&& getEquipmentInventory().getSpecificAmountResourceStored(spec.getFuelType()) > 0) {
+			// This is wrong and should be triggered from the vehicle
+			removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		}
+
 		// Determine if calling timePassing, activeTimePassing or no call at all
 		if (isCharging && getContainerUnit() instanceof Settlement settlement) {
 			// Case 1: no call
