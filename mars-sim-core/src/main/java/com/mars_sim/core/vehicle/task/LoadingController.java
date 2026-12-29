@@ -24,6 +24,7 @@ import com.mars_sim.core.resource.ResourceType;
 import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
+import com.mars_sim.core.unit.UnitHolder;
 import com.mars_sim.core.vehicle.Vehicle;
 
 /**
@@ -150,12 +151,38 @@ public class LoadingController implements Serializable {
 	private final EquipmentOwner sourceStore;
 	private final EquipmentOwner targetStore;
 	private final Settlement settlement;
+	private final UnitHolder target;
 	private final Vehicle vehicle;
 
 	private final int totalItems;
 
 	private LoadFailure failure = null;
 
+	/**
+	 * Loads a settlement with a manifest from a Vehicle.
+	 *
+	 * @param vehicle Vehicle to unload
+	 * @param settlement Target of resources for the load
+	 * @param manifest Defines what supplies are to be loaded
+	 */
+	public LoadingController(Vehicle vehicle, Settlement settlement,
+							 SuppliesManifest manifest) {
+		this.settlement = settlement;
+		this.sourceStore = vehicle.getEquipmentInventory();
+		this.vehicle = vehicle;
+		this.targetStore = settlement.getEquipmentInventory();
+		this.target = settlement;
+
+		// Convert manifest into load items
+		toLoad.addAll(toLoadItems(manifest.getAmounts(true), true));
+		toLoad.addAll(toLoadItems(manifest.getAmounts(false), false));
+		toLoad.addAll(toLoadItems(manifest.getEquipment(true), true));
+		toLoad.addAll(toLoadItems(manifest.getEquipment(false), false));
+		toLoad.addAll(toLoadItems(manifest.getItems(true), true));
+		toLoad.addAll(toLoadItems(manifest.getItems(false), false));
+
+		this.totalItems = toLoad.size();
+	}
 
 	/**
 	 * Loads a vehicle with a manifest from a Settlement.
@@ -170,16 +197,29 @@ public class LoadingController implements Serializable {
 		this.sourceStore = settlement.getEquipmentInventory();
 		this.vehicle = vehicle;
 		this.targetStore = vehicle.getEquipmentInventory();
+		this.target = vehicle;
 
 		// Reduce what is already in the Vehicle
-		toLoad.addAll(removeVehicleAmounts(manifest.getAmounts(true), true));
-		toLoad.addAll(removeVehicleAmounts(manifest.getAmounts(false), false));
-		toLoad.addAll(removeVehicleEquipment(manifest.getEquipment(true), true));
-		toLoad.addAll(removeVehicleEquipment(manifest.getEquipment(false), false));
-		toLoad.addAll(removeVehicleItems(manifest.getItems(true), true));
-		toLoad.addAll(removeVehicleItems(manifest.getItems(false), false));
+		toLoad.addAll(removeTargetAmounts(manifest.getAmounts(true), true));
+		toLoad.addAll(removeTargetAmounts(manifest.getAmounts(false), false));
+		toLoad.addAll(removeTargetEquipment(manifest.getEquipment(true), true));
+		toLoad.addAll(removeTargetEquipment(manifest.getEquipment(false), false));
+		toLoad.addAll(removeTargetItems(manifest.getItems(true), true));
+		toLoad.addAll(removeTargetItems(manifest.getItems(false), false));
 
 		this.totalItems = toLoad.size();
+	}
+
+	/**
+	 * Converts a map of item IDs to quantities into a list of LoadItem objects.
+	 * @param items Map of item IDs to quantities
+	 * @param required Whether the items are required for the load
+	 * @return List of LoadItem objects representing the items to be loaded
+	 */
+	private static List<LoadItem> toLoadItems(Map<Integer, ? extends Number> items, boolean required) {
+		return items.entrySet().stream()
+						.map(entry -> new LoadItem(entry.getKey(), entry.getValue().doubleValue(), required))
+						.toList();
 	}
 
 	private List<Equipment> getEquipmentSet(EquipmentOwner source, EquipmentType eType) {
@@ -195,7 +235,7 @@ public class LoadingController implements Serializable {
 	 * @param equipment Map of equipment IDs to quantities
 	 * @param required Whether the equipment is required for the load
 	 */
-	private List<LoadItem> removeVehicleEquipment(Map<Integer, Integer> equipment, boolean required) {
+	private List<LoadItem> removeTargetEquipment(Map<Integer, Integer> equipment, boolean required) {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var eqm : equipment.entrySet()) {
 			EquipmentType eType = EquipmentType.convertID2Type(eqm.getKey());
@@ -210,13 +250,13 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Remove any amount resources the Vehicle has from the manifest. Resource completely loaded
-	 * in the vehicle will be removed from the manifest.
+	 * Remove any amount resources the target already has from the manifest. Resource completely present
+	 * in the target will be removed from the manifest.
 	 * 
 	 * @param resources Map of resource IDs to quantities
 	 * @param required Whether the resource is required for the load
 	 */
-	private List<LoadItem> removeVehicleAmounts(Map<Integer, Double> resources, boolean required) {
+	private List<LoadItem> removeTargetAmounts(Map<Integer, Double> resources, boolean required) {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var resourceEntry : resources.entrySet()) {
 			Integer resourceId = resourceEntry.getKey();
@@ -230,11 +270,13 @@ public class LoadingController implements Serializable {
 		return newToLoad;
 	}
 
-	/*
-	 * Remove any Items the Vehicle has from the manifest. Items completely loaded
-	 * in the vehicle will be removed from the manifest.
+	/**
+	 * Remove any Items the target already has from the manifest. Items completely present
+	 * in the target will be removed from the manifest.
+	 * @param items Map of item IDs to quantities
+	 * @param required Whether the item is required for the load
 	 */
-	private List<LoadItem> removeVehicleItems(Map<Integer, Integer> items, boolean required) {
+	private List<LoadItem> removeTargetItems(Map<Integer, Integer> items, boolean required) {
 		List<LoadItem> newToLoad = new ArrayList<>();
 		for (var item : items.entrySet()) {
 			int amountLoaded = targetStore.getItemResourceStored(item.getKey());
@@ -312,11 +354,11 @@ public class LoadingController implements Serializable {
 		// Determine the type of the next quantity and call the appropriate loading method
 		switch (ResourceType.getType(nextQuantity.getResourceID())) {
 			case ResourceType.ITEM_RESOURCE:
-				return loadItemResource(amountLoading, nextQuantity);
+				return transferItemResource(amountLoading, nextQuantity);
 			case ResourceType.AMOUNT_RESOURCE:
-				return loadAmountResource(amountLoading, nextQuantity);
+				return transferAmountResource(amountLoading, nextQuantity);
 			case ResourceType.EQUIPMENT_RESOURCE:
-				return loadEquipment(amountLoading, nextQuantity);
+				return transferEquipment(amountLoading, nextQuantity);
 			default:
 				throw new IllegalArgumentException("Unsupported resource type: " + ResourceType.getType(nextQuantity.getResourceID()));
 		}
@@ -364,13 +406,13 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Loads the target store with an amount resource from the source store.
+	 * Transfers the amount resource from the source store into the target store.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param quantity the load item containing the resource and quantity information.
 	 * @return the remaining amount (kg) the person can load in this time period.
 	 */
-	private double loadAmountResource(double amountLoading, LoadItem quantity) {
+	private double transferAmountResource(double amountLoading, LoadItem quantity) {
 
 		int id = quantity.getResourceID();
 
@@ -414,14 +456,14 @@ public class LoadingController implements Serializable {
 
 
 	/**
-	 * Loads the target store with an item resource from the source store.
+	 * Transfers the item resource from the source store into the target store.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param mandatory      true if the item resource is required to load, false if
 	 *                      optional.
 	 * @return the remaining amount (kg) the person can load in this time period.
 	 */
-	private double loadItemResource(double amountLoading, LoadItem quantity) {
+	private double transferItemResource(double amountLoading, LoadItem quantity) {
 
 		int id = quantity.getResourceID();
 		Part p = ItemResourceUtil.findItemResource(id);
@@ -467,13 +509,13 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * Loads the target store with equipment out of a manifest from the source store.
+	 * Moves the equipment out of a manifest from the source store into the target.
 	 *
 	 * @param amountLoading the amount (kg) the person can load in this time period.
 	 * @param quantity the load item being processed.
 	 * @return the remaining amount (kg) the person can load in this time period.
 	 */
-	private double loadEquipment(double amountLoading, LoadItem quantity) {
+	private double transferEquipment(double amountLoading, LoadItem quantity) {
 
 		var loadFailed = 0;
 		int eqmLoaded = 0;
@@ -490,10 +532,10 @@ public class LoadingController implements Serializable {
 			// Load as much as possible
 			for (Equipment eq : list) {
 				// Put this equipment into the target store
-				boolean done = eq.transfer(vehicle); // Assuming vehicle represents the target store context
+				boolean done = eq.transfer(target);
 
 				if (!done) {
-					logger.warning(vehicle, "Cannot store Equipment " + eq.getName());
+					logger.warning(target, "Cannot store Equipment " + eq.getName());
 					loadFailed = LoadFailure.LOAD_CAPACITY;
 					break;
 				}
@@ -552,7 +594,7 @@ public class LoadingController implements Serializable {
 										  .toList();
 		for (var item : backgroundQuantities) {
 			// Load this resource
-			if (loadAmountResource(amountLoading, item) <= 0D) {
+			if (transferAmountResource(amountLoading, item) <= 0D) {
 				return;
 			}
 		}

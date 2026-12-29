@@ -39,6 +39,7 @@ import com.mars_sim.core.time.MarsTime;
 import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.LightUtilityVehicle;
 import com.mars_sim.core.vehicle.Rover;
+import com.mars_sim.core.vehicle.Vehicle;
 
 /**
  * Abstract base class to support running Unit Tests for JUnit 5.
@@ -309,6 +310,24 @@ public abstract class MarsSimUnitTest {
 			}
 		}
 	}
+
+	/**
+	 * Load some Equipment into a Vehicle
+	 * @param vehicle
+	 * @param manifest
+	 */
+	public static void loadEquipmentInVehicle(Vehicle vehicle, Map<Integer, Integer> manifest) {
+		
+		var settlement = vehicle.getAssociatedSettlement();
+		for(Entry<Integer, Integer> item : manifest.entrySet()) {
+			EquipmentType type = EquipmentType.convertID2Type(item.getKey());
+			for(int i = 0; i < item.getValue(); i++) {
+				var e =EquipmentFactory.createEquipment(type, settlement);
+				e.transfer(vehicle);
+			}
+		}
+	}
+
 
 	/**
 	 * Executes a Task for a duration or until it completes.

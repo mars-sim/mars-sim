@@ -87,15 +87,15 @@ class TabPanelGeneralVehicle extends EntityTabPanel<Vehicle>
 		panel.add(infoPanel, BorderLayout.SOUTH);
 		
 		infoPanel.addTextField(Msg.getString("entity.name"), vehicle.getName(), null);
-		infoPanel.addTextField(Msg.getString("vehicle.type"), vehicle.getSpecName(), null);
-		infoPanel.addTextField(Msg.getString("vehicle.model"), vehicle.getModelName(), null);
+		infoPanel.addTextField(Msg.getString("vehicle.type"), vehicle.getVehicleType().getName(), null);
+		infoPanel.addTextField(Msg.getString("vehicle.model"), vehicleSpec.getModelName(), null);
 		
 		// FUTURE: 
 		// add date of commission
 		// add country
 		// add maintainer
 		
-		infoPanel.addTextField("Max Crew", vehicle.getVehicleSpec().getCrewSize() + "", null);
+		infoPanel.addTextField("Max Crew", vehicleSpec.getCrewSize() + "", null);
 
 		currentMassLabel = infoPanel.addTextField("Current Mass", StyleManager.DECIMAL2_KG.format(vehicle.getMass()), null);
 		infoPanel.addTextField("Base Mass", StyleManager.DECIMAL2_KG.format(vehicle.getBaseMass()), null);
@@ -105,7 +105,6 @@ class TabPanelGeneralVehicle extends EntityTabPanel<Vehicle>
 		infoPanel.addTextField("Cargo Capacity", StyleManager.DECIMAL_KG.format(vehEO.getCargoCapacity()), null);
 
 		fuelCap = vehicleSpec.getFuelCapacity();
-		
 		infoPanel.addTextField(Msg.getString("vehicle.fuelType"), fuelTypeStr, null);
 		
 		double fuel = vehEO.getSpecificAmountResourceStored(fuelTypeID);

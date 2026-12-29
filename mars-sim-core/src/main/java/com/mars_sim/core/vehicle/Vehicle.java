@@ -143,8 +143,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 	private double elevation;
 	/** Parked facing (degrees clockwise from North). */
 	private double facingParked;
-	/** The Base Lifetime Wear in msols **/
-	private double baseWearLifetime;
 	/** Current accel of vehicle in m/s2. */
 	private double accel = 0;
 	/** Current speed of vehicle in kph. */
@@ -170,7 +168,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	private RadiationStatus exposed = RadiationStatus.calculateChance(0D);
 
 	/** The vehicle type. */
-	private VehicleType vehicleType;
+	private final VehicleType vehicleType;
 	/** The primary status type. */
 	private StatusType primaryStatus;
 
@@ -185,27 +183,27 @@ public abstract class Vehicle extends AbstractMobileUnit
 	/** The vehicle's salvage info. */
 	private SalvageInfo salvageInfo;
 	/** The EquipmentInventory instance. */
-	private EquipmentInventory eqmInventory;
+	private final EquipmentInventory eqmInventory;
 	/** The VehicleController instance. */
-	private VehicleController vehicleController;
+	private final VehicleController vehicleController;
 	/** The VehicleSpec instance. */
-	private VehicleSpec spec;
+	private final VehicleSpec spec;
 	/** The mission instance. */
 	private Mission mission;
 
 	/** A collection of locations that make up the vehicle's trail. */
 	private List<Coordinates> trail;
 	/** List of operator activity spots. */
-	private List<LocalPosition> operatorActivitySpots;
+	private final List<LocalPosition> operatorActivitySpots;
 	/** List of passenger activity spots. */
-	private List<LocalPosition> passengerActivitySpots;
+	private final List<LocalPosition> passengerActivitySpots;
 	/** List of status types. */
 	private Set<StatusType> statusTypes = new HashSet<>();
 	
 	/** The vehicle's status log. */
-	private History<MsgContext> history = new History<>(28);
+	private final History<MsgContext> history = new History<>(28);
 	/** The vehicle's road speed history. */
-	private MSolDataLogger<SpeedRecord> roadHistory = new MSolDataLogger<>(MAX_NUM_SOLS);
+	private final MSolDataLogger<SpeedRecord> roadHistory = new MSolDataLogger<>(MAX_NUM_SOLS);
 
 	private LoadingController loadingController;
 	
@@ -270,10 +268,8 @@ public abstract class Vehicle extends AbstractMobileUnit
 		// Make this vehicle to be owned by the settlement
 		settlement.addOwnedVehicle(this);
 		
-		baseWearLifetime = spec.getWearLifetime();
-
 		// Initialize malfunction manager; the parameters should come from the VehicleSpec
-		var params = new MalfunctionManager.MaintenanceParameters(baseWearLifetime, maintenanceWorkTime,
+		var params = new MalfunctionManager.MaintenanceParameters(spec.getWearLifetime(), maintenanceWorkTime,
 					 0.75D, false);
 		malfunctionManager = new MalfunctionManager(this, params);
 
@@ -316,24 +312,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 	
 	}
 	
-	/**
-	 * Gets the spec name of the vehicle.
-	 * 
-	 * @return spec name
-	 */
-	public String getSpecName() {
-		return spec.getName();
-	}
-	
-	/**
-	 * Gets the model of the vehicle.
-	 * 
-	 * @return Name of the model
-	 */
-	public String getModelName() {
-		return spec.getModelName();
-	}
-
 	/**
 	 * Gets the vehicle type.
 	 * 
@@ -427,6 +405,27 @@ public abstract class Vehicle extends AbstractMobileUnit
 		return loadingController;
     }
 	
+	/**
+	 * Changes the status to unloading.
+	 * 
+	 * @param manifest Supplies to unload; if this is null then stop the unloading
+	 */
+    public LoadingController setUnloading(SuppliesManifest manifest) {
+		if (manifest == null) {
+			removeSecondaryStatus(StatusType.UNLOADING);
+			loadingController = null;
+		}
+        else if (statusTypes.contains(StatusType.UNLOADING)) {
+			logger.warning(this, "Already in unloading status");
+		}
+		else {
+			removeSecondaryStatus(StatusType.LOADING);
+			loadingController = new LoadingController(this, getSettlement(), manifest);
+			addSecondaryStatus(StatusType.UNLOADING);
+		}
+		return loadingController;
+    }
+
 	/**
 	 * Gets a list of operator activity spots.
 	 *
