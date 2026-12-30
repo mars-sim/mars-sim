@@ -42,8 +42,8 @@ public class LoadVehicleMeta extends MetaTask
 
 		private static final long serialVersionUID = 1L;
 
-		private Vehicle vehicle;
-        private boolean eva;
+		private final Vehicle vehicle;
+        private final boolean eva;
 		
         private IndividualJob(Vehicle target, boolean eva, RatingScore score) {
             super("Load " + target.getName(), score);
@@ -69,7 +69,7 @@ public class LoadVehicleMeta extends MetaTask
 
 		private static final long serialVersionUID = 1L;
 
-		private Vehicle vehicle;
+		private final Vehicle vehicle;
 		
         private LoadJob(SettlementMetaTask ownerTask, Settlement owner, Vehicle target, boolean eva, RatingScore score) {
             super(ownerTask, owner, "Load Vehicle", target, score);
@@ -167,7 +167,8 @@ public class LoadVehicleMeta extends MetaTask
 
         // Find all parked Vehicles with an active loading plan
 		for (var vehicle : settlement.getParkedNGaragedVehicles()) {
-			if (vehicle.haveStatusType(StatusType.LOADING)) {
+			if (vehicle.haveStatusType(StatusType.LOADING)
+                    || vehicle.haveStatusType(StatusType.UNLOADING)) {
 				LoadingController plan = vehicle.getLoadingPlan();
 
 				// Must have a local Loading Plan that is not complete

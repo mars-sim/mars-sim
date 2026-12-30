@@ -9,13 +9,16 @@ package com.mars_sim.core.mission;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.mars_sim.core.SimulationConfig;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.mission.MetaMission.Roster;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.resource.ResourceUtil;
+import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.time.MarsTime;
 import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
@@ -196,4 +199,38 @@ public class MissionHelper {
 		}
         return 0D;
 	}
+
+	/**
+	 * Convert a vehicle's inventory into a Supplies manifest. 
+	 * All contents except oxygen and the vehicle's fuel type will be included.
+	 * They are added as non-mandatory items in the manifest.
+	 * @param v Vehicle whose inventory is to be converted into a Supplies manifest.
+	 * @return A SuppliesManifest representing the vehicle's inventory excluding oxygen and fuel.
+	 */
+    public static SuppliesManifest createUnloadingManifest(Vehicle v) {
+		var manifest = new SuppliesManifest();
+
+        var vo = v.getEquipmentInventory();
+
+		// Exclude oxygen and the vehicle's fuel type from unloading
+		Set<Integer> excludedResources = Set.of(ResourceUtil.OXYGEN_ID,
+												v.getVehicleSpec().getFuelType());
+
+        // Add Amounts
+        vo.getAllAmountResourceStoredIDs().stream()
+            .filter(id -> !excludedResources.contains(id))
+            .forEach(id -> manifest.addAmount(id, vo.getAllAmountResourceStored(id), false));
+            
+        // Add Equipment
+        vo.getEquipmentSet().stream()
+            .map(id -> id.getEquipmentType().getResourceID())
+            .collect(Collectors.toMap(s -> s, s -> 1, Integer::sum))
+            .forEach((id, count) -> manifest.setMinEquipment(id, count, false));
+
+		// Add all items
+		vo.getItemResourceIDs().stream()
+			.filter(id -> !excludedResources.contains(id))
+			.forEach(id -> manifest.setMinItem(id, vo.getItemResourceStored(id), false));
+		return manifest;
+    }
 }

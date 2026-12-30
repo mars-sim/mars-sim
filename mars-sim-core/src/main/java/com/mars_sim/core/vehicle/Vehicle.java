@@ -391,16 +391,21 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 */
     public LoadingController setLoading(SuppliesManifest manifest) {
 		if (manifest == null) {
-			removeSecondaryStatus(StatusType.LOADING);
+			changeSecondaryStatus(StatusType.LOADING, false);
 			loadingController = null;
 		}
         else if (statusTypes.contains(StatusType.LOADING)) {
 			logger.warning(this, "Already in loading status");
 		}
 		else {
-			removeSecondaryStatus(StatusType.UNLOADING);
-			loadingController = new LoadingController(getSettlement(), this, manifest);
-			addSecondaryStatus(StatusType.LOADING);
+			changeSecondaryStatus(StatusType.UNLOADING, false);
+			var source = getSettlement();
+			if (source == null) {
+				logger.severe(this, "No settlement for load");
+				return null;
+			}
+			loadingController = new LoadingController(source, this, manifest);
+			changeSecondaryStatus(StatusType.LOADING, true);
 		}
 		return loadingController;
     }
@@ -412,16 +417,22 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 */
     public LoadingController setUnloading(SuppliesManifest manifest) {
 		if (manifest == null) {
-			removeSecondaryStatus(StatusType.UNLOADING);
+			changeSecondaryStatus(StatusType.UNLOADING, false);
 			loadingController = null;
 		}
         else if (statusTypes.contains(StatusType.UNLOADING)) {
 			logger.warning(this, "Already in unloading status");
 		}
 		else {
-			removeSecondaryStatus(StatusType.LOADING);
-			loadingController = new LoadingController(this, getSettlement(), manifest);
-			addSecondaryStatus(StatusType.UNLOADING);
+			changeSecondaryStatus(StatusType.LOADING, false);
+
+			var target = getSettlement();
+			if (target == null) {
+				logger.severe(this, "No settlement to unload");
+				return null;
+			}
+			loadingController = new LoadingController(this, target, manifest);
+			changeSecondaryStatus(StatusType.UNLOADING, true);
 		}
 		return loadingController;
     }
@@ -674,11 +685,37 @@ public abstract class Vehicle extends AbstractMobileUnit
 		if (newStatus.isPrimary()) {
 			throw new IllegalArgumentException("Status is not Secondary " + newStatus.getName());
 		}
+		if (newStatus == StatusType.LOADING || newStatus == StatusType.UNLOADING) {
+			throw new IllegalArgumentException("Status cannot be LOADING or UNLOADING");
+		}
+		changeSecondaryStatus(newStatus, true);
+	}
 
+	/**
+	 * Changes a Secondary status type for this vehicle.
+	 * This is for internal use only and should not be called directly from outside the class.
+	 *
+	 * @param statusChange the status to be changed
+	 * @param add true to add, false to remove
+	 */
+	private void changeSecondaryStatus(StatusType statusChange, boolean add) {
+		boolean fireUpdate = false;
 		// Update status based on current situation.
-		if (!statusTypes.contains(newStatus)) {
-			statusTypes.add(newStatus);
-			fireUnitUpdate(EntityEventType.STATUS_EVENT, newStatus);
+		if (add) {
+			if (!statusTypes.contains(statusChange)) {
+				statusTypes.add(statusChange);
+				fireUpdate = true;
+			}
+		}
+		else {
+			if (statusTypes.contains(statusChange)) {
+				statusTypes.remove(statusChange);
+				fireUpdate = true;
+			}
+		}
+
+		if (fireUpdate) {
+			fireUnitUpdate(EntityEventType.STATUS_EVENT, statusChange);
 		}
 	}
 
@@ -688,11 +725,10 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 * @param oldStatus the status to be removed
 	 */
 	public void removeSecondaryStatus(StatusType oldStatus) {
-		// Update status based on current situation.
-		if (statusTypes.contains(oldStatus)) {
-			statusTypes.remove(oldStatus);
-			fireUnitUpdate(EntityEventType.STATUS_EVENT, oldStatus);
+		if (oldStatus == StatusType.LOADING || oldStatus == StatusType.UNLOADING) {
+			throw new IllegalArgumentException("Status cannot be LOADING or UNLOADING");
 		}
+		changeSecondaryStatus(oldStatus, false);
 	}
 
 	/**

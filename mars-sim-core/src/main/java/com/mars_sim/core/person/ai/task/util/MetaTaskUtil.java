@@ -79,7 +79,6 @@ import com.mars_sim.core.structure.task.DigLocalRegolithMeta;
 import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
 import com.mars_sim.core.vehicle.task.MaintainVehicleMeta;
 import com.mars_sim.core.vehicle.task.ReturnLightUtilityVehicleMeta;
-import com.mars_sim.core.vehicle.task.UnloadVehicleMeta;
 
 /**
  * A utility task for getting the list of meta tasks.
@@ -206,7 +205,6 @@ public class MetaTaskUtil {
 		allMetaTasks.add(new ToggleResourceProcessMeta());
 		
 		allMetaTasks.add(new TreatMedicalPatientMeta());
-		allMetaTasks.add(new UnloadVehicleMeta());
 
 		WorkoutMeta workoutMeta = new WorkoutMeta();
 		workoutMetaID = workoutMeta.getIdentifier();
@@ -228,7 +226,8 @@ public class MetaTaskUtil {
 	private static void initializeMapsLists(List<MetaTask> allMetaTasks) {
 		
 		nameToIDMap = allMetaTasks.stream()
-				.collect(Collectors.toMap(MetaTask::getProperName, MetaTask::getIdentifier));
+				.collect(Collectors.toMap(MetaTask::getProperName,
+						MetaTask::getIdentifier));
 		
 		idToNameMap = allMetaTasks.stream()
 				.collect(Collectors.toMap(MetaTask::getIdentifier, MetaTask::getProperName));

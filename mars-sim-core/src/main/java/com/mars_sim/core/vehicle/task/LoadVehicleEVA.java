@@ -31,7 +31,8 @@ public class LoadVehicleEVA extends EVAOperation {
 	/** Simple Task name */
 	public static final String SIMPLE_NAME = LoadVehicleEVA.class.getSimpleName();
 	
-	public static final String DETAIL = Msg.getString("Task.description.loadVehicleEVA.detail") + " ";
+	private static final String LOAD_DETAIL = Msg.getString("Task.description.loadVehicleEVA.loaddetail") + " ";
+	private static final String UNLOAD_DETAIL = Msg.getString("Task.description.loadVehicleEVA.unloaddetail") + " ";
 	
 	/** Task phases. */
 	private static final TaskPhase LOADING = 
@@ -89,7 +90,7 @@ public class LoadVehicleEVA extends EVAOperation {
 			return;
 		}
 		
-		setDescription(DETAIL + vehicle.getName());
+		setDescription((loadingPlan.isLoading() ? LOAD_DETAIL : UNLOAD_DETAIL) + vehicle.getName());
 		
 		// Determine location for loading.
 		setOutsideLocation(vehicle);

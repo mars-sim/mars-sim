@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mars_sim.core.equipment.Container;
 import com.mars_sim.core.equipment.Equipment;
 import com.mars_sim.core.equipment.EquipmentOwner;
 import com.mars_sim.core.equipment.EquipmentType;
@@ -42,7 +43,7 @@ public class LoadingController implements Serializable {
 	private static final double LOAD_RATE = 20D;
 		
 	// Avoid transferring micro-small amount
-	protected static final double SMALLEST_RESOURCE_LOAD = 0.01;
+	protected static final double SMALLEST_RESOURCE_LOAD = 0D; // 0.01;
 
 	public static final String LOAD_EVENT = "Load Controller";
 
@@ -336,9 +337,15 @@ public class LoadingController implements Serializable {
 
 	/**
 	 * Stop the loading process for the vehicle.
+	 * The appropriate loading or unloading status will be cleared.
 	 */
 	private void stopLoading() {
-		vehicle.setLoading(null);
+		if (isLoading()) {
+			vehicle.setLoading(null);
+		}
+		else {
+			vehicle.setUnloading(null);
+		}
 
 		logger.fine(vehicle, "Loading stopped");
 	}
@@ -521,6 +528,8 @@ public class LoadingController implements Serializable {
 		int eqmLoaded = 0;
 		int eqmNeeded = (int)quantity.getRemaining();
 		if (eqmNeeded > 0) {
+			boolean unloading = !isLoading();
+
 			// How many available ?
 			EquipmentType eType = EquipmentType.convertID2Type(quantity.getResourceID());
 
@@ -547,6 +556,11 @@ public class LoadingController implements Serializable {
 					if ((eqmLoaded == eqmNeeded) || (amountLoading <= 0D)) {
 						break;
 					}
+				}
+
+				// Unload contents as well
+				if (unloading && eq instanceof Container gc) {
+					gc.transferContents(targetStore);
 				}
 			}
 		}
@@ -656,5 +670,13 @@ public class LoadingController implements Serializable {
 			return 100;
 		}
         return (100 * loaded.size()) / totalItems;
+    }
+
+	/**
+	 * Is this plan loading the Vehicle. 
+	 * @return true if loading, false if unloading.
+	 */
+    public boolean isLoading() {
+        return target.equals(vehicle);
     }
 }

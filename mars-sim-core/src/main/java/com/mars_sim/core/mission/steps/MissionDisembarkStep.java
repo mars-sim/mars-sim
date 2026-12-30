@@ -13,6 +13,7 @@ import com.mars_sim.core.building.Building;
 import com.mars_sim.core.building.BuildingManager;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.mission.MissionProject;
 import com.mars_sim.core.mission.MissionStep;
 import com.mars_sim.core.mission.MissionVehicleProject;
@@ -23,6 +24,7 @@ import com.mars_sim.core.person.ai.task.util.Task;
 import com.mars_sim.core.person.ai.task.util.TaskJob;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.project.Stage;
+import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.robot.Robot;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.tool.Msg;
@@ -30,7 +32,7 @@ import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Crewable;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.UnloadVehicleMeta;
+import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
 
 /**
  * this class controls the Mission step of disembarking a Vehicle at a Settlement.
@@ -52,7 +54,10 @@ public class MissionDisembarkStep extends MissionStep {
      */
     @Override
     protected void start() {
-        getVehicle().addSecondaryStatus(StatusType.UNLOADING);
+        var v = getVehicle();
+        SuppliesManifest manifest = MissionHelper.createUnloadingManifest(v);
+
+        v.setUnloading(manifest);
     }
 
     @Override
@@ -210,7 +215,7 @@ public class MissionDisembarkStep extends MissionStep {
      * @return
      */
     private boolean unloadCargo(Worker worker, Vehicle v) {
-		TaskJob job = UnloadVehicleMeta.createUnloadJob(worker.getAssociatedSettlement(), v);
+		TaskJob job = LoadVehicleMeta.createLoadJob(v, v.getSettlement());
 		boolean assigned = false;
         if (job != null) {
             Task task = null;

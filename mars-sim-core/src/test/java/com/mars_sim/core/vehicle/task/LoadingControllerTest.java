@@ -397,6 +397,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var controller = testLoading(200, manifest);
 		checkLoadedItems(controller.getLoaded(), manifest);
 		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.LOADING), "Vehicle cleared of LOADING");
 	}
 
 	/*
@@ -435,6 +436,8 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		checkLoadedItems(controller.getLoaded(), manifest);
 		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle cleared of UNLOADING");
+
 	}
 
 	/*
@@ -636,7 +639,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param target
 	 * @param requiredResourcesMap
 	 */
-	private void setResourcesCapacity(EquipmentOwner target, Map<Integer, Double> requiredResourcesMap) {
+	public static void setResourcesCapacity(EquipmentOwner target, Map<Integer, Double> requiredResourcesMap) {
 		
 		// Not nice, EquipmentOwner needs to support capacity changes
 		if (target instanceof EquipmentInventory inv) {
@@ -672,6 +675,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	/**
 	 * Load up a Vehicle's Amount Resources from a manifest
 	 * @param target Inventory to load the resources into
+	 * @param s 
 	 * @param requiredResourcesMap Supplies manifest containing the resources to load into the vehicle
 	 */
 	public static void loadVehicle(Vehicle target, SuppliesManifest requiredResourcesMap) {

@@ -35,6 +35,7 @@ import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.malfunction.Malfunction;
 import com.mars_sim.core.malfunction.MalfunctionManager;
 import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.PhysicalCondition;
 import com.mars_sim.core.person.ai.task.EatDrink;
@@ -2015,7 +2016,8 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 	 */
 	protected void startDisembarkingPhase(MissionPhase nextPhase) {
 		// Vehicle needs unloading
-		vehicle.addSecondaryStatus(StatusType.UNLOADING);
+		var manifest = MissionHelper.createUnloadingManifest(vehicle);
+		vehicle.setUnloading(manifest);
 
 		Settlement settlement =	getCurrentNavpointSettlement();
 		if (settlement != null) {

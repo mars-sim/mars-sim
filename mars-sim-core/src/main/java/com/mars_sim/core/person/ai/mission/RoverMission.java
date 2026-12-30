@@ -46,9 +46,9 @@ import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.DriveGroundVehicle;
+import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
 import com.mars_sim.core.vehicle.task.OperateVehicle;
 import com.mars_sim.core.vehicle.task.UnloadVehicleEVA;
-import com.mars_sim.core.vehicle.task.UnloadVehicleMeta;
 
 /**
  * A mission that involves driving a rover vehicle along a series of navpoints.
@@ -1172,7 +1172,7 @@ public abstract class RoverMission extends AbstractVehicleMission {
 	 */
 	private boolean unloadCargo(Worker worker, Rover rover) {
 
-		TaskJob job = UnloadVehicleMeta.createUnloadJob(worker.getAssociatedSettlement(), rover);
+		TaskJob job = LoadVehicleMeta.createLoadJob(rover, worker.getAssociatedSettlement());
 		boolean assigned = false;
         if (job != null) {
             Task task = null;
