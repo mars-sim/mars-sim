@@ -39,19 +39,19 @@ public abstract class AbstractMetaMission implements MetaMission {
 	protected static final String OVER_CROWDING = "crowding";
 	protected static final String DEMAND_PROBABILITY = "demand";
 
-	private String name;
-	private MissionType type;
-	private int minimum;
-	private int capacity;
-	private Set<JobType> preferredLeaderJob;
-	private Set<JobType> preferredWorkerJob;
+	private final String name;
+	private final String description;
+	private final MissionType type;
+	private final int capacity;
+	private final Set<JobType> preferredLeaderJob;
+	private final Set<JobType> preferredWorkerJob;
 	private Set<RobotType> preferredRobots = Collections.emptySet();  // Optional so empty by default
 	private Set<VehicleType> preferredVehicle = Collections.emptySet();  // Optional so empty by default
 	private int popRatio = 0;
 	private int popThreshold;
 	private int solThreshold = 0;
+	private int minimum;
 	private boolean automatic = true;
-	private String description;
 	private Set<ObjectiveType> objectives = Collections.emptySet();  // Optional so empty by default
 	
 	/**
@@ -353,5 +353,10 @@ public abstract class AbstractMetaMission implements MetaMission {
 	 */
 	protected void setObjectives(Set<ObjectiveType> objectives) {
 		this.objectives = objectives;
+	}
+
+	@Override
+	public String toString() {
+		return getName();
 	}
 }
