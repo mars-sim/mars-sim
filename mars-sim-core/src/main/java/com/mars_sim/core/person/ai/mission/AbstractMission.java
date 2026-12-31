@@ -1049,6 +1049,8 @@ public abstract class AbstractMission implements Mission, Temporal {
 	protected boolean addMissionStatus(MissionStatus status, Worker instigator) {
 		boolean newStatus = missionStatus.add(status);
 		if (newStatus) {
+			if (instigator == null)
+				instigator = getStartingPerson();
 			addMissionLog(status.getName(), instigator.getName());
 	
 			// Create an event if needed

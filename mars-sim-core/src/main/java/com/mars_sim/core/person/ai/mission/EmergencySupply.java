@@ -18,7 +18,6 @@ import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.map.location.LocalPosition;
 import com.mars_sim.core.mission.objectives.EmergencySupplyObjective;
 import com.mars_sim.core.person.Person;
-import com.mars_sim.core.person.ai.task.EVAOperation;
 import com.mars_sim.core.person.ai.task.Walk;
 import com.mars_sim.core.person.ai.task.WalkingSteps;
 import com.mars_sim.core.person.ai.task.util.Task;
@@ -28,10 +27,9 @@ import com.mars_sim.core.robot.Robot;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Rover;
+import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
-import com.mars_sim.core.vehicle.task.UnloadVehicleEVA;
-import com.mars_sim.core.vehicle.task.UnloadVehicleGarage;
 
 /**
  * A mission for delivering emergency supplies from one settlement to another.
@@ -185,23 +183,11 @@ public class EmergencySupply extends RoverMission {
 	private void performSupplyDeliveryPhase(Worker member) {
 
 		// Unload rover if necessary.
-		boolean roverUnloaded = getRover().isEmpty();
-		if (!roverUnloaded) {
+		if (getVehicle().haveStatusType(StatusType.UNLOADING)) {
 			// Random chance of having person unload (this allows person to do other things
 			// sometimes)
 			if (member.isInSettlement() && RandomUtil.lessThanRandPercent(50)) {
-				
-				if (member instanceof Person person) {
-					if (isInAGarage()) {
-						assignTask(person, new UnloadVehicleGarage(person, getRover()));
-					} else if (!EVAOperation.isGettingDark(person)) {
-						assignTask(person, new UnloadVehicleEVA(person, getRover()));
-					}
-				}
-				else if (member instanceof Robot robot && isInAGarage()) {
-					assignTask(robot, new UnloadVehicleGarage(robot, getRover()));
-				}
-				
+				LoadVehicleMeta.createLoadJob(getVehicle(), supplies.getDestination());
 			}
 		} else {
 			outbound = false;

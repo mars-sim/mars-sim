@@ -48,7 +48,6 @@ import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.DriveGroundVehicle;
 import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
 import com.mars_sim.core.vehicle.task.OperateVehicle;
-import com.mars_sim.core.vehicle.task.UnloadVehicleEVA;
 
 /**
  * A mission that involves driving a rover vehicle along a series of navpoints.
@@ -984,7 +983,7 @@ public abstract class RoverMission extends AbstractVehicleMission {
 		
 		// Add vehicle to a garage if available.
 		boolean isRoverInAGarage = disembarkSettlement.getBuildingManager().isInGarage(v);
-		boolean roverUnloaded = UnloadVehicleEVA.isFullyUnloaded(rover);
+		boolean roverUnloaded = !rover.haveStatusType(StatusType.UNLOADING);
         
 		if (!crew.isEmpty()) {
 			

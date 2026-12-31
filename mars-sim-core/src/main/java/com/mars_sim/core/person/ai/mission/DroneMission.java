@@ -9,22 +9,19 @@ package com.mars_sim.core.person.ai.mission;
 import java.util.logging.Level;
 
 import com.mars_sim.core.logging.SimLogger;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.person.Person;
-import com.mars_sim.core.person.ai.task.EVAOperation;
 import com.mars_sim.core.person.ai.task.util.TaskPhase;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.robot.Robot;
 import com.mars_sim.core.robot.ai.task.Charge;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.tool.Msg;
-import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.vehicle.Drone;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.OperateVehicle;
 import com.mars_sim.core.vehicle.task.PilotDrone;
-import com.mars_sim.core.vehicle.task.UnloadVehicleEVA;
-import com.mars_sim.core.vehicle.task.UnloadVehicleGarage;
 
 public abstract class DroneMission extends AbstractVehicleMission {
 
@@ -33,6 +30,8 @@ public abstract class DroneMission extends AbstractVehicleMission {
 
 	// default logger.
 	private static final SimLogger logger = SimLogger.getLogger(DroneMission.class.getName());
+
+	private boolean unloadStarted = false;
 
 	/**
 	 * Constructor with min people and drone. Initiated by MissionDataBean.
@@ -215,57 +214,17 @@ public abstract class DroneMission extends AbstractVehicleMission {
 	 */
 	private void unloadReleaseDrone(Settlement disembarkSettlement, Drone drone) {
 
-		if (!drone.isEmpty()) {
-
-			boolean result = false;
-			// Alert the people in the disembarked settlement to unload cargo
-			for (Person person: disembarkSettlement.getIndoorPeople()) {
-				if (person.isInSettlement()
-					|| RandomUtil.lessThanRandPercent(50)) {
-						// Note : Random chance of having person unload (this allows person to do other things
-						// sometimes)
-						result = assignUnloadingCargo(person, drone);
-						if (result)
-							break;
-				}
-			}
+		if (!unloadStarted) {
+			unloadStarted = true;
+			var manifest = MissionHelper.createUnloadingManifest(drone);
+			drone.setUnloading(manifest);
 		}
-
-		else {
+		else if (!drone.haveStatusType(StatusType.UNLOADING)) {
 			// End the phase.
 			// Release the drone
 			releaseVehicle(drone);
 			
 			setPhaseEnded(true);
 		}
-	}
-
-	/**
-	 * Assigns a person the task from unloading the drone.
-	 *
-	 * @param p
-	 * @param drone
-	 */
-	private boolean assignUnloadingCargo(Person person, Drone drone) {
-		boolean result = false;
-		
-		if (person.getAssociatedSettlement().getBuildingManager().addToGarage(drone)) {
-			result = assignTask(person, new UnloadVehicleGarage(person, drone));
-		} 
-		
-		else if (!EVAOperation.isGettingDark(person) && !person.isSuperUnfit()) {
-			result = assignTask(person, new UnloadVehicleEVA(person, drone));
-		}
-
-		return result;
-	}
-
-	/**
-	 * Checks if the drone is currently in a garage or not.
-	 *
-	 * @return true if drone is in a garage.
-	 */
-	protected boolean isInAGarage() {
-		return getVehicle().isInGarage();
 	}
 }

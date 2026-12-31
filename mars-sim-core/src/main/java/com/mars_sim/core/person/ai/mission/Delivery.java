@@ -18,6 +18,7 @@ import com.mars_sim.core.goods.Deal;
 import com.mars_sim.core.goods.Good;
 import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.mission.MetaMission;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.mission.objectives.TradeObjective;
 import com.mars_sim.core.mission.task.NegotiateTrade;
 import com.mars_sim.core.person.Person;
@@ -166,6 +167,7 @@ public class Delivery extends DroneMission implements CommerceMission {
 		}
 
 		else if (TRADE_NEGOTIATING.equals(ph)) {
+			prepareUnloadGoods();
 			setPhase(UNLOAD_GOODS, tradingSettlement.getName());
 		}
 
@@ -191,6 +193,11 @@ public class Delivery extends DroneMission implements CommerceMission {
 		}
 
 		return handled;
+	}
+
+	private void prepareUnloadGoods() {
+		var manifest = MissionHelper.createUnloadingManifest(getVehicle());
+		getVehicle().setUnloading(manifest);
 	}
 
 	@Override
