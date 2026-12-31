@@ -3271,7 +3271,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 					<activity-spot xloc="-1.01" yloc="3.28" />
 					<activity-spot xloc="-.51" yloc="1.55" />
 				</activity>
-				<tooling name="chemical" number="1"/>
+				<tooling name="chemical" number="2"/>
 			</manufacture>
 			<power-generation>
 				<power-source type="Solar Power Source" power="5.0" />
@@ -3449,7 +3449,6 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 				</activity>
 				<tooling name="furnace" number="1"/>
 				<tooling name="lifting" number="1"/>
-				<tooling name="chemical" number="1"/>
 				<tooling name="metalwork" number="1"/>
 				<tooling name="3D printer" number="2" />
 				<tooling name="soldering" number="2"/>
@@ -3505,7 +3504,7 @@ http://www.uss-hornet.org/groups/pdf/SEMB_MarsHabitat.pdf
 		<base-power power-priority="4" base-full-power="2.0" base-low-power="0.2" />
 
 		<functions>
-			<computation computing-unit="4.0" power-demand="1.0">
+			<computation computing-unit="5.0" power-demand="1.0">
 				<activity>
 					<activity-spot xloc="-2.3" yloc="2.5" />
 				</activity>
