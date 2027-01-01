@@ -1,6 +1,6 @@
 # Only a packing stage. JAR must be available
 # Package stage
-FROM amazoncorretto:27@sha256:4f35061303825b9e3f191d84ed24cde7420ca84a718cb4260bbef4d65988a487
+FROM amazoncorretto:27@sha256:eee9412d02d0755db3fb2593067106f77a0a8430054ac962161c8f0a364d58c5
 WORKDIR /app
 
 # Copy the MVN generated JAR into a standard name in the image
