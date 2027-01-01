@@ -1,12 +1,14 @@
 package com.mars_sim.core.mission;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static com.mars_sim.core.test.SimulationAssertions.assertLessThan;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +16,8 @@ import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.map.location.Direction;
 import com.mars_sim.core.map.location.LocalPosition;
+import com.mars_sim.core.resource.ItemResourceUtil;
+import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.test.MarsSimUnitTest;
 
 public class MissionHelperTest extends MarsSimUnitTest {
@@ -100,5 +104,43 @@ public class MissionHelperTest extends MarsSimUnitTest {
         var result = MissionHelper.getMinimalPath(start, jumbled, c -> c);
 
         assertEquals(shortest, result, "The minimal path should match the expected jumbled path.");
+    }
+
+    @Test
+    void testCreateSupplyManifest() {
+        var s = buildSettlement("Test");
+        var v = buildRover(s, "cargo 1", LocalPosition.DEFAULT_POSITION, CARGO_ROVER);
+        var vo = v.getEquipmentInventory();
+
+        var amounts = Map.of(
+            ResourceUtil.FOOD_ID, 10D,
+            ResourceUtil.CO2_ID, 5D
+        );
+        loadAmounts(vo, amounts);
+
+        var parts = Map.of(
+            ItemResourceUtil.GARMENT_ID, 10,
+            ItemResourceUtil.FIRE_EXTINGUISHER_ID, 4);
+        loadItems(vo, parts);
+
+
+        var eqms = Map.of(
+            EquipmentType.BAG.getResourceID(), 10,
+            EquipmentType.EVA_SUIT.getResourceID(), 4
+        );
+        loadEquipmentInVehicle(v, eqms);
+
+        var manifest = MissionHelper.createUnloadingManifest(v);
+        assertNotNull(manifest, "The supply manifest should not be null.");
+
+        for(var a : amounts.entrySet()) {
+            assertEquals(a.getValue(), manifest.getAmounts(false).get(a.getKey()), 0.1D, "The manifest should contain the correct amount for " + a.getKey());
+        }
+        for(var p : parts.entrySet()) {
+            assertEquals(p.getValue(), manifest.getItems(false).get(p.getKey()), "The manifest should contain the correct quantity for " + p.getKey());
+        }
+        for(var e : eqms.entrySet()) {
+            assertEquals(e.getValue(), manifest.getEquipment(false).get(e.getKey()), "The manifest should contain the correct quantity for " + e.getKey());
+        }
     }
 }

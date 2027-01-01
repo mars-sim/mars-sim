@@ -159,6 +159,8 @@ public class LoadingController implements Serializable {
 
 	private LoadFailure failure = null;
 
+	private final boolean isLoading;
+
 	/**
 	 * Loads a settlement with a manifest from a Vehicle.
 	 *
@@ -173,6 +175,7 @@ public class LoadingController implements Serializable {
 		this.vehicle = vehicle;
 		this.targetStore = settlement.getEquipmentInventory();
 		this.target = settlement;
+		this.isLoading = false; // Unloading from vehicle to settlement
 
 		// Convert manifest into load items
 		toLoad.addAll(toLoadItems(manifest.getAmounts(true), true));
@@ -199,6 +202,7 @@ public class LoadingController implements Serializable {
 		this.vehicle = vehicle;
 		this.targetStore = vehicle.getEquipmentInventory();
 		this.target = vehicle;
+		this.isLoading = true; // Loading from settlement to vehicle
 
 		// Reduce what is already in the Vehicle
 		toLoad.addAll(removeTargetAmounts(manifest.getAmounts(true), true));
@@ -340,7 +344,7 @@ public class LoadingController implements Serializable {
 	 * The appropriate loading or unloading status will be cleared.
 	 */
 	private void stopLoading() {
-		if (isLoading()) {
+		if (isLoading) {
 			vehicle.setLoading(null);
 		}
 		else {
@@ -439,10 +443,12 @@ public class LoadingController implements Serializable {
 			}
 
 			// Check remaining capacity in target store.
-			double remainingCapacity = targetStore.getRemainingSpecificCapacity(id);
-			if (remainingCapacity < amountToLoad) {
-				loadFailed = LoadFailure.LOAD_CAPACITY;
-				amountToLoad = remainingCapacity;
+			if (isLoading) {
+				double remainingCapacity = targetStore.getRemainingSpecificCapacity(id);
+				if (remainingCapacity < amountToLoad) {
+					loadFailed = LoadFailure.LOAD_CAPACITY;
+					amountToLoad = remainingCapacity;
+				}
 			}
 
 			// Load resource from source store to target store.
@@ -492,14 +498,16 @@ public class LoadingController implements Serializable {
 			}
 
 			// Check remaining capacity in target inventory.
-			double remainingMassCapacity = targetStore.getRemainingCargoCapacity();
-			if (remainingMassCapacity < 0D) {
-				remainingMassCapacity = 0D;
-			}
-			double loadingMass = amountToLoad * p.getMassPerItem();
-			if (remainingMassCapacity < loadingMass) {
-				amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
-				loadFailed = LoadFailure.LOAD_CAPACITY;
+			if (isLoading) {
+				double remainingMassCapacity = targetStore.getRemainingCargoCapacity();
+				if (remainingMassCapacity < 0D) {
+					remainingMassCapacity = 0D;
+				}
+				double loadingMass = amountToLoad * p.getMassPerItem();
+				if (remainingMassCapacity < loadingMass) {
+					amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
+					loadFailed = LoadFailure.LOAD_CAPACITY;
+				}
 			}
 
 			// Take resource from the source store
@@ -528,8 +536,6 @@ public class LoadingController implements Serializable {
 		int eqmLoaded = 0;
 		int eqmNeeded = (int)quantity.getRemaining();
 		if (eqmNeeded > 0) {
-			boolean unloading = !isLoading();
-
 			// How many available ?
 			EquipmentType eType = EquipmentType.convertID2Type(quantity.getResourceID());
 
@@ -559,7 +565,7 @@ public class LoadingController implements Serializable {
 				}
 
 				// Unload contents as well
-				if (unloading && eq instanceof Container gc) {
+				if (!isLoading && eq instanceof Container gc) {
 					gc.transferContents(targetStore);
 				}
 			}
@@ -677,6 +683,6 @@ public class LoadingController implements Serializable {
 	 * @return true if loading, false if unloading.
 	 */
     public boolean isLoading() {
-        return target.equals(vehicle);
+        return isLoading;
     }
 }

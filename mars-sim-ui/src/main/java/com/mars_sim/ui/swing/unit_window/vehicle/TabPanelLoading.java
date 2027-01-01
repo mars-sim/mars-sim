@@ -127,8 +127,8 @@ public class TabPanelLoading extends EntityTabPanel<Vehicle>
     private static class LoadItemModel extends AbstractEnhancedTableModel {
         private static final ColumnSpec[] COLUMN_SPECS = {
             new ColumnSpec("Resource", String.class),
-            new ColumnSpec("Required", Double.class),
-            new ColumnSpec("Loaded", Double.class),
+            new ColumnSpec("Target", Double.class),
+            new ColumnSpec("Transferred", Double.class),
             new ColumnSpec("Mandatory", Boolean.class)
         };
 
