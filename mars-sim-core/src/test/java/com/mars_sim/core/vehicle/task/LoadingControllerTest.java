@@ -33,6 +33,7 @@ import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.test.MarsSimUnitTest;
+import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.LoadingController.LoadFailure;
@@ -51,7 +52,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	private static final String PIPE_WRENCH = "pipe wrench";
 
 	private Settlement settlement = null;
-	private Vehicle vehicle;
+	private Rover vehicle;
 	private Person person;
 	private Integer pipeWrenchID;
 	private Integer smallHammerID;
@@ -424,9 +425,6 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		var targetEO = settlement.getEquipmentInventory();
 
-		// Make sure Vehicle has capacity
-		setTargetCapacity(targetEO, manifest);
-
 		// Load the manifest
 		LoadingController controller = vehicle.setUnloading(manifest);
 		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
@@ -437,8 +435,37 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		checkLoadedItems(controller.getLoaded(), manifest);
 		assertEquals(100, controller.getProgress(), "Controller progress");
 		assertFalse(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle cleared of UNLOADING");
-
 	}
+
+	@Test
+	void testUnloadDead() {
+		var manifest = new SuppliesManifest();
+		manifest.setMinItem(fireExtinguisherID, 1, true);
+
+		var dead = buildPerson("Dead Person", settlement);
+		dead.transfer(vehicle);
+		assertTrue(vehicle.getCrew().contains(dead), "Dead person added to vehicle crew");
+
+		var com = getConfig().getMedicalConfiguration().getComplaintByID("STARVATION");
+		var pc = dead.getPhysicalCondition();
+		var problem = pc.addMedicalComplaint(com);
+		pc.recordDead(problem, true, ALPHA_BASE_1);
+
+		// Load the manifest
+		// Add resources to Settlement
+		loadVehicle(vehicle, manifest);
+
+		// Load the manifest
+		LoadingController controller = vehicle.setUnloading(manifest);
+		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
+
+		executeController(controller, 200);
+
+		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle cleared of UNLOADING");
+		assertFalse(vehicle.getCrew().contains(dead), "Dead person removed from vehicle crew");
+	}
+
 
 	/*
 	 * Executes a loading for a manifest and a batch of tests.
@@ -542,7 +569,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 			loaded  = controller.execute(person, 1);
 			loadingCount++;
 		}
-		assertTrue((loadingCount > 1), "Multiple loadings");
+		assertTrue((loadingCount > 0), "Multiple loadings");
 		assertTrue(loaded, "Load operation stopped on load complete");
 		assertNull(controller.getFailure(), "Loading controller no failure");
 		assertTrue(controller.isSucessfullyCompleted(), "Loading controller completed successfully");

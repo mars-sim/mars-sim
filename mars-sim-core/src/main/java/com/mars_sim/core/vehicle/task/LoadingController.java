@@ -12,11 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.mars_sim.core.building.BuildingManager;
 import com.mars_sim.core.equipment.Container;
 import com.mars_sim.core.equipment.Equipment;
 import com.mars_sim.core.equipment.EquipmentOwner;
 import com.mars_sim.core.equipment.EquipmentType;
 import com.mars_sim.core.logging.SimLogger;
+import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.ai.NaturalAttributeType;
 import com.mars_sim.core.person.ai.task.util.Worker;
 import com.mars_sim.core.resource.ItemResourceUtil;
@@ -26,6 +28,7 @@ import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.unit.UnitHolder;
+import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
 
 /**
@@ -162,11 +165,11 @@ public class LoadingController implements Serializable {
 	private final boolean isLoading;
 
 	/**
-	 * Loads a settlement with a manifest from a Vehicle.
+	 * Unloads a Vehicle into a Settlement with a manifest.
 	 *
 	 * @param vehicle Vehicle to unload
-	 * @param settlement Target of resources for the load
-	 * @param manifest Defines what supplies are to be loaded
+	 * @param settlement Target of resources for the unload
+	 * @param manifest Defines what supplies are to be unloaded
 	 */
 	public LoadingController(Vehicle vehicle, Settlement settlement,
 							 SuppliesManifest manifest) {
@@ -348,10 +351,32 @@ public class LoadingController implements Serializable {
 			vehicle.setLoading(null);
 		}
 		else {
+			removeDead();
 			vehicle.setUnloading(null);
 		}
 
 		logger.fine(vehicle, "Loading stopped");
+	}
+
+	/**
+	 * When unloading, dead bodies must be removed.
+	 * Vehicle must be at the home settlement.
+	 */
+	private void removeDead() {
+		if (vehicle instanceof Rover r && vehicle.getAssociatedSettlement().equals(settlement)) {
+	    	var deadBodies = r.getCrew().stream()
+    							.filter(Person::isDeclaredDead)
+    							.toList();
+			if (!deadBodies.isEmpty()) {
+				logger.info(r, "Unloading dead bodies:" + deadBodies.size());
+    			for (Person p : deadBodies) {
+					r.removePerson(p);
+					if (p.transfer(settlement)) {
+						BuildingManager.addPatientToMedicalBed(p, settlement);			
+					}
+				}
+    		}
+		}
 	}
 
 	/**
@@ -443,12 +468,10 @@ public class LoadingController implements Serializable {
 			}
 
 			// Check remaining capacity in target store.
-			if (isLoading) {
-				double remainingCapacity = targetStore.getRemainingSpecificCapacity(id);
-				if (remainingCapacity < amountToLoad) {
-					loadFailed = LoadFailure.LOAD_CAPACITY;
-					amountToLoad = remainingCapacity;
-				}
+			double remainingCapacity = targetStore.getRemainingSpecificCapacity(id);
+			if (remainingCapacity < amountToLoad) {
+				loadFailed = LoadFailure.LOAD_CAPACITY;
+				amountToLoad = remainingCapacity;
 			}
 
 			// Load resource from source store to target store.
@@ -498,16 +521,14 @@ public class LoadingController implements Serializable {
 			}
 
 			// Check remaining capacity in target inventory.
-			if (isLoading) {
-				double remainingMassCapacity = targetStore.getRemainingCargoCapacity();
-				if (remainingMassCapacity < 0D) {
-					remainingMassCapacity = 0D;
-				}
-				double loadingMass = amountToLoad * p.getMassPerItem();
-				if (remainingMassCapacity < loadingMass) {
-					amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
-					loadFailed = LoadFailure.LOAD_CAPACITY;
-				}
+			double remainingMassCapacity = targetStore.getRemainingCargoCapacity();
+			if (remainingMassCapacity < 0D) {
+				remainingMassCapacity = 0D;
+			}
+			double loadingMass = amountToLoad * p.getMassPerItem();
+			if (remainingMassCapacity < loadingMass) {
+				amountToLoad = (int) Math.floor(remainingMassCapacity/p.getMassPerItem());
+				loadFailed = LoadFailure.LOAD_CAPACITY;
 			}
 
 			// Take resource from the source store
