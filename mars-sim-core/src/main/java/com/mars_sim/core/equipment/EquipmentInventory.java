@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -44,7 +43,7 @@ public class EquipmentInventory extends MicroInventory
 	private Set<Equipment> containerSet;
 	
 	/** Locally held amount resource bin set. */
-	private Set<AmountResourceBin> amountResourceBinSet;
+	private final Set<AmountResourceBin> amountResourceBinSet;
 
 	/**
 	 * Construct an EquipmentInventory without any stock storage for Amount Resources.
@@ -237,25 +236,6 @@ public class EquipmentInventory extends MicroInventory
 		binMap.addBin(bin);
 		
 		return true;
-	}
-
-	/**
-	 * Stores the resource.
-	 *
-	 * @param resource
-	 * @param quantity
-	 * @return excess quantity that cannot be stored
-	 */
-	@Override
-	public double storeAmountResource(int resource, double quantity) {
-		// Note: this method is different from
-		// Equipment's storeAmountResource
-		if (!isResourceSupported(resource)) {
-			// Since cargoCapacity is changing dynamically,
-			// does it mean one must constantly update the capacity of this amount resource ?
-			setResourceCapacityMap(Map.of(resource, getCargoCapacity()), false);
-		}
-		return super.storeAmountResource(resource, quantity);
 	}
 
 	/**

@@ -145,6 +145,18 @@ class MicroInventoryTest {
 		assertEquals(0D, inv.getAmountStockAvailable(), "All stock consumed by Resource1");
 	}
 
+	@Test
+	void testUnrestrictedRemainingCapacity() {
+		int resource = ResourceUtil.CO2_ID;
+		// Create with a null so Amount can be automatically managed
+		MicroInventory inv = new MicroInventory(settlement, CAPACITY_AMOUNT, 0,
+											null);
+		assertEquals(CAPACITY_AMOUNT, inv.getRemainingSpecificCapacity(resource), "Initial remaining capacity");
+
+		inv.storeAmountResource(resource, CAPACITY_AMOUNT/2);
+		assertEquals(CAPACITY_AMOUNT/2, inv.getRemainingSpecificCapacity(resource), "Remaining capacity after storing half");
+	}
+
 	/*
 	 * Test method loading unsupported AmountResource
 	 */
