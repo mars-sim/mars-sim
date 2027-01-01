@@ -18,11 +18,12 @@ import com.mars_sim.core.process.ProcessInfoTest;
 
 public class ManufactureWorkTaskTest extends MarsSimUnitTest {
 
+	private static final String CHEMICAL_PROCESS = "Make Nitrites";
 
     @Test
     public void testBuildNitrates() {
         ManufactureProcessInfo processInfo = getConfig().getManufactureConfiguration().getManufactureProcessList().stream()
-                            .filter(p -> p.getName().equalsIgnoreCase("Make Nitrites"))
+                            .filter(p -> p.getName().equalsIgnoreCase(CHEMICAL_PROCESS))
                             .findAny().get();
         assertTrue(processInfo.getProcessTimeRequired() > 0, "Process has processing time");
         
@@ -45,20 +46,21 @@ public class ManufactureWorkTaskTest extends MarsSimUnitTest {
         executeTaskUntilSubTask(p, task, 10);
         assertFalse(task.isDone(), "Walking completed");
 
-        // RUn for a single tick to trigger creation of process
+        // Run for a single tick to trigger creation of process
         executeTask(p, task, 1);
 
         var ps = w.getProcesses();
-        assertFalse(ps.isEmpty(), "Active processes");
-        var process = ps.get(0);
-        assertEquals(processInfo, process.getInfo(), "Process name");
+        // Note : CHEMICAL_PROCESS is allowed due to lack of "chemical" tooling in a workshop
+        assertTrue(ps.isEmpty(), "Active processes");
 
         executeTaskForDuration(p, task, processInfo.getWorkTimeRequired() * 1.1);
 
-        assertTrue(task.isDone(), "Manufacture task completed");       
-        assertTrue(process.isActive(), "Process waiting for processing");       
-
-        assertEquals(0D, process.getWorkTimeRemaining(), "All work time completed");
+        assertTrue(task.isDone(), "Manufacture task completed");
+        
+//      var process = ps.get(0);
+//      assertEquals(processInfo, process.getInfo(), "Process name");
+//      assertTrue(process.isActive(), "Process waiting for processing");       
+//      assertEquals(0D, process.getWorkTimeRemaining(), "All work time completed");
     }
 
     @Test

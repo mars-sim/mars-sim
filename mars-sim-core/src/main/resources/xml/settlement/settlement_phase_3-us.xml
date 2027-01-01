@@ -33,7 +33,7 @@
             <connection id="4" xloc="0.0" yloc="2.0" />
         </connection-list>
     </building>
-    <building id="4" type="Storage Hab" xloc="0.0" yloc="26.0"
+    <building id="4" type="Machinery Hab" xloc="0.0" yloc="26.0"
         facing="0.0">
         <connection-list>
             <connection id="3" xloc="0.0" yloc="-4.5" />

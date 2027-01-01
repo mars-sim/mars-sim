@@ -6,7 +6,7 @@
         
     <!-- zone 0 -->
         
-    <building id="0" type="Lander Hab" xloc="0.0" yloc="0.0"
+    <building id="LH0" type="Lander Hab" xloc="0.0" yloc="0.0"
         facing="0.0">
         <connection-list>
             <connection id="1" hatch-facing="north" />
@@ -17,11 +17,11 @@
     <building id="1" type="Hallway" length="4.0" xloc="0.0"
         yloc="6.5" facing="0.0">
         <connection-list>
-            <connection id="0" hatch-facing="south" />
-            <connection id="2" hatch-facing="north" />
+            <connection id="LH0" hatch-facing="south" />
+            <connection id="LH1" hatch-facing="north" />
         </connection-list>
     </building>
-    <building id="2" type="Lander Hab" xloc="0.0" yloc="13.0"
+    <building id="LH1" type="Lander Hab" xloc="0.0" yloc="13.0"
         facing="0.0">
         <connection-list>
             <connection id="1" hatch-facing="south" />
@@ -33,11 +33,11 @@
     <building id="3" type="Hallway" length="4.0" xloc="0.0"
         yloc="19.5" facing="0.0">
         <connection-list>
-            <connection id="2" xloc="0.0" yloc="-2.0" />
-            <connection id="4" xloc="0.0" yloc="2.0" />
+            <connection id="LH1" xloc="0.0" yloc="-2.0" />
+            <connection id="LH2" xloc="0.0" yloc="2.0" />
         </connection-list>
     </building>
-    <building id="4" type="Lander Hab" xloc="0.0" yloc="26.0"
+    <building id="LH2" type="Lander Hab" xloc="0.0" yloc="26.0"
         facing="0.0">
         <connection-list>
             <connection id="3" xloc="0.0" yloc="-4.5" />
@@ -49,11 +49,11 @@
     <building id="5" type="Hallway" length="3.0" xloc="-6.0"
         yloc="0.0" facing="270.0">
         <connection-list>
-            <connection id="0" xloc="0.0" yloc="1.5" />
-            <connection id="6" xloc="0.0" yloc="-1.5" />
+            <connection id="LH0" xloc="0.0" yloc="1.5" />
+            <connection id="IG" xloc="0.0" yloc="-1.5" />
         </connection-list>
     </building>
-    <building id="6" type="Inflatable Greenhouse" xloc="-12.0"
+    <building id="IG" type="Inflatable Greenhouse" xloc="-12.0"
         yloc="0.0" facing="270.0">
         <connection-list>
             <connection id="5" hatch-facing="west" />
@@ -62,11 +62,11 @@
     <building id="7" type="Hallway" length="3.0" xloc="-6.0"
         yloc="13.0" facing="270.0">
         <connection-list>
-            <connection id="2" xloc="0.0" yloc="1.5" />
-            <connection id="8" xloc="0.0" yloc="-1.5" />
+            <connection id="LH1" xloc="0.0" yloc="1.5" />
+            <connection id="AP" xloc="0.0" yloc="-1.5" />
         </connection-list>
     </building>
-    <building id="8" type="Algae Pond" xloc="-12.0"
+    <building id="AP" type="Algae Pond" xloc="-12.0"
         yloc="13.0" facing="270.0">
         <connection-list>
             <connection id="7" xloc="0.0" yloc="4.5" />
@@ -75,11 +75,11 @@
     <building id="9" type="Hallway" length="3.0" xloc="-6.0"
         yloc="26.0" facing="270.0">
         <connection-list>
-            <connection id="4" xloc="0.0" yloc="1.5" />
-            <connection id="10" xloc="0.0" yloc="-1.5" />
+            <connection id="LH2" xloc="0.0" yloc="1.5" />
+            <connection id="FISH" xloc="0.0" yloc="-1.5" />
         </connection-list>
     </building>
-    <building id="10" type="Fish Farm" xloc="-12.0"
+    <building id="FISH" type="Fish Farm" xloc="-12.0"
         yloc="26.0" facing="270.0">
         <connection-list>
             <connection id="9" xloc="0.0" yloc="4.5" />
@@ -88,7 +88,7 @@
     <building id="11" type="Hallway" length="4.0" xloc="0.0"
         yloc="32.5" facing="0.0">
         <connection-list>
-            <connection id="4" xloc="0.0" yloc="-2.0" />
+            <connection id="LH2" xloc="0.0" yloc="-2.0" />
             <connection id="LAB" xloc="0.0" yloc="2.0" />
         </connection-list>
     </building>
@@ -121,10 +121,10 @@
         yloc="38" facing="270.0">
         <connection-list>
             <connection id="LAB" xloc="0.0" yloc="1.0" />
-            <connection id="14" xloc="0.0" yloc="-1.0" />
+            <connection id="LO" xloc="0.0" yloc="-1.0" />
         </connection-list>
     </building>
-    <building id="14" type="Lounge" xloc="-11.0" yloc="38"
+    <building id="LO" type="Lounge" xloc="-11.0" yloc="38"
         facing="270.0">
         <connection-list>
             <connection id="13" xloc="0.0" yloc="4.5" />
@@ -134,11 +134,11 @@
     <building id="15" type="Hallway" length="2.0" xloc="-16.5"
         yloc="38" facing="270.0">
         <connection-list>
-            <connection id="14" xloc="0.0" yloc="1.0" />
-            <connection id="16" xloc="0.0" yloc="-1.0" />
+            <connection id="LO" xloc="0.0" yloc="1.0" />
+            <connection id="CQ0" xloc="0.0" yloc="-1.0" />
         </connection-list>
     </building>
-    <building id="16" type="Compact Quarters" xloc="-22.0"
+    <building id="CQ0" type="Compact Quarters" xloc="-22.0"
         yloc="38" facing="270.0">
         <connection-list>
             <connection id="15" xloc="0.0" yloc="4.5" />
@@ -148,11 +148,11 @@
     <building id="17" type="Hallway" length="2.0" xloc="-27.5"
         yloc="38" facing="270.0">
         <connection-list>
-            <connection id="16" xloc="0.0" yloc="1.0" />
-            <connection id="18" xloc="0.0" yloc="-1.0" />
+            <connection id="CQ0" xloc="0.0" yloc="1.0" />
+            <connection id="IN" xloc="0.0" yloc="-1.0" />
         </connection-list>
     </building>
-    <building id="18" type="Infirmary" xloc="-33.0" yloc="38"
+    <building id="IN" type="Infirmary" xloc="-33.0" yloc="38"
         facing="270.0">
         <connection-list>
             <connection id="17" xloc="0.0" yloc="4.5" />
@@ -162,11 +162,11 @@
     <building id="19" type="Hallway" length="2.0" xloc="-38.5"
         yloc="38" facing="270.0">
         <connection-list>
-            <connection id="18" xloc="0.0" yloc="1.0" />
-            <connection id="20" xloc="0.0" yloc="-1.0" />
+            <connection id="IN" xloc="0.0" yloc="1.0" />
+            <connection id="SF" xloc="0.0" yloc="-1.0" />
         </connection-list>
     </building>
-    <building id="20" type="Server Farm" xloc="-44.0" yloc="38"
+    <building id="SF" type="Server Farm" xloc="-44.0" yloc="38"
         facing="0.0">
         <connection-list>
             <connection id="19" hatch-facing="west" />
@@ -176,7 +176,7 @@
     <building id="21" type="Hallway" length="2.0" xloc="-49.5"
         yloc="38" facing="270.0">
         <connection-list>
-            <connection id="20" xloc="0.0" yloc="1.0" />
+            <connection id="SF" xloc="0.0" yloc="1.0" />
             <connection id="WS" xloc="0.0" yloc="-1.0" />
         </connection-list>
     </building>
@@ -184,11 +184,24 @@
         facing="270.0">
         <connection-list>
             <connection id="21" hatch-facing="west"/>
+            <connection id="H15" hatch-facing="east"/>
             <connection id="HALL1" hatch-facing="north" />
             <connection id="HALL2" hatch-facing="south" />
         </connection-list>
     </building>
- 
+    <building id="H15" type="Hallway" length="2.0" xloc="-60.5"
+        yloc="38" facing="270.0">
+        <connection-list>
+            <connection id="WS" xloc="0.0" yloc="1.0" />
+            <connection id="FS" xloc="0.0" yloc="-1.0" />
+        </connection-list>
+    </building>
+    <building id="FS" type="Fabrication Shop" xloc="-66.0" 
+    	yloc="38" facing="270.0">
+        <connection-list>
+            <connection id="H15" hatch-facing="west" />
+        </connection-list>
+    </building>
  
  
     <building id="HALL1" type="Hallway" length="4.0" xloc="-55.0"
@@ -226,21 +239,21 @@
     <!-- EVA Airlock is attached to the 1st lander hab -->
     <building id="EVA1" type="EVA Airlock" xloc="7.5" yloc="0.0" facing="0.0">
         <connection-list>
-            <connection id="0" hatch-facing="east" />
+            <connection id="LH0" hatch-facing="east" />
         </connection-list>
     </building>
 
     <!-- EVA Airlock is attached to the 2nd lander hab -->
     <building id="EVA0" type="EVA Airlock" xloc="7.5" yloc="13.0" facing="0.0">
         <connection-list>
-            <connection id="2" hatch-facing="east" />
+            <connection id="LH1" hatch-facing="east" />
         </connection-list>
     </building>
     
     <!-- EVA Airlock is attached to the 3rd lander hab -->
     <building id="EVA2" type="EVA Airlock" xloc="7.5" yloc="26.0" facing="0.0">
         <connection-list>
-            <connection id="4" hatch-facing="east" />
+            <connection id="LH2" hatch-facing="east" />
         </connection-list>
     </building>
     
@@ -321,7 +334,7 @@
 		
    		<part-package name="Instrument Package 1" number="4" />
 	    <part-package name="Tech Part Package 4" number="1" />
-	    <part-package name="Standard Part Package 1" number="6" />
+	    <part-package name="Standard Part Package 1" number="2" />
 
     </initial-supplies>
 

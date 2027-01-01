@@ -26,15 +26,14 @@
     <building id="REHAB" type="Research Hab" xloc="-100.0" yloc="-18.5" facing="0.0">
         <connection-list>
             <connection id="201" hatch-facing="north" />
-            <connection id="203" hatch-facing="south" />      
-            <connection id="EVA0" hatch-facing="west" />   
+            <connection id="203" hatch-facing="south" />
         </connection-list>
     </building>
     
    <!-- This EVA Airlock is attached to the Research hab -->
-    <building id="EVA0" type="EVA Airlock" xloc="-92.5" yloc="-18.5" facing="0.0">
+    <building id="EVA0" type="EVA Airlock" xloc="-96.0" yloc="-25.0" facing="0.0">
         <connection-list>
-            <connection id="REHAB" hatch-facing="east" />
+            <connection id="203" hatch-facing="east" />
         </connection-list>
     </building>
     
@@ -42,13 +41,14 @@
         <connection-list>
             <connection id="REHAB" hatch-facing="north" />
             <connection id="MEDHAB" hatch-facing="south" />
+            <connection id="EVA0" hatch-facing="west" />
         </connection-list>
     </building>
 
     <building id="MEDHAB" type="Medical Hab" xloc="-100.0" yloc="-31.5" facing="180.0">
         <connection-list>
-            <connection id="203" hatch-facing="north" />     
-            <connection id="205" hatch-facing="south" />                                   
+            <connection id="203" hatch-facing="north" />
+            <connection id="205" hatch-facing="south" />
         </connection-list>
     </building>
 
@@ -56,20 +56,20 @@
         <connection-list>
             <connection id="MEDHAB" hatch-facing="north" />
             <connection id="MACHAB" hatch-facing="south" />
+            <connection id="EVA1" hatch-facing="west" />
         </connection-list>
     </building>
     
     <building id="MACHAB" type="Machinery Hab" xloc="-100.0" yloc="-44.5" facing="0.0">
         <connection-list>
             <connection id="205" hatch-facing="north" />
-            <connection id="EVA1" hatch-facing="west" />  
         </connection-list>
     </building>
 
    <!-- This EVA Airlock is attached to the Machinery hab -->
-    <building id="EVA1" type="EVA Airlock" xloc="-92.5" yloc="-44.5" facing="0.0">
+    <building id="EVA1" type="EVA Airlock" xloc="-96.0" yloc="-38.0" facing="0.0">
         <connection-list>
-            <connection id="MACHAB" hatch-facing="east" />
+            <connection id="205" hatch-facing="east" />
         </connection-list>
     </building>
     
@@ -221,7 +221,7 @@
         <connection-list>
             <connection id="105" hatch-facing="west" />
             <connection id="103" hatch-facing="east" />
-            <connection id="104A" hatch-facing="north" />           
+            <connection id="104A" hatch-facing="north" />
         </connection-list>
     </building>
     
@@ -235,7 +235,8 @@
     <building id="WORK" type="Workshop" xloc="-55.5" yloc="0" facing="270.0">
         <connection-list>
             <connection id="107" hatch-facing="west" />
-            <connection id="105" hatch-facing="east" />          
+            <connection id="105" hatch-facing="east" />
+            <connection id="105A" hatch-facing="north" />
         </connection-list>
     </building>
     
@@ -255,35 +256,49 @@
     
     <building id="109" type="Hallway" length="4.0" xloc="-36.0" yloc="0" facing="270.0">
         <connection-list>
-           <connection id="CC" hatch-facing="west" />
+           <connection id="FS" hatch-facing="west" />
            <connection id="SERV" hatch-facing="east" />
         </connection-list>
     </building>
     
-    <building id="CC" type="Command Center" xloc="-29.5" yloc="0" facing="270.0">
+    <building id="FS" type="Fabrication Shop" xloc="-29.5" yloc="0" facing="270.0">
         <connection-list>
-			<connection id="111" hatch-facing="west" />
+			<connection id="110" hatch-facing="west" />
             <connection id="109" hatch-facing="east" />
         </connection-list>
     </building>
     
-    <building id="111" type="Hallway" length="4.0" xloc="-23.0" yloc="0" facing="270.0">
+    <building id="110" type="Hallway" length="4.0" xloc="-23.0" yloc="0" facing="270.0">
+        <connection-list>
+           <connection id="CC" hatch-facing="west" />
+           <connection id="FS" hatch-facing="east" />
+        </connection-list>
+    </building>
+    
+    <building id="CC" type="Command Center" xloc="-16.5" yloc="0" facing="270.0">
+        <connection-list>
+			<connection id="111" hatch-facing="west" />
+            <connection id="110" hatch-facing="east" />
+        </connection-list>
+    </building>
+ 
+    <building id="111" type="Hallway" length="4.0" xloc="-10.0" yloc="0" facing="270.0">
         <connection-list>
            <connection id="SHAB" hatch-facing="west" />
            <connection id="CC" hatch-facing="east" />
+           <connection id="EVA2" hatch-facing="north" />
         </connection-list>
     </building>
     
-    <building id="SHAB" type="Storage Hab" xloc="-16.5" yloc="0" facing="270.0">
+    <building id="EVA2" type="EVA Airlock" xloc="-10.0" yloc="4.0" facing="90.0">
+        <connection-list>
+            <connection id="111" hatch-facing="south" />
+        </connection-list>
+    </building>
+    
+    <building id="SHAB" type="Storage Hab" xloc="-3.5" yloc="0" facing="270.0">
         <connection-list>
             <connection id="111" hatch-facing="east" />
-            <connection id="EVA2" hatch-facing="west" />
-        </connection-list>
-    </building>
-    
-    <building id="EVA2" type="EVA Airlock" xloc="-9.0" yloc="0" facing="0.0">
-        <connection-list>
-            <connection id="SHAB" hatch-facing="east" />
         </connection-list>
     </building>
     
@@ -301,6 +316,19 @@
             <connection id="104A" hatch-facing="south" />
         </connection-list>
     </building>
+    
+    <building id="105A" type="Hallway" length="4.0" xloc="-55.5" yloc="5.5" facing="0.0">
+        <connection-list>
+            <connection id="WORK" hatch-facing="south" />
+            <connection id="GAR2" hatch-facing="north" />
+        </connection-list>
+    </building>
+    <building id="GAR2" type="Garage" xloc="-55.5" yloc="15.5" facing="0.0">
+        <connection-list>
+            <connection id="105A" hatch-facing="south" />
+        </connection-list>
+    </building>
+    
     <!-- End of WEST WING EXTENSION -->
     
     <!-- End of WEST WING -->

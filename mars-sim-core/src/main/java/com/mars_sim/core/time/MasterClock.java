@@ -723,9 +723,8 @@ public class MasterClock implements Serializable {
 	 * @param task
 	 */
 	private void executeClockListenerTask(ClockListenerTask task) {
-		Future<String> result = listenerExecutor.submit(task);
-
 		try {
+			Future<String> result = listenerExecutor.submit(task);
 			// Wait for it to complete so the listeners doesn't get queued up if the MasterClock races ahead
 			result.get();	
 		} catch (ExecutionException ee) {
