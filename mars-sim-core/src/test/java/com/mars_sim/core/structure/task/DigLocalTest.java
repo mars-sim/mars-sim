@@ -23,7 +23,7 @@ import com.mars_sim.core.resource.ResourceUtil;
 
 class DigLocalTest extends MarsSimUnitTest {
     @Test
-    public void testCreateRegolithTask() {
+    void testCreateRegolithTask() {
         var s = buildSettlement("Dig base");
 
         var p = buildPerson("Mechanic", s, JobType.TECHNICIAN);
@@ -63,7 +63,7 @@ class DigLocalTest extends MarsSimUnitTest {
     }
 
     @Test
-    public void testCreateIceTask() {
+    void testCreateIceTask() {
         var s = buildSettlement("Dig base");
 
         var p = buildPerson("Mechanic", s, JobType.TECHNICIAN);
@@ -100,7 +100,7 @@ class DigLocalTest extends MarsSimUnitTest {
 
 
     @Test
-    public void testCreateTaskWithBin() {
+    void testCreateTaskWithBin() {
         var s = buildSettlement("Dig base");
         var st = buildRegolithStorage(s.getBuildingManager(), new LocalPosition(100D, 100D), 0D);
 
@@ -127,7 +127,7 @@ class DigLocalTest extends MarsSimUnitTest {
     }
 
     @Test
-    public void testIceMetaTask() {
+    void testIceMetaTask() {
         var s = buildSettlement("Ice");
         var mt = new DigLocalIceMeta();
         
@@ -145,14 +145,5 @@ class DigLocalTest extends MarsSimUnitTest {
         var task = tasks.get(0);
  
         assertTrue(task.isEVA(), "Task is EVA");
-
-        var rh = s.getEquipmentInventory();
-        double cap = rh.getSpecificCapacity(ResourceUtil.ICE_ID);
-        assertEquals(0.0, cap, "Capacity is zero");
-        
-        // Fill capacity
-        rh.storeAmountResource(ResourceUtil.ICE_ID, 5);
-        tasks = mt.getSettlementTasks(s);
-        assertFalse(tasks.isEmpty(), "Has Tasks even if no capacity");
     }
 }

@@ -82,11 +82,12 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 	private static final SimLogger logger = SimLogger.getLogger(MicroInventory.class.getName());
 
 	/** The owner of this micro inventory. */
-	private Unit owner;
+	private final Unit owner;
 	/** A map of specific amount resources. */
-	private Map<Integer, AmountStored> amountStorage = new HashMap<>();
+	private final Map<Integer, AmountStored> amountStorage = new HashMap<>();
 	/** A map of item resources. */
-	private Map<Integer, ItemStored> itemStorage = new HashMap<>();
+	private final Map<Integer, ItemStored> itemStorage = new HashMap<>();
+	private final boolean autoCapacity;
 
 	private double amountStockCapacity = 0D;
 	private double amountStockAvailable = 0D;
@@ -94,7 +95,7 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 	private double itemTotalMass = 0D;
 	private double totalCapcity = 0D;
 
-	private Set<Integer> changedResources = new HashSet<>();
+	private final Set<Integer> changedResources = new HashSet<>();
 
 	/**
 	 * Constructs a new MicroInventory with the specified owner and total capacity.
@@ -108,19 +109,22 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 
 	/**
 	 * Constructs a new MicroInventory with the specified owner, total capacity, and resource capacities.
+	 * If there is no inital amount capacities provided, the inventory will automatically manage the capacities for specific amount resources.
+	 * 
 	 * @param owner Owner of the micro inventory.
 	 * @param totalCapacity Total capacity of the micro inventory.
 	 * @param amountStockCapacity The stock capacity (overload) for specific amount resources.
-	 * @param amountCapacities Map of specific amount resource capacities.
+	 * @param fixedCapacities Map of specific amount resource capacities.
 	 */
-	public MicroInventory(Unit owner, double totalCapacity, double amountStockCapacity, Map<Integer, Double> amountCapacities) {
+	public MicroInventory(Unit owner, double totalCapacity, double amountStockCapacity, Map<Integer, Double> fixedCapacities) {
 		this.owner = owner;
 		this.totalCapcity = totalCapacity;
 		this.amountStockCapacity = amountStockCapacity;
 		this.amountStockAvailable = amountStockCapacity;
+		this.autoCapacity = (fixedCapacities == null);
 
-		if (amountCapacities != null) {
-			setResourceCapacityMap(amountCapacities, false);
+		if (fixedCapacities != null) {
+			setResourceCapacityMap(fixedCapacities, false);
 		}
 	}
 
@@ -232,15 +236,22 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 	/**
 	 * Stores the specific amount resource.
 	 *
-	 * @param resource
-	 * @param quantity
+	 * @param resource Id of the resource to store	
+	 * @param quantity Quantity to store
 	 * @return excess quantity that cannot be stored
 	 */
 	@Override
 	public double storeAmountResource(int resource, double quantity) {
 		AmountStored s = amountStorage.get(resource);
 		if (s == null) {
-			return quantity;
+			if (!autoCapacity) {
+				// If autoCapacity is not enabled, we cannot store this resource
+				return quantity;
+			}
+
+			// If autoCapacity is enabled, create a new AmountStored with the given quantity as capacity
+			s = new AmountStored(totalCapcity);
+			amountStorage.put(resource, s);
 		}
 			
 		double remaining =  ((s.capacity + s.overload) - s.storedAmount) + amountStockAvailable;
@@ -503,7 +514,7 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 			// The remaining capacity doesn't include stock capacity as that is for emergencies
 			return Math.max(0, (s.capacity - s.storedAmount));
 		}
-		return 0;
+		return (autoCapacity ? totalCapcity : 0);
 	}
 		
 	/**
@@ -518,7 +529,7 @@ public class MicroInventory implements ItemHolder, ResourceHolder, Serializable 
 			return s.capacity;
 			// Potentially could include amountStockAvailable but it is for emergency only
 		}
-		return 0;
+		return (autoCapacity ? totalCapcity : 0);
     }
 
 	/**
