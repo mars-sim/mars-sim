@@ -431,7 +431,12 @@ public abstract class Vehicle extends AbstractMobileUnit
 				logger.severe(this, "No settlement to unload");
 				return null;
 			}
-			loadingController = new LoadingController(this, target, manifest);
+			var newLoadingController = new LoadingController(this, target, manifest);
+			if (newLoadingController.isSucessfullyCompleted()) {
+				logger.warning(this, "Unloading has nothing to unload.");
+				return null;
+			}
+			loadingController = newLoadingController;
 			changeSecondaryStatus(StatusType.UNLOADING, true);
 		}
 		return loadingController;
@@ -1417,10 +1422,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 				
 				// Remove the malfunction status
 				removeSecondaryStatus(StatusType.MALFUNCTION);
-			}
-			else if (haveStatusType(StatusType.UNLOADING)
-					&& isEmpty() && !isReservedMission) {
-				removeSecondaryStatus(StatusType.UNLOADING);	
 			}
 			
 			// Sample a data point every SAMPLE_FREQ (in msols)

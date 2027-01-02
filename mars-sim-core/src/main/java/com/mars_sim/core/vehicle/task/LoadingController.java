@@ -575,20 +575,19 @@ public class LoadingController implements Serializable {
 					loadFailed = LoadFailure.LOAD_CAPACITY;
 					break;
 				}
-				else {
-					amountLoading -= eq.getMass();
-					eqmLoaded++;
-
-					// Check can still keep going
-					if ((eqmLoaded == eqmNeeded) || (amountLoading <= 0D)) {
-						break;
-					}
-				}
-
+				
 				// Unload contents as well
 				if (!isLoading && eq instanceof Container gc) {
 					gc.transferContents(targetStore);
 				}
+				amountLoading -= eq.getMass();
+				eqmLoaded++;
+
+				// Check can still keep going
+				if ((eqmLoaded == eqmNeeded) || (amountLoading <= 0D)) {
+					break;
+				}
+
 			}
 		}
 
