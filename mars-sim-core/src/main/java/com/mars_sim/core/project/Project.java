@@ -76,6 +76,7 @@ public class Project<T extends ProjectStep> implements Serializable {
     public boolean execute(Worker worker) {
         if (steps.isEmpty()) {
             // Mission is still building
+            logger.warning("Project " + getName() + " has no steps to execute.");
             return false;
         }
         if (currentStep == null) {
@@ -96,7 +97,6 @@ public class Project<T extends ProjectStep> implements Serializable {
         }
         else {
             currentStep = steps.get(currentStepIdx);
-            logger.info(getName() + " started step " + currentStep);
             currentStep.start();
             stepStarted(currentStep);
         }

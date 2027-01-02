@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 import com.mars_sim.core.test.MarsSimUnitTest;
 import com.mars_sim.core.map.location.LocalPosition;
@@ -32,7 +31,7 @@ import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.time.ClockPulse;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController;
+import com.mars_sim.core.vehicle.task.CargoPlan;
 
 class TestDriveMetaMissionTest extends MarsSimUnitTest {
 
@@ -72,7 +71,7 @@ class TestDriveMetaMissionTest extends MarsSimUnitTest {
         assertTrue(executeMission(leader, assigned, mp, 10), "Initial stage completed");
 
         // Check the plan has content
-        LoadingController plan = assigned.getLoadingPlan();
+        CargoPlan plan = assigned.getLoadingPlan();
         assertNotNull(plan, "Loading plan created");
         var oxyItem = plan.getToLoad().stream()
                         .filter(item -> item.getResourceID() == ResourceUtil.OXYGEN_ID)

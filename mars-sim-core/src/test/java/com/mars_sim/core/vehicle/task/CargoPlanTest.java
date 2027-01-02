@@ -33,17 +33,18 @@ import com.mars_sim.core.resource.ResourceUtil;
 import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.test.MarsSimUnitTest;
+import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadFailure;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadFailure;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 
 
 
 /**
- * Tests the loading controller operation for vehicles.
+ * Tests the cargo plan operation for vehicles.
  */
-public class LoadingControllerTest extends MarsSimUnitTest {
+public class CargoPlanTest extends MarsSimUnitTest {
 
 	// Extra amount to add to resource to handle double arithmetic mismatch
 	private static final String SMALL_HAMMER = "small hammer";
@@ -51,7 +52,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	private static final String PIPE_WRENCH = "pipe wrench";
 
 	private Settlement settlement = null;
-	private Vehicle vehicle;
+	private Rover vehicle;
 	private Person person;
 	private Integer pipeWrenchID;
 	private Integer smallHammerID;
@@ -85,7 +86,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		loadSettlement(settlement, requiredResourcesMap);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 		int loadingCount = 0;
 		while (loadingCount < 100) {
 			controller.backgroundLoad(80);
@@ -94,7 +95,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		assertTrue((loadingCount > 1), "Multiple loadings");
 		assertTrue(controller.isSucessfullyCompleted(), "Loading controller complete");
 
-		checkVehicleResources(vehicle.getEquipmentInventory(), requiredResourcesMap);
+		checkedStoredResources(vehicle.getEquipmentInventory(), requiredResourcesMap);
 
 		assertFalse(vehicle.haveStatusType(StatusType.LOADING), "Vehicle clear of LOADING");
 		assertNull(vehicle.getLoadingPlan(), "Vehicle loading controller cleared");
@@ -114,7 +115,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var requiredResourcesMap = new SuppliesManifest(availableResourcesMap);
 		requiredResourcesMap.addAmount(ResourceUtil.OXYGEN_ID, 20D, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 		int loadingCount = 0;
 		while (loadingCount < 100) {
 			controller.backgroundLoad(80);
@@ -126,9 +127,9 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
 		assertEquals(ResourceUtil.OXYGEN_ID, failure.resourceID(), "Failed resource should be OXYGEN");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
 
-		checkVehicleResources(vehicle.getEquipmentInventory(), availableResourcesMap);
+		checkedStoredResources(vehicle.getEquipmentInventory(), availableResourcesMap);
 	}
 
 	/*
@@ -168,10 +169,10 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var requiredResourcesMap = new SuppliesManifest();
 		requiredResourcesMap.setMinEquipment(EquipmentType.BAG.getResourceID(), 50, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
-		controller.load(person, 1D);
+		controller.execute(person, 1D);
 
 		// Vehicle is not loaded and failed
 		assertEquals(0, controller.getProgress(), "Controller progress");
@@ -180,7 +181,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
 		assertEquals(EquipmentType.BAG.getResourceID(), failure.resourceID(), "Vehicle load did not failed");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement shortage");
 	}
 
 	/*
@@ -217,7 +218,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		// Check Equipment that was present in settlement
 		var vechEO = vehicle.getEquipmentInventory();
-		checkVehicleInventory(vechEO, manifest);
+		checkTargetInventory(vechEO, manifest);
 
 		EquipmentType eType = EquipmentType.convertID2Type(missingId);
 		long optionalLoaded = vechEO.getEquipmentSet().stream()
@@ -297,17 +298,17 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		// Add 50kg food to the manifest
 		requiredResourcesMap.addAmount(ResourceUtil.FOOD_ID, 50D, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
-		controller.load(person, 1D);
+		controller.execute(person, 1D);
 
 		// Vehicle is not loaded and failed
 		assertFalse(controller.isSucessfullyCompleted(), "Vehicle loaded");
 
 		var failure = controller.getFailure();
 		assertNotNull(failure, "Failure should not be null");
-		assertEquals(LoadFailure.SETTLEMENT_SHORTAGE, failure.failureCode(), "Failure code should be settlement");
+		assertEquals(LoadFailure.LOAD_SHORTAGE, failure.failureCode(), "Failure code should be settlement");
 		assertEquals(ResourceUtil.FOOD_ID, failure.resourceID(), "Vehicle load did not failed");
 	}
 
@@ -325,12 +326,12 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		// Add resources to Settlement
 		loadSettlement(settlement, requiredResourcesMap);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail. Assume worse of 1kg loaded per call
 		LoadFailure failure = null;
 		for(int i = 0; i < vehicleCapacity; i++) {
-			controller.load(person, 10D);
+			controller.execute(person, 10D);
 			failure = controller.getFailure();
 			if (failure != null) {
 				break;
@@ -341,7 +342,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		assertFalse(controller.isSucessfullyCompleted(), "Vehicle loaded");
 
 		assertNotNull(failure, "Failure should not be null");
-		assertEquals(LoadFailure.VEHICLE_CAPACITY, failure.failureCode(), "Failure code should be capacity");
+		assertEquals(LoadFailure.LOAD_CAPACITY, failure.failureCode(), "Failure code should be capacity");
 		assertEquals(ResourceUtil.WATER_ID, failure.resourceID(), "Vehicle load did not failed");
 	}
 
@@ -397,12 +398,79 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var controller = testLoading(200, manifest);
 		checkLoadedItems(controller.getLoaded(), manifest);
 		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.LOADING), "Vehicle cleared of LOADING");
 	}
+
+	/*
+	 * Test method loading Equipment
+	 */
+	@Test
+	void testUnloadFull() {
+		var manifest = new SuppliesManifest();
+		manifest.setMinEquipment(EquipmentType.getResourceID(EquipmentType.BARREL), 5, true);
+		manifest.setMinEquipment(EquipmentType.getResourceID(EquipmentType.SPECIMEN_BOX), 5, true);
+
+		manifest.setMinEquipment(EquipmentType.getResourceID(EquipmentType.GAS_CANISTER), 5, false);
+
+		manifest.addAmount(ResourceUtil.FOOD_ID, 100D, true);
+		manifest.setMinItem(fireExtinguisherID, 1, true);
+		manifest.setMinItem(smallHammerID, 2, true);
+
+		manifest.addAmount(ResourceUtil.CO2_ID, 4D, false);
+		manifest.setMinItem(pipeWrenchID, 5, false);
+
+		// Load the manifest
+		// Add resources to Settlement
+		loadVehicle(vehicle, manifest);
+
+		var targetEO = settlement.getEquipmentInventory();
+
+		// Load the manifest
+		CargoPlan controller = vehicle.setUnloading(manifest);
+		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
+
+		executeController(controller, 200);
+		checkTargetInventory(targetEO, manifest);
+
+		checkLoadedItems(controller.getLoaded(), manifest);
+		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle cleared of UNLOADING");
+	}
+
+	@Test
+	void testUnloadDead() {
+		var manifest = new SuppliesManifest();
+		manifest.setMinItem(fireExtinguisherID, 1, true);
+
+		var dead = buildPerson("Dead Person", settlement);
+		dead.transfer(vehicle);
+		assertTrue(vehicle.getCrew().contains(dead), "Dead person added to vehicle crew");
+
+		var com = getConfig().getMedicalConfiguration().getComplaintByID("STARVATION");
+		var pc = dead.getPhysicalCondition();
+		var problem = pc.addMedicalComplaint(com);
+		pc.recordDead(problem, true, ALPHA_BASE_1);
+
+		// Load the manifest
+		// Add resources to Settlement
+		loadVehicle(vehicle, manifest);
+
+		// Load the manifest
+		CargoPlan controller = vehicle.setUnloading(manifest);
+		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
+
+		executeController(controller, 200);
+
+		assertEquals(100, controller.getProgress(), "Controller progress");
+		assertFalse(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle cleared of UNLOADING");
+		assertFalse(vehicle.getCrew().contains(dead), "Dead person removed from vehicle crew");
+	}
+
 
 	/*
 	 * Executes a loading for a manifest and a batch of tests.
 	 */
-	private LoadingController testLoading(int maxCycles, SuppliesManifest manifest) {
+	private CargoPlan testLoading(int maxCycles, SuppliesManifest manifest) {
 
 		// Add resources to Settlement
 		loadSettlement(settlement, manifest);
@@ -410,11 +478,11 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var vechEO = vehicle.getEquipmentInventory();
 
 		// Make sure Vehicle has capacity
-		setVehicleCapacity(vechEO, manifest);
+		setTargetCapacity(vechEO, manifest);
 
 		// Load the manifest
 		var controller = loadIt(maxCycles, manifest);
-		checkVehicleInventory(vechEO, manifest);
+		checkTargetInventory(vechEO, manifest);
 
 		// Reload the same manifest which should complete immediately
 		reload(manifest);
@@ -422,12 +490,12 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		return controller;
 	}
 
-	private void checkVehicleInventory(EquipmentOwner v, SuppliesManifest manifest) {
-		checkVehicleEquipment(v, manifest);
-		checkVehicleResources(v, manifest);
+	private void checkTargetInventory(EquipmentOwner v, SuppliesManifest manifest) {
+		checkStoredEquipment(v, manifest);
+		checkedStoredResources(v, manifest);
 	}
 
-	private void setVehicleCapacity(EquipmentOwner v, SuppliesManifest manifest) {
+	private void setTargetCapacity(EquipmentOwner v, SuppliesManifest manifest) {
 		setResourcesCapacity(v, manifest.getAmounts(true));
 		setResourcesCapacity(v, manifest.getAmounts(false));
 	}
@@ -444,7 +512,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		loadSettlement(settlement, manifest);
 
 		var vehEO = vehicle.getEquipmentInventory();
-		setVehicleCapacity(vehEO, manifest);
+		setTargetCapacity(vehEO, manifest);
 
 		// Add an extra resource that will not be present
 		var extraOptionalResources = new SuppliesManifest(manifest);
@@ -452,7 +520,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		loadIt(maxCycles, manifest);
 
-		checkVehicleInventory(vehEO, manifest);
+		checkTargetInventory(vehEO, manifest);
 
 		double optionalLoaded;
 		if (ResourceType.getType(missingId) == ResourceType.AMOUNT_RESOURCE) {
@@ -472,38 +540,36 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param manifest
 	 * @return
 	 */
-	private LoadingController reload(SuppliesManifest manifest) {
+	private CargoPlan reload(SuppliesManifest manifest) {
 
-		LoadingController controller = vehicle.setLoading(manifest);
+		CargoPlan controller = vehicle.setLoading(manifest);
 
 		// Vehicle should already be loaded
 		assertTrue(controller.isSucessfullyCompleted(), "Vehicle already loaded");
-		assertTrue(controller.load(person, 1), "Reload completes on first attempt");
+		assertTrue(controller.execute(person, 1), "Reload completes on first attempt");
 
 		return controller;
 	}
 
-	/**
-	 * Run a loading controller for a manifest.
-	 * @param resourcesManifest
-	 * @param optionalResourcesManifest
-	 * @param equipmentManifest
-	 * @param optionalEquipmentManifest
-	 * @return
-	 */
-	private LoadingController loadIt(int maxCycles, SuppliesManifest manifest) {
+	private CargoPlan loadIt(int maxCycles, SuppliesManifest manifest) {
 
-		LoadingController controller = vehicle.setLoading(manifest);
+		CargoPlan controller = vehicle.setLoading(manifest);
 		assertTrue(vehicle.haveStatusType(StatusType.LOADING), "Vehicle has of LOADING");
+
+		executeController(controller, maxCycles);
+		return controller;
+	}
+
+	private CargoPlan executeController(CargoPlan controller, int maxCycles) {
 		assertEquals(vehicle, controller.getVehicle(), "Vehicle of the controller");
 
 		int loadingCount = 0;
 		boolean loaded = false;
 		while (!loaded && (loadingCount < maxCycles)) {
-			loaded  = controller.load(person, 1);
+			loaded  = controller.execute(person, 1);
 			loadingCount++;
 		}
-		assertTrue((loadingCount > 1), "Multiple loadings");
+		assertTrue((loadingCount > 0), "Multiple loadings");
 		assertTrue(loaded, "Load operation stopped on load complete");
 		assertNull(controller.getFailure(), "Loading controller no failure");
 		assertTrue(controller.isSucessfullyCompleted(), "Loading controller completed successfully");
@@ -535,7 +601,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 					.filter(li -> li.getResourceID() == resourceId)
 					.findFirst().orElse(null);
 
-			assertEquals(requiredAmount, loaded.getLoaded(), LoadingController.SMALLEST_RESOURCE_LOAD, "Loaded amount for resource " + resourceId);
+			assertEquals(requiredAmount, loaded.getLoaded(), CargoPlan.SMALLEST_RESOURCE_LOAD, "Loaded amount for resource " + resourceId);
 			assertEquals(requiredAmount, loaded.getRequired(), "Requiredamount for resource " + resourceId);
 			assertFalse(loaded.isFailed(), "Load item not failed for resource " + resourceId);
 			assertEquals(mandatory, loaded.isMandatory(), "Mandatory for resource " + resourceId);
@@ -547,7 +613,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param source
 	 * @param equipmentManifest
 	 */
-	private void checkVehicleEquipment(EquipmentOwner source, SuppliesManifest manifest) {
+	private void checkStoredEquipment(EquipmentOwner source, SuppliesManifest manifest) {
 		var eqm = new HashMap<>(manifest.getEquipment(true));
 		eqm.putAll(manifest.getEquipment(false));
 
@@ -566,7 +632,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param source
 	 * @param manifest
 	 */
-	private void checkVehicleResources(EquipmentOwner source, SuppliesManifest manifest) {
+	private void checkedStoredResources(EquipmentOwner source, SuppliesManifest manifest) {
 
 		var requiredResourcesMap = new HashMap<>(manifest.getAmounts(true));
 		requiredResourcesMap.putAll(manifest.getAmounts(false));
@@ -600,7 +666,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param target
 	 * @param requiredResourcesMap
 	 */
-	private void setResourcesCapacity(EquipmentOwner target, Map<Integer, Double> requiredResourcesMap) {
+	public static void setResourcesCapacity(EquipmentOwner target, Map<Integer, Double> requiredResourcesMap) {
 		
 		// Not nice, EquipmentOwner needs to support capacity changes
 		if (target instanceof EquipmentInventory inv) {
@@ -632,4 +698,21 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		loadItems(settlementEO, requiredResourcesMap.getItems(true));
 		loadItems(settlementEO, requiredResourcesMap.getItems(false));
 	}
+
+	/**
+	 * Load up a Vehicle's Amount Resources from a manifest
+	 * @param target Inventory to load the resources into
+	 * @param s 
+	 * @param requiredResourcesMap Supplies manifest containing the resources to load into the vehicle
+	 */
+	public static void loadVehicle(Vehicle target, SuppliesManifest requiredResourcesMap) {
+		var vehicleEO = target.getEquipmentInventory();
+		loadAmounts(vehicleEO, requiredResourcesMap.getAmounts(true));
+		loadAmounts(vehicleEO, requiredResourcesMap.getAmounts(false));
+		loadEquipmentInVehicle(target, requiredResourcesMap.getEquipment(true));
+		loadEquipmentInVehicle(target, requiredResourcesMap.getEquipment(false));
+		loadItems(vehicleEO, requiredResourcesMap.getItems(true));
+		loadItems(vehicleEO, requiredResourcesMap.getItems(false));
+	}
+
 }

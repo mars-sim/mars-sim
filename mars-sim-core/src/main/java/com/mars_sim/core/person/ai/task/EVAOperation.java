@@ -95,9 +95,9 @@ public abstract class EVAOperation extends Task {
 
 	private LightLevel minEVASunlight;
 
-	private TaskPhase outsidePhase;
+	private final TaskPhase outsidePhase;
 
-	private Settlement settlement;
+	private final Settlement settlement;
 	
 	/**
 	 * Constructor.
@@ -952,20 +952,12 @@ public abstract class EVAOperation extends Task {
 			// Place this equipment within a rover outside on Mars
 			if (e != null) {
 				boolean done = e.transfer(destination);
-				if (done) {
-					if (e instanceof Container c) {
-						for (int resource: c.getAllAmountResourceStoredIDs()) {
-							double amount = c.getSpecificAmountResourceStored(resource);
-							if (amount > 0) {
-								// Retrieve this amount from the container
-								c.retrieveAmountResource(resource, amount);
-								vehRH.storeAmountResource(resource, amount);
-							}
-						}
-					}
-				}
-				else
+				if (!done) {
 					logger.warning(person, 5000, "Unable to transfer " + e.getName() + " from person back to rover.");
+				}
+				else if (e instanceof Container c) {
+					c.transferContents(vehRH);
+				}
 			}	
 		}
 	}

@@ -48,7 +48,8 @@ public class LoadVehicleGarage extends Task {
 	/** Simple Task name */
 	public static final String SIMPLE_NAME = LoadVehicleGarage.class.getSimpleName();
 
-	public static final String DETAIL = Msg.getString("Task.description.loadVehicleGarage.detail") + " ";
+	private static final String LOAD_DETAIL = Msg.getString("Task.description.loadVehicleGarage.loaddetail") + " ";
+	private static final String UNLOAD_DETAIL = Msg.getString("Task.description.loadVehicleGarage.unloaddetail") + " ";
 	
 	/** Task phases. */
 	private static final TaskPhase LOADING = new TaskPhase(Msg.getString("Task.phase.loading")); //$NON-NLS-1$
@@ -62,7 +63,7 @@ public class LoadVehicleGarage extends Task {
 	/** The person's settlement. */
 	private Settlement settlement;
 
-	private LoadingController loadController;
+	private CargoPlan loadController;
 	
 	/**
 	 * Constructor.
@@ -104,7 +105,7 @@ public class LoadVehicleGarage extends Task {
 		// Walk to garage.
 		walkToTaskSpecificActivitySpotInBuilding(garage, FunctionType.VEHICLE_MAINTENANCE, false);
 	
-		setDescription(DETAIL + vehicle.getName());
+		setDescription((loadController.isLoading() ? LOAD_DETAIL : UNLOAD_DETAIL) + vehicle.getName());
 		
 		// Initialize task phase
 		setPhase(LOADING);
@@ -152,7 +153,7 @@ public class LoadVehicleGarage extends Task {
         // Add experience points
         addExperience(time);
         
-		if (loadController.load(worker, time)) {
+		if (loadController.execute(worker, time)) {
 			endTask();
 		}
 		

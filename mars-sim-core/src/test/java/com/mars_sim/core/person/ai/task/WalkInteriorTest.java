@@ -33,7 +33,7 @@ import com.mars_sim.core.resource.SuppliesManifest;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingControllerTest;
+import com.mars_sim.core.vehicle.task.CargoPlanTest;
 import com.mars_sim.core.vehicle.task.LoadVehicleGarage;
 
 /**
@@ -113,7 +113,7 @@ class WalkInteriorTest extends MarsSimUnitTest {
         // Create a loading plan and preload Settlement
         var resources = new SuppliesManifest();
         resources.addAmount(ResourceUtil.FOOD_ID, 10D, true);
-        LoadingControllerTest.loadSettlement(settlement, resources);
+        CargoPlanTest.loadSettlement(settlement, resources);
         Vehicle v = (Vehicle)r;
         v.setLoading(resources);
 

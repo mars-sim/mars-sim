@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 import javax.swing.Box;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import com.mars_sim.core.EntityEvent;
@@ -17,31 +18,33 @@ import com.mars_sim.core.EntityEventType;
 import com.mars_sim.core.EntityListener;
 import com.mars_sim.core.resource.ResourceType;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 import com.mars_sim.ui.swing.ImageLoader;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AbstractEnhancedTableModel;
+import com.mars_sim.ui.swing.components.AttributePanel;
 import com.mars_sim.ui.swing.components.ColumnSpec;
 import com.mars_sim.ui.swing.entitywindow.EntityTabPanel;
 import com.mars_sim.ui.swing.utils.SwingHelper;
 
 /**
  * This shows a TabPanel for displaying the loading of items onto a vehicle.
- * It uses the associated LoadingController to display queued and loaded items.
+ * It uses the associated CargoPlan to display queued and loaded items.
  */
 public class TabPanelLoading extends EntityTabPanel<Vehicle> 
 		implements EntityListener {
 
     private LoadItemModel queued;
-    private LoadingController controller;
+    private CargoPlan controller;
     private LoadItemModel completed;
+    private JLabel modeField;
 
     public TabPanelLoading(Vehicle vehicle, UIContext context) {
         super(
-            "Loading",
+            "Cargo Plan",
 			ImageLoader.getIconByName("cart"),        	
-        	"Loading items for the vehicle",
+        	"Transfer cargo to/from the vehicle",
         	context, vehicle,
             false
         );    
@@ -55,6 +58,10 @@ public class TabPanelLoading extends EntityTabPanel<Vehicle>
         Box box = Box.createVerticalBox();
         centerContentPanel.add(box);
         
+        var attrs = new AttributePanel();
+        modeField = attrs.addTextField("Mode", null, null);
+        box.add(attrs);
+
         queued = new LoadItemModel();
         box.add(SwingHelper.createScrolledTable(queued, getContext(), "Queued", null));
 
@@ -91,12 +98,16 @@ public class TabPanelLoading extends EntityTabPanel<Vehicle>
         if (controller != null) {
             queued.resetItems(controller.getToLoad());
             completed.resetItems(controller.getLoaded());
+
+            modeField.setText((controller.isLoading() ? "Loading" : "Unloading"));
         }
         else {
             // No active loading controller, clear the tables.
             // Should never happen
             queued.resetItems(Collections.emptyList());
             completed.resetItems(Collections.emptyList());
+
+            modeField.setText("Not active");
         }
     }
 
@@ -104,17 +115,20 @@ public class TabPanelLoading extends EntityTabPanel<Vehicle>
     public void entityUpdate(EntityEvent event) {
         switch (event.getType()) {
             case EntityEventType.STATUS_EVENT -> checkLoadingStatus();
-            case LoadingController.LOAD_EVENT -> reloadModels();
+            case CargoPlan.LOAD_EVENT -> reloadModels();
             case EntityEventType.INVENTORY_RESOURCE_EVENT ->
                 SwingHelper.runInEDT(() -> queued.fireTableDataChanged());
+            default -> {
+                // Do nothing for other events
+            }
         }
     }
 
     private static class LoadItemModel extends AbstractEnhancedTableModel {
         private static final ColumnSpec[] COLUMN_SPECS = {
             new ColumnSpec("Resource", String.class),
-            new ColumnSpec("Required", Double.class),
-            new ColumnSpec("Loaded", Double.class),
+            new ColumnSpec("Target", Double.class),
+            new ColumnSpec("Transferred", Double.class),
             new ColumnSpec("Mandatory", Boolean.class)
         };
 

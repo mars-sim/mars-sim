@@ -64,9 +64,9 @@ public class ExploreSite extends EVAOperation {
 	
 	private double rocksToBeCollected;
 	
-	private ExplorationObjective objective;
-	private MineralSite site;
-	private Rover rover;
+	private final ExplorationObjective objective;
+	private final MineralSite site;
+	private final Rover rover;
 
 	/**
 	 * Constructor.
@@ -119,9 +119,6 @@ public class ExploreSite extends EVAOperation {
 				if (rocksToBeCollected > maxCap) {
 					rocksToBeCollected = maxCap;
 				}
-
-				logger.info(person, 5_000, "Expected to collect " 
-						+ Math.round(rocksToBeCollected * 10.0)/10.0 + " kg rocks to a specimen box.");
 			}
 		}		
 	}
@@ -139,7 +136,7 @@ public class ExploreSite extends EVAOperation {
 		
 		// This person is already outside. Okay to check if he's super unfit
 		if (member instanceof Person person && person.isSuperUnfit()) {
-			logger.info(person, 10_000, "Super unfit to explore the site.");
+			logger.warning(person, 10_000, "Super unfit to explore the site.");
 			return false;
 		}
 
@@ -289,11 +286,6 @@ public class ExploreSite extends EVAOperation {
 		if (numImprovement < 10  || (RandomUtil.getRandomDouble(1.0D) <= probability)) {
 			// Call to improve the site estimate first
 			numImprovement = improveSiteEstimates(site, skill * onSiteBonus);
-			
-			logger.log(person, Level.INFO, 5_000,
-					"Exploring site at " + site.getLocation().getFormattedString()				
-					+ ". # of estimation made: "
-					+ numImprovement + ".");
 		}
 		
 		return numImprovement;

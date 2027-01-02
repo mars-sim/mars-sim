@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Map;
+
 import com.mars_sim.core.Simulation;
 import com.mars_sim.core.SimulationConfig;
 import com.mars_sim.core.UnitManager;
@@ -102,12 +104,33 @@ class GenericContainerTest {
 		assertEquals(0D, c.getSpecificAmountResourceStored(secondResource), "2nd resource capacity");
 		assertEquals(0D, c.getRemainingCombinedCapacity(secondResource), "2nd resource remaining capacity");
 	}
+
+	@Test
+	void testTransferContents() {
+		GenericContainer c = new GenericContainer("Bag", EquipmentType.BAG, false, settlement);
+		
+		int rockID = ResourceUtil.ROCK_SAMPLES_ID;
+		double bagCap = ContainerUtil.getContainerCapacity(EquipmentType.BAG);
+		
+		// Load rock
+		double quantity = bagCap/2D;
+		c.storeAmountResource(rockID, quantity);
+
+		var srh = settlement.getEquipmentInventory();
+		srh.setResourceCapacityMap(Map.of(rockID, quantity), true);
+
+		c.transferContents(srh);
+		assertEquals(0D, c.getSpecificAmountResourceStored(rockID), "Emptied");
+		assertEquals(quantity, srh.getSpecificAmountResourceStored(rockID), "Stored in target");
+
+		assertEquals(bagCap, c.getRemainingCombinedCapacity(rockID), "1st resource after unload");
+	}
 	
 	/*
 	 * Tests container with 2 resources.
 	 */
 	@Test
-	void testEmptying() {
+	void testRemoveAllContents() {
 		GenericContainer c = new GenericContainer("Bag", EquipmentType.BAG, false, settlement);
 		
 		int rockID = ResourceUtil.ROCK_SAMPLES_ID;

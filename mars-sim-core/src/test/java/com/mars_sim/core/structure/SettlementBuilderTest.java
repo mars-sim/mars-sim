@@ -14,7 +14,6 @@ import com.mars_sim.core.map.location.Coordinates;
 import com.mars_sim.core.robot.Robot;
 import com.mars_sim.core.test.MarsSimUnitTest;
 import com.mars_sim.core.tool.MsgContext;
-import com.mars_sim.core.vehicle.Vehicle;
 
 class SettlementBuilderTest extends MarsSimUnitTest{
     /**
@@ -55,7 +54,7 @@ class SettlementBuilderTest extends MarsSimUnitTest{
 
         var vehicles = settlement.getAllAssociatedVehicles();
         Map<String,Integer> actualVehicles = vehicles.stream()
-                .map(Vehicle::getSpecName)
+                .map(v -> v.getVehicleSpec().getName())
                 .collect(Collectors.groupingBy(name -> name, Collectors.reducing(0, e -> 1, (a,b) -> a+b)));
         assertEquals(template.getSupplies().getVehicles(), actualVehicles, "Vehicle count");
         assertHistory((new ArrayList<>(vehicles)).get(0), historyEntry);

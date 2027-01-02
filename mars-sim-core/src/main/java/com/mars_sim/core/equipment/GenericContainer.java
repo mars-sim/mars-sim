@@ -27,10 +27,10 @@ class GenericContainer extends Equipment implements Container {
 	private static SimLogger logger = SimLogger.getLogger(GenericContainer.class.getName());
 	private static final EnumMap<EquipmentType, String> DESCRIPTION_CACHE = new EnumMap<>(EquipmentType.class);
 
-	private double totalCapacity;
+	private final double totalCapacity;
+	private final boolean reusable;
 	private double amountStored;
 	private int resourceHeld = -1;
-	private boolean reusable;
 	
 	/**
 	 * Constructor.
@@ -48,8 +48,6 @@ class GenericContainer extends Equipment implements Container {
 
 		this.reusable = reusable;
 		this.totalCapacity = ContainerUtil.getContainerCapacity(type);
-		
-//		setBaseMass(type);
 	}
 		
 	/**
@@ -61,16 +59,6 @@ class GenericContainer extends Equipment implements Container {
 		return DESCRIPTION_CACHE.computeIfAbsent(type, t -> "A standard " + t.getName() + ".");
 	}
 
-//	/**
-//	 * Sets the base mass of this container type.
-//	 * 
-//	 * @param type
-//	 */
-//	public void setBaseMass(EquipmentType type) {
-//		// Sets the base mass of the bag.
-//		setBaseMass(EquipmentFactory.getUsualMass(type));
-//	}
-	
 	/**
 	 * Gets the total capacity of resource that this container can hold.
 	 *
@@ -277,6 +265,26 @@ class GenericContainer extends Equipment implements Container {
 			return totalCapacity;
 		}
 		return 0;
+	}
+
+	/**
+	 * Transfer the contents of this container to another resource holder.
+	 *
+	 * @param target The target resource holder to transfer contents to.
+	 * @return The amount successfully transferred.
+	 */
+	@Override
+	public double transferContents(ResourceHolder target) {
+		double transferred = 0D;
+		if (resourceHeld != -1 && amountStored > 0) {
+			var excess = target.storeAmountResource(resourceHeld, amountStored);
+			transferred = amountStored - excess;
+			amountStored = excess;
+			if (amountStored <= 0) {
+				resourceHeld = -1;
+			}
+		}
+		return transferred;
 	}
 
 	/**

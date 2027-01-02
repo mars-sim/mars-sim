@@ -42,7 +42,7 @@ import com.mars_sim.core.science.ScientificStudy;
 import com.mars_sim.core.science.StudyStatus;
 import com.mars_sim.core.structure.Airlock;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 
 /**
  * Helper class with common formatting methods.
@@ -324,10 +324,11 @@ public class CommandHelper {
 		}
 	
 		if (v != null) {
+			var vs = v.getVehicleSpec();
 			response.appendLabeledString("Vehicle", v.getName());
 			response.appendLabeledString("Type", v.getVehicleType().getName());
-			response.appendLabeledString("Spec Name", v.getSpecName());
-			response.appendLabeledString("Model", v.getModelName());
+			response.appendLabeledString("Spec Name", vs.getName());
+			response.appendLabeledString("Model", vs.getModelName());
 			response.appendLabeledString("Est. Dist.", String.format(KM_FORMAT, dist));
 			response.appendLabeledString("Travelled", String.format(KM_FORMAT, trav));
 		}
@@ -413,13 +414,13 @@ public class CommandHelper {
 
 			var toLoad = lp.getToLoad();
 			if (!toLoad.isEmpty()) {
-				response.appendHeading("Items to Load");
+				response.appendHeading("Items Queued");
 				outputQuantityItems(toLoad, response, false);
 			}
 
 			var loaded = lp.getLoaded();
 			if (!loaded.isEmpty()) {
-				response.appendHeading("Already Loaded");
+				response.appendHeading("Items Completed");
 				outputQuantityItems(loaded, response, true);
 			}
 		}

@@ -30,7 +30,7 @@ import com.mars_sim.core.vehicle.VehicleType;
 public class TestDriveMetaMission extends AbstractMetaMission {
     
 	// Distance in the test drive before turning round
-    public static final double TRAVEL_DIST = 50D;
+    public static final double TRAVEL_DIST = 10D;
 
     public TestDriveMetaMission() {
         super(MissionType.TEST_DRIVE, 2, Set.of(JobType.PILOT), Set.of(JobType.TECHNICIAN));

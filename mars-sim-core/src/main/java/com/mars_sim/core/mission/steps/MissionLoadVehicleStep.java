@@ -16,11 +16,10 @@ import com.mars_sim.core.project.Stage;
 import com.mars_sim.core.robot.Robot;
 import com.mars_sim.core.structure.Settlement;
 import com.mars_sim.core.tool.RandomUtil;
-import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
 import com.mars_sim.core.vehicle.task.LoadVehicleEVA;
 import com.mars_sim.core.vehicle.task.LoadVehicleGarage;
-import com.mars_sim.core.vehicle.task.LoadingController;
+import com.mars_sim.core.vehicle.task.CargoPlan;
 
 /**
  * This mission step is responsible for loading a vehicle ready for a new Mission.
@@ -30,7 +29,7 @@ public class MissionLoadVehicleStep extends MissionStep {
 
     private static final String DESCRIPTION = "Load Vehicle";
     private static final long serialVersionUID = 1L;
-    private LoadingController loadingPlan;
+    private CargoPlan loadingPlan;
 
     /**
      * Constructor.
@@ -84,8 +83,6 @@ public class MissionLoadVehicleStep extends MissionStep {
         boolean workOn = false;
         var missingRes = loadingPlan.getFailure();
         if (missingRes != null) {
-            Vehicle vehicle = loadingPlan.getVehicle();
-            vehicle.removeSecondaryStatus(StatusType.LOADING);
             getMission().abortMission(MissionStatus.createResourceStatus(missingRes.failureCode(),
                                                     missingRes.resourceID()), getLeader());
         }

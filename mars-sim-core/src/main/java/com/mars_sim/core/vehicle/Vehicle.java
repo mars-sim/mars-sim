@@ -65,7 +65,7 @@ import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.unit.AbstractMobileUnit;
 import com.mars_sim.core.unit.MobileUnit;
 import com.mars_sim.core.unit.UnitHolder;
-import com.mars_sim.core.vehicle.task.LoadingController;
+import com.mars_sim.core.vehicle.task.CargoPlan;
 
 /**
  * The Vehicle class represents a generic vehicle. It keeps track of generic
@@ -143,8 +143,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 	private double elevation;
 	/** Parked facing (degrees clockwise from North). */
 	private double facingParked;
-	/** The Base Lifetime Wear in msols **/
-	private double baseWearLifetime;
 	/** Current accel of vehicle in m/s2. */
 	private double accel = 0;
 	/** Current speed of vehicle in kph. */
@@ -170,7 +168,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	private RadiationStatus exposed = RadiationStatus.calculateChance(0D);
 
 	/** The vehicle type. */
-	private VehicleType vehicleType;
+	private final VehicleType vehicleType;
 	/** The primary status type. */
 	private StatusType primaryStatus;
 
@@ -185,29 +183,29 @@ public abstract class Vehicle extends AbstractMobileUnit
 	/** The vehicle's salvage info. */
 	private SalvageInfo salvageInfo;
 	/** The EquipmentInventory instance. */
-	private EquipmentInventory eqmInventory;
+	private final EquipmentInventory eqmInventory;
 	/** The VehicleController instance. */
-	private VehicleController vehicleController;
+	private final VehicleController vehicleController;
 	/** The VehicleSpec instance. */
-	private VehicleSpec spec;
+	private final VehicleSpec spec;
 	/** The mission instance. */
 	private Mission mission;
 
 	/** A collection of locations that make up the vehicle's trail. */
 	private List<Coordinates> trail;
 	/** List of operator activity spots. */
-	private List<LocalPosition> operatorActivitySpots;
+	private final List<LocalPosition> operatorActivitySpots;
 	/** List of passenger activity spots. */
-	private List<LocalPosition> passengerActivitySpots;
+	private final List<LocalPosition> passengerActivitySpots;
 	/** List of status types. */
 	private Set<StatusType> statusTypes = new HashSet<>();
 	
 	/** The vehicle's status log. */
-	private History<MsgContext> history = new History<>(28);
+	private final History<MsgContext> history = new History<>(28);
 	/** The vehicle's road speed history. */
-	private MSolDataLogger<SpeedRecord> roadHistory = new MSolDataLogger<>(MAX_NUM_SOLS);
+	private final MSolDataLogger<SpeedRecord> roadHistory = new MSolDataLogger<>(MAX_NUM_SOLS);
 
-	private LoadingController loadingController;
+	private CargoPlan loadingController;
 	
 	/**
 	 * Set up the internal flags for the vehicle.
@@ -270,10 +268,8 @@ public abstract class Vehicle extends AbstractMobileUnit
 		// Make this vehicle to be owned by the settlement
 		settlement.addOwnedVehicle(this);
 		
-		baseWearLifetime = spec.getWearLifetime();
-
 		// Initialize malfunction manager; the parameters should come from the VehicleSpec
-		var params = new MalfunctionManager.MaintenanceParameters(baseWearLifetime, maintenanceWorkTime,
+		var params = new MalfunctionManager.MaintenanceParameters(spec.getWearLifetime(), maintenanceWorkTime,
 					 0.75D, false);
 		malfunctionManager = new MalfunctionManager(this, params);
 
@@ -316,24 +312,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 	
 	}
 	
-	/**
-	 * Gets the spec name of the vehicle.
-	 * 
-	 * @return spec name
-	 */
-	public String getSpecName() {
-		return spec.getName();
-	}
-	
-	/**
-	 * Gets the model of the vehicle.
-	 * 
-	 * @return Name of the model
-	 */
-	public String getModelName() {
-		return spec.getModelName();
-	}
-
 	/**
 	 * Gets the vehicle type.
 	 * 
@@ -402,7 +380,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	/**
 	 * Get the loading plan associated with this Vehicle
 	 */
-	public LoadingController getLoadingPlan() {
+	public CargoPlan getLoadingPlan() {
 		return loadingController;
 	}
 
@@ -411,22 +389,59 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 * 
 	 * @param manifest Supplies to load; if this is null then stop the loading
 	 */
-    public LoadingController setLoading(SuppliesManifest manifest) {
+    public CargoPlan setLoading(SuppliesManifest manifest) {
 		if (manifest == null) {
-			removeSecondaryStatus(StatusType.LOADING);
+			changeSecondaryStatus(StatusType.LOADING, false);
 			loadingController = null;
 		}
         else if (statusTypes.contains(StatusType.LOADING)) {
 			logger.warning(this, "Already in loading status");
 		}
 		else {
-			removeSecondaryStatus(StatusType.UNLOADING);
-			loadingController = new LoadingController(getSettlement(), this, manifest);
-			addSecondaryStatus(StatusType.LOADING);
+			changeSecondaryStatus(StatusType.UNLOADING, false);
+			var source = getSettlement();
+			if (source == null) {
+				logger.severe(this, "No settlement for load");
+				return null;
+			}
+			loadingController = new CargoPlan(source, this, manifest);
+			changeSecondaryStatus(StatusType.LOADING, true);
 		}
 		return loadingController;
     }
 	
+	/**
+	 * Changes the status to unloading.
+	 * 
+	 * @param manifest Supplies to unload; if this is null then stop the unloading
+	 */
+    public CargoPlan setUnloading(SuppliesManifest manifest) {
+		if (manifest == null) {
+			changeSecondaryStatus(StatusType.UNLOADING, false);
+			loadingController = null;
+		}
+        else if (statusTypes.contains(StatusType.UNLOADING)) {
+			logger.warning(this, "Already in unloading status");
+		}
+		else {
+			changeSecondaryStatus(StatusType.LOADING, false);
+
+			var target = getSettlement();
+			if (target == null) {
+				logger.severe(this, "No settlement to unload");
+				return null;
+			}
+			var newLoadingController = new CargoPlan(this, target, manifest);
+			if (newLoadingController.isSucessfullyCompleted()) {
+				logger.warning(this, "Unloading has nothing to unload.");
+				return null;
+			}
+			loadingController = newLoadingController;
+			changeSecondaryStatus(StatusType.UNLOADING, true);
+		}
+		return loadingController;
+    }
+
 	/**
 	 * Gets a list of operator activity spots.
 	 *
@@ -675,11 +690,37 @@ public abstract class Vehicle extends AbstractMobileUnit
 		if (newStatus.isPrimary()) {
 			throw new IllegalArgumentException("Status is not Secondary " + newStatus.getName());
 		}
+		if (newStatus == StatusType.LOADING || newStatus == StatusType.UNLOADING) {
+			throw new IllegalArgumentException("Status cannot be LOADING or UNLOADING");
+		}
+		changeSecondaryStatus(newStatus, true);
+	}
 
+	/**
+	 * Changes a Secondary status type for this vehicle.
+	 * This is for internal use only and should not be called directly from outside the class.
+	 *
+	 * @param statusChange the status to be changed
+	 * @param add true to add, false to remove
+	 */
+	private void changeSecondaryStatus(StatusType statusChange, boolean add) {
+		boolean fireUpdate = false;
 		// Update status based on current situation.
-		if (!statusTypes.contains(newStatus)) {
-			statusTypes.add(newStatus);
-			fireUnitUpdate(EntityEventType.STATUS_EVENT, newStatus);
+		if (add) {
+			if (!statusTypes.contains(statusChange)) {
+				statusTypes.add(statusChange);
+				fireUpdate = true;
+			}
+		}
+		else {
+			if (statusTypes.contains(statusChange)) {
+				statusTypes.remove(statusChange);
+				fireUpdate = true;
+			}
+		}
+
+		if (fireUpdate) {
+			fireUnitUpdate(EntityEventType.STATUS_EVENT, statusChange);
 		}
 	}
 
@@ -689,11 +730,10 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 * @param oldStatus the status to be removed
 	 */
 	public void removeSecondaryStatus(StatusType oldStatus) {
-		// Update status based on current situation.
-		if (statusTypes.contains(oldStatus)) {
-			statusTypes.remove(oldStatus);
-			fireUnitUpdate(EntityEventType.STATUS_EVENT, oldStatus);
+		if (oldStatus == StatusType.LOADING || oldStatus == StatusType.UNLOADING) {
+			throw new IllegalArgumentException("Status cannot be LOADING or UNLOADING");
 		}
+		changeSecondaryStatus(oldStatus, false);
 	}
 
 	/**
@@ -1305,6 +1345,13 @@ public abstract class Vehicle extends AbstractMobileUnit
 			return false;
 		}
 
+		// Check out of Fuel status
+		if (haveStatusType(StatusType.OUT_OF_FUEL)
+				&& getEquipmentInventory().getSpecificAmountResourceStored(spec.getFuelType()) > 0) {
+			// This is wrong and should be triggered from the vehicle
+			removeSecondaryStatus(StatusType.OUT_OF_FUEL);
+		}
+
 		// Determine if calling timePassing, activeTimePassing or no call at all
 		if (isCharging && getContainerUnit() instanceof Settlement settlement) {
 			// Case 1: no call
@@ -1375,10 +1422,6 @@ public abstract class Vehicle extends AbstractMobileUnit
 				
 				// Remove the malfunction status
 				removeSecondaryStatus(StatusType.MALFUNCTION);
-			}
-			else if (haveStatusType(StatusType.UNLOADING)
-					&& isEmpty() && !isReservedMission) {
-				removeSecondaryStatus(StatusType.UNLOADING);	
 			}
 			
 			// Sample a data point every SAMPLE_FREQ (in msols)

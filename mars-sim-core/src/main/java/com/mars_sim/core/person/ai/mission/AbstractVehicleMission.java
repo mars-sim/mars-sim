@@ -35,6 +35,7 @@ import com.mars_sim.core.logging.SimLogger;
 import com.mars_sim.core.malfunction.Malfunction;
 import com.mars_sim.core.malfunction.MalfunctionManager;
 import com.mars_sim.core.map.location.Coordinates;
+import com.mars_sim.core.mission.MissionHelper;
 import com.mars_sim.core.person.Person;
 import com.mars_sim.core.person.PhysicalCondition;
 import com.mars_sim.core.person.ai.task.EatDrink;
@@ -62,7 +63,7 @@ import com.mars_sim.core.vehicle.VehicleType;
 import com.mars_sim.core.vehicle.task.DriveGroundVehicle;
 import com.mars_sim.core.vehicle.task.LoadVehicleGarage;
 import com.mars_sim.core.vehicle.task.LoadVehicleMeta;
-import com.mars_sim.core.vehicle.task.LoadingController;
+import com.mars_sim.core.vehicle.task.CargoPlan;
 import com.mars_sim.core.vehicle.task.OperateVehicle;
 import com.mars_sim.core.vehicle.task.PilotDrone;
 
@@ -143,7 +144,7 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 	/** The current operate vehicle task. */
 	private OperateVehicle operateVehicleTask;
 	/** Details of the loading operation */
-	private LoadingController loadingPlan;
+	private CargoPlan loadingPlan;
 	/** The starting settlement. */
 	private Settlement startingSettlement;
 	/** The last navpoint the mission stopped at. */
@@ -276,7 +277,7 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 	 * 
 	 * @param loadingSite
 	 */
-	protected LoadingController prepareLoadingPlan(Settlement loadingSite) {
+	protected CargoPlan prepareLoadingPlan(Settlement loadingSite) {
 		if ((loadingPlan == null) || !loadingPlan.getSettlement().equals(loadingSite)) {
 			logger.info(vehicle, 10_000L, "Prepared a loading plan sourced from " + loadingSite.getName() + ".");
 			var manifest = new SuppliesManifest(getRequiredResourcesToLoad(),
@@ -2015,7 +2016,8 @@ public abstract class AbstractVehicleMission extends AbstractMission implements 
 	 */
 	protected void startDisembarkingPhase(MissionPhase nextPhase) {
 		// Vehicle needs unloading
-		vehicle.addSecondaryStatus(StatusType.UNLOADING);
+		var manifest = MissionHelper.createUnloadingManifest(vehicle);
+		vehicle.setUnloading(manifest);
 
 		Settlement settlement =	getCurrentNavpointSettlement();
 		if (settlement != null) {

@@ -24,7 +24,7 @@ class MissionBoardVehicleStepTest extends MarsSimUnitTest {
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, r);
         var st = new MissionBoardVehicleStep(project);
         project.addStep(st);
-        project.addStep(new MissionDisembarkStep(project));
+        project.addStep(new MockMissionStep(project, 1));
 
         var w1 = r.members().get(0);
         var w2 = r.members().get(1);
@@ -60,7 +60,7 @@ class MissionBoardVehicleStepTest extends MarsSimUnitTest {
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, r);
         var st = new MissionBoardVehicleStep(project);
         project.addStep(st);
-        project.addStep(new MissionDisembarkStep(project));
+        project.addStep(new MockMissionStep(project, 1));
 
         var w1 = r.members().get(0);
         var w2 = r.members().get(1);
@@ -96,7 +96,7 @@ class MissionBoardVehicleStepTest extends MarsSimUnitTest {
 		var project = new MissionVehicleProject(null, MissionType.VISIT_LANDMARK, 10, r);
         var st = new MissionBoardVehicleStep(project);
         project.addStep(st);
-        project.addStep(new MissionDisembarkStep(project));
+        project.addStep(new MockMissionStep(project, 1));
 
         var w1 = r.members().get(0);
         var w2 = r.members().get(1);

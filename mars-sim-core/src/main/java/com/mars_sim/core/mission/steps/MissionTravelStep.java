@@ -29,10 +29,10 @@ public class MissionTravelStep extends MissionStep {
 
     private static final long serialVersionUID = 1L;
 
-	private static final SimLogger logger = SimLogger.getLogger(MissionTravelStep.class.getName());
+	private static final SimLogger logger = SimLogger.getLogger(MissionTravelStep.class);
 
     private static final double SMALL_DISTANCE = 0.1D;
-    private NavPoint destination;
+    private final NavPoint destination;
 
     private Coordinates startingCoordinate;
 
@@ -53,7 +53,6 @@ public class MissionTravelStep extends MissionStep {
 					|| current.getDistance(target) < SMALL_DISTANCE) {
             Settlement base = destination.getSettlement();
             if (vehicle.getAssociatedSettlement().equals(base)) {
-                logger.info(vehicle, "Arrived back home " + base.getName() + ".");
                 vehicle.transfer(base);
 
                 // Note: There is a problem with the Vehicle not being on the

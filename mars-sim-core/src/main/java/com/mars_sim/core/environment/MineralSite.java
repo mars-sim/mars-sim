@@ -47,15 +47,15 @@ public class MineralSite implements Serializable, SurfacePOI {
 		implements Serializable{}
 
 	// Private members.
-	private String name;
+	private final String name;
 	private boolean explored;
 	private boolean reserved;
 	private int numEstimationImprovement;
-	private double totalMass;
+	private final double totalMass;
 	private double remainingMass;
 	
 	private Authority owner;
-	private Coordinates location;
+	private final Coordinates location;
 	
 	private Map<Integer, MineralDetails> minerals = new HashMap<>();
 
@@ -230,10 +230,6 @@ public class MineralSite implements Serializable, SurfacePOI {
 
 				// Make a change
 				if (newCertainty > 0) {
-					logger.info(owner, location.getFormattedString()
-								+ " Degree of estimation certainty improved on " 
-								+ aMineral + ": " + Math.round(newCertainty * 10.0)/10.0 + " %");
-			
 					minerals.put(aMineral, new MineralDetails(m.concentration(), newCertainty));
 					return;
 				}
