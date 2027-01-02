@@ -36,15 +36,15 @@ import com.mars_sim.core.test.MarsSimUnitTest;
 import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.StatusType;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadFailure;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadFailure;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 
 
 
 /**
- * Tests the loading controller operation for vehicles.
+ * Tests the cargo plan operation for vehicles.
  */
-public class LoadingControllerTest extends MarsSimUnitTest {
+public class CargoPlanTest extends MarsSimUnitTest {
 
 	// Extra amount to add to resource to handle double arithmetic mismatch
 	private static final String SMALL_HAMMER = "small hammer";
@@ -86,7 +86,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 
 		loadSettlement(settlement, requiredResourcesMap);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 		int loadingCount = 0;
 		while (loadingCount < 100) {
 			controller.backgroundLoad(80);
@@ -115,7 +115,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var requiredResourcesMap = new SuppliesManifest(availableResourcesMap);
 		requiredResourcesMap.addAmount(ResourceUtil.OXYGEN_ID, 20D, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 		int loadingCount = 0;
 		while (loadingCount < 100) {
 			controller.backgroundLoad(80);
@@ -169,7 +169,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var requiredResourcesMap = new SuppliesManifest();
 		requiredResourcesMap.setMinEquipment(EquipmentType.BAG.getResourceID(), 50, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
 		controller.execute(person, 1D);
@@ -298,7 +298,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		// Add 50kg food to the manifest
 		requiredResourcesMap.addAmount(ResourceUtil.FOOD_ID, 50D, true);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail
 		controller.execute(person, 1D);
@@ -326,7 +326,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		// Add resources to Settlement
 		loadSettlement(settlement, requiredResourcesMap);
 
-		LoadingController controller = vehicle.setLoading(requiredResourcesMap);
+		CargoPlan controller = vehicle.setLoading(requiredResourcesMap);
 
 		// Do the last load and it should fail. Assume worse of 1kg loaded per call
 		LoadFailure failure = null;
@@ -426,7 +426,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		var targetEO = settlement.getEquipmentInventory();
 
 		// Load the manifest
-		LoadingController controller = vehicle.setUnloading(manifest);
+		CargoPlan controller = vehicle.setUnloading(manifest);
 		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
 
 		executeController(controller, 200);
@@ -456,7 +456,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		loadVehicle(vehicle, manifest);
 
 		// Load the manifest
-		LoadingController controller = vehicle.setUnloading(manifest);
+		CargoPlan controller = vehicle.setUnloading(manifest);
 		assertTrue(vehicle.haveStatusType(StatusType.UNLOADING), "Vehicle has of UNLOADING");
 
 		executeController(controller, 200);
@@ -470,7 +470,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	/*
 	 * Executes a loading for a manifest and a batch of tests.
 	 */
-	private LoadingController testLoading(int maxCycles, SuppliesManifest manifest) {
+	private CargoPlan testLoading(int maxCycles, SuppliesManifest manifest) {
 
 		// Add resources to Settlement
 		loadSettlement(settlement, manifest);
@@ -540,9 +540,9 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 	 * @param manifest
 	 * @return
 	 */
-	private LoadingController reload(SuppliesManifest manifest) {
+	private CargoPlan reload(SuppliesManifest manifest) {
 
-		LoadingController controller = vehicle.setLoading(manifest);
+		CargoPlan controller = vehicle.setLoading(manifest);
 
 		// Vehicle should already be loaded
 		assertTrue(controller.isSucessfullyCompleted(), "Vehicle already loaded");
@@ -551,16 +551,16 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 		return controller;
 	}
 
-	private LoadingController loadIt(int maxCycles, SuppliesManifest manifest) {
+	private CargoPlan loadIt(int maxCycles, SuppliesManifest manifest) {
 
-		LoadingController controller = vehicle.setLoading(manifest);
+		CargoPlan controller = vehicle.setLoading(manifest);
 		assertTrue(vehicle.haveStatusType(StatusType.LOADING), "Vehicle has of LOADING");
 
 		executeController(controller, maxCycles);
 		return controller;
 	}
 
-	private LoadingController executeController(LoadingController controller, int maxCycles) {
+	private CargoPlan executeController(CargoPlan controller, int maxCycles) {
 		assertEquals(vehicle, controller.getVehicle(), "Vehicle of the controller");
 
 		int loadingCount = 0;
@@ -601,7 +601,7 @@ public class LoadingControllerTest extends MarsSimUnitTest {
 					.filter(li -> li.getResourceID() == resourceId)
 					.findFirst().orElse(null);
 
-			assertEquals(requiredAmount, loaded.getLoaded(), LoadingController.SMALLEST_RESOURCE_LOAD, "Loaded amount for resource " + resourceId);
+			assertEquals(requiredAmount, loaded.getLoaded(), CargoPlan.SMALLEST_RESOURCE_LOAD, "Loaded amount for resource " + resourceId);
 			assertEquals(requiredAmount, loaded.getRequired(), "Requiredamount for resource " + resourceId);
 			assertFalse(loaded.isFailed(), "Load item not failed for resource " + resourceId);
 			assertEquals(mandatory, loaded.isMandatory(), "Mandatory for resource " + resourceId);

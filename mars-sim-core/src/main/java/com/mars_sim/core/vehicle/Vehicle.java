@@ -65,7 +65,7 @@ import com.mars_sim.core.tool.RandomUtil;
 import com.mars_sim.core.unit.AbstractMobileUnit;
 import com.mars_sim.core.unit.MobileUnit;
 import com.mars_sim.core.unit.UnitHolder;
-import com.mars_sim.core.vehicle.task.LoadingController;
+import com.mars_sim.core.vehicle.task.CargoPlan;
 
 /**
  * The Vehicle class represents a generic vehicle. It keeps track of generic
@@ -205,7 +205,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	/** The vehicle's road speed history. */
 	private final MSolDataLogger<SpeedRecord> roadHistory = new MSolDataLogger<>(MAX_NUM_SOLS);
 
-	private LoadingController loadingController;
+	private CargoPlan loadingController;
 	
 	/**
 	 * Set up the internal flags for the vehicle.
@@ -380,7 +380,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	/**
 	 * Get the loading plan associated with this Vehicle
 	 */
-	public LoadingController getLoadingPlan() {
+	public CargoPlan getLoadingPlan() {
 		return loadingController;
 	}
 
@@ -389,7 +389,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 * 
 	 * @param manifest Supplies to load; if this is null then stop the loading
 	 */
-    public LoadingController setLoading(SuppliesManifest manifest) {
+    public CargoPlan setLoading(SuppliesManifest manifest) {
 		if (manifest == null) {
 			changeSecondaryStatus(StatusType.LOADING, false);
 			loadingController = null;
@@ -404,7 +404,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 				logger.severe(this, "No settlement for load");
 				return null;
 			}
-			loadingController = new LoadingController(source, this, manifest);
+			loadingController = new CargoPlan(source, this, manifest);
 			changeSecondaryStatus(StatusType.LOADING, true);
 		}
 		return loadingController;
@@ -415,7 +415,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 	 * 
 	 * @param manifest Supplies to unload; if this is null then stop the unloading
 	 */
-    public LoadingController setUnloading(SuppliesManifest manifest) {
+    public CargoPlan setUnloading(SuppliesManifest manifest) {
 		if (manifest == null) {
 			changeSecondaryStatus(StatusType.UNLOADING, false);
 			loadingController = null;
@@ -431,7 +431,7 @@ public abstract class Vehicle extends AbstractMobileUnit
 				logger.severe(this, "No settlement to unload");
 				return null;
 			}
-			var newLoadingController = new LoadingController(this, target, manifest);
+			var newLoadingController = new CargoPlan(this, target, manifest);
 			if (newLoadingController.isSucessfullyCompleted()) {
 				logger.warning(this, "Unloading has nothing to unload.");
 				return null;

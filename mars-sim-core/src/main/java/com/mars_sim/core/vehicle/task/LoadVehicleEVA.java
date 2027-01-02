@@ -46,7 +46,7 @@ public class LoadVehicleEVA extends EVAOperation {
 	/** The person's settlement instance. */
 	private Settlement settlement;
 
-	private LoadingController loadingPlan;
+	private CargoPlan loadingPlan;
 
 	
 	/**

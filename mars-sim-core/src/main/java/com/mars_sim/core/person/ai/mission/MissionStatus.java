@@ -10,7 +10,7 @@ package com.mars_sim.core.person.ai.mission;
 import com.mars_sim.core.events.HistoricalEventType;
 import com.mars_sim.core.goods.GoodsUtil;
 import com.mars_sim.core.tool.Msg;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadFailure;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadFailure;
 
 import java.io.Serializable;
 

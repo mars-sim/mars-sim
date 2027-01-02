@@ -42,7 +42,7 @@ import com.mars_sim.core.science.ScientificStudy;
 import com.mars_sim.core.science.StudyStatus;
 import com.mars_sim.core.structure.Airlock;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 
 /**
  * Helper class with common formatting methods.

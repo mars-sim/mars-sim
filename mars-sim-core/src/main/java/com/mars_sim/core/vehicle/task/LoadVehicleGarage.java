@@ -63,7 +63,7 @@ public class LoadVehicleGarage extends Task {
 	/** The person's settlement. */
 	private Settlement settlement;
 
-	private LoadingController loadController;
+	private CargoPlan loadController;
 	
 	/**
 	 * Constructor.

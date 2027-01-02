@@ -34,7 +34,7 @@ class LoadVehicleGarageTest extends MarsSimUnitTest {
         resources.addAmount(ResourceUtil.OXYGEN_ID, 10D, true);
         resources.addAmount(ResourceUtil.WATER_ID, 10D, true);
         resources.addAmount(ResourceUtil.FOOD_ID, 10D, true);
-        LoadingControllerTest.loadSettlement(s, resources);
+        CargoPlanTest.loadSettlement(s, resources);
         v.setLoading(resources);
 
         var task = new LoadVehicleGarage(p, v);
@@ -63,9 +63,9 @@ class LoadVehicleGarageTest extends MarsSimUnitTest {
         resources.addAmount(ResourceUtil.OXYGEN_ID, 10D, true);
         resources.addAmount(ResourceUtil.WATER_ID, 10D, true);
         resources.addAmount(ResourceUtil.FOOD_ID, 10D, true);
-        LoadingControllerTest.loadVehicle(v, resources);
+        CargoPlanTest.loadVehicle(v, resources);
         v.setUnloading(resources);
-        LoadingControllerTest.setResourcesCapacity(s.getEquipmentInventory(), resources.getAmounts(true));
+        CargoPlanTest.setResourcesCapacity(s.getEquipmentInventory(), resources.getAmounts(true));
 
         var task = new LoadVehicleGarage(p, v);
         assertFalse(task.isDone(), "Task created"); 

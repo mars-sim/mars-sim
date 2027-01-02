@@ -18,8 +18,8 @@ import com.mars_sim.core.EntityEventType;
 import com.mars_sim.core.EntityListener;
 import com.mars_sim.core.resource.ResourceType;
 import com.mars_sim.core.vehicle.Vehicle;
-import com.mars_sim.core.vehicle.task.LoadingController;
-import com.mars_sim.core.vehicle.task.LoadingController.LoadItem;
+import com.mars_sim.core.vehicle.task.CargoPlan;
+import com.mars_sim.core.vehicle.task.CargoPlan.LoadItem;
 import com.mars_sim.ui.swing.ImageLoader;
 import com.mars_sim.ui.swing.UIContext;
 import com.mars_sim.ui.swing.components.AbstractEnhancedTableModel;
@@ -30,13 +30,13 @@ import com.mars_sim.ui.swing.utils.SwingHelper;
 
 /**
  * This shows a TabPanel for displaying the loading of items onto a vehicle.
- * It uses the associated LoadingController to display queued and loaded items.
+ * It uses the associated CargoPlan to display queued and loaded items.
  */
 public class TabPanelLoading extends EntityTabPanel<Vehicle> 
 		implements EntityListener {
 
     private LoadItemModel queued;
-    private LoadingController controller;
+    private CargoPlan controller;
     private LoadItemModel completed;
     private JLabel modeField;
 
@@ -115,7 +115,7 @@ public class TabPanelLoading extends EntityTabPanel<Vehicle>
     public void entityUpdate(EntityEvent event) {
         switch (event.getType()) {
             case EntityEventType.STATUS_EVENT -> checkLoadingStatus();
-            case LoadingController.LOAD_EVENT -> reloadModels();
+            case CargoPlan.LOAD_EVENT -> reloadModels();
             case EntityEventType.INVENTORY_RESOURCE_EVENT ->
                 SwingHelper.runInEDT(() -> queued.fireTableDataChanged());
             default -> {

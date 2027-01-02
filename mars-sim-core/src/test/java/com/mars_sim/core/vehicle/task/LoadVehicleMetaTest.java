@@ -82,7 +82,7 @@ class LoadVehicleMetaTest extends MarsSimUnitTest {
         resources.addAmount(ResourceUtil.OXYGEN_ID, 10D, true);
         v.setUnloading(resources);
 
-        LoadingControllerTest.setResourcesCapacity(v.getEquipmentInventory(), resources.getAmounts(true));
+        CargoPlanTest.setResourcesCapacity(v.getEquipmentInventory(), resources.getAmounts(true));
 
         var tasks = mt.getSettlementTasks(s);
         assertEquals(1, tasks.size(), "One load tasks found");

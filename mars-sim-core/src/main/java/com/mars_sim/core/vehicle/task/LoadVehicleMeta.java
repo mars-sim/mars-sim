@@ -169,7 +169,7 @@ public class LoadVehicleMeta extends MetaTask
 		for (var vehicle : settlement.getParkedNGaragedVehicles()) {
 			if (vehicle.haveStatusType(StatusType.LOADING)
                     || vehicle.haveStatusType(StatusType.UNLOADING)) {
-				LoadingController plan = vehicle.getLoadingPlan();
+				CargoPlan plan = vehicle.getLoadingPlan();
 
 				// Must have a local Loading Plan that is not complete
 				if ((plan != null) && plan.getSettlement().equals(settlement) && !plan.isSucessfullyCompleted()) {

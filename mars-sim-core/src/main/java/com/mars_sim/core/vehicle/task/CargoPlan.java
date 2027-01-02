@@ -1,6 +1,6 @@
 /*
  * Mars Simulation Project
- * LoadingController.java
+ * CargoPlan.java
  * @date 2025-07-21
  * @author Barry Evans
  */
@@ -32,10 +32,11 @@ import com.mars_sim.core.vehicle.Rover;
 import com.mars_sim.core.vehicle.Vehicle;
 
 /**
- * This class control the loading of a Vehicle of resources.
- * It creates a manifest that is depleted as resources are loaded.
+ * This class controls the loading/unloading of a Vehicle of resources.
+ * The resources to transfer are defined in a SuppliesManifest.
+ * It keeps track of the loading status and handles failures.
  */
-public class LoadingController implements Serializable {
+public class CargoPlan implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -48,7 +49,7 @@ public class LoadingController implements Serializable {
 	// Avoid transferring micro-small amount
 	protected static final double SMALLEST_RESOURCE_LOAD = 0D; // 0.01;
 
-	public static final String LOAD_EVENT = "Load Controller";
+	public static final String LOAD_EVENT = "cargoplan";
 
 	/**
 	 * Reason for a load failure
@@ -61,7 +62,7 @@ public class LoadingController implements Serializable {
 	}
 
 	/**
-	 * This represents a single item that has to be loaded onto the vehicle.
+	 * This represents a single item that has to be transferred.
 	 */
 	public static final class LoadItem implements Serializable {
 		private final int resourceID;
@@ -133,19 +134,19 @@ public class LoadingController implements Serializable {
 		}
 	}
 
-	// Resources that can be loaded in the background
+	// Resources that can be transferred in the background
 	private static final Set<Integer> BACKGROUND_RESOURCES = Set.of(
 			ResourceUtil.OXYGEN_ID,
 			ResourceUtil.WATER_ID,
 			ResourceUtil.METHANOL_ID
 	);
 
-	// Have to limit the precision of the amount loading to avoid
+	// Have to limit the precision of the amount transferred to avoid
 	// problem with the double precision
 	private static final double AMOUNT_BASE = 1000000D;
 
 	/** default logger. */
-	private static SimLogger logger = SimLogger.getLogger(LoadingController.class.getName());
+	private static SimLogger logger = SimLogger.getLogger(CargoPlan.class);
 
 	private boolean targetFull = false;
 
@@ -171,7 +172,7 @@ public class LoadingController implements Serializable {
 	 * @param settlement Target of resources for the unload
 	 * @param manifest Defines what supplies are to be unloaded
 	 */
-	public LoadingController(Vehicle vehicle, Settlement settlement,
+	public CargoPlan(Vehicle vehicle, Settlement settlement,
 							 SuppliesManifest manifest) {
 		this.settlement = settlement;
 		this.sourceStore = vehicle.getEquipmentInventory();
@@ -198,7 +199,7 @@ public class LoadingController implements Serializable {
 	 * @param vehicle Vehicle to load
 	 * @param manifest Defines what supplies are to be loaded
 	 */
-	public LoadingController(Settlement settlement, Vehicle vehicle,
+	public CargoPlan(Settlement settlement, Vehicle vehicle,
 							 SuppliesManifest manifest) {
 		this.settlement = settlement;
 		this.sourceStore = settlement.getEquipmentInventory();
